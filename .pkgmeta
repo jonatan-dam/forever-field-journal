@@ -15,6 +15,7 @@ ignore:
   - tools
   - node_modules
   - CLAUDE.md
+  - CURSEFORGE.md
   - RELEASING.md
   - package.json
   - package-lock.json
