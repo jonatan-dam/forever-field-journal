@@ -449,7 +449,7 @@ local function CreateRow(parent, i)
   return row
 end
 
-local TABS = { { scope = "account", text = "Account" }, { scope = "character", text = "This character" } }
+local TABS = { { scope = "character", text = "This character" }, { scope = "account", text = "Account" } }
 
 local function CreateTabs(f)
   f.tabs = {}

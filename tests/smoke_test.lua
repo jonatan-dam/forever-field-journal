@@ -773,8 +773,8 @@ check(journal.pageTitle.text == "Wendigo" and journal.kind.text == "" and journa
   "the open journal turns to the new page")
 
 -- The two tabs: a page the account has and this character has not.
-local account, character = journal.tabs[1], journal.tabs[2]
-check(account.scope == "account" and character.scope == "character", "a tab for each journal")
+local character, account = journal.tabs[1], journal.tabs[2]
+check(account.scope == "account" and character.scope == "character", "a tab for each journal, the character's first")
 ns.charDb.pages["dunmorogh-wendigo"] = nil
 character:Fire("OnClick")
 check(journal.pageTitle.text == "???" and journal.dark.shown and not journal.lit.shown,
