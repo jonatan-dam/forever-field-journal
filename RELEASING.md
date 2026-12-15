@@ -19,7 +19,7 @@ These need your accounts, so only you can do them. The repository exists only on
    - license: GPL-3.0 (the addon is GPL-3.0-or-later; see `LICENSE`);
    - summary: the TOC's `## Notes` line works;
    - description: the README's *What it will be* and *What this version does* work;
-   - logo: at least 400×400 px, PNG, **your own artwork**. No game icons, no Blizzard art, and nothing that looks like another franchise's creature catalogue;
+   - logo: upload `art/logo.png` (1024×1024, drawn for this addon; `art/logo.svg` is the source). If you replace it, use a PNG of at least 400×400 px and **your own artwork**. No game icons, no Blizzard art, and nothing that looks like another franchise's creature catalogue;
    - a category that fits, such as Map & Minimap or Miscellaneous.
 4. **Put the project ID in the TOC.** The project page shows it under *About Project*. Add this line to `ForeverFieldJournal.toc`, next to `## Version`, then commit it:
    ```
@@ -75,7 +75,7 @@ For an annotated tag, use the line ending in `^{}`: that is the commit, not the 
 
 ## What the zip holds
 
-`ForeverFieldJournal/` with the TOC, its Lua files, `README.md`, `CHANGELOG.md` and `LICENSE`. `.pkgmeta` leaves out the development files (`tests/`, `tools/`, `CLAUDE.md`, this file, the npm files), and the packager always leaves out files starting with a period (`.github/`, `.claude/`, `.gitignore`).
+`ForeverFieldJournal/` with the TOC, its Lua files, `README.md`, `CHANGELOG.md` and `LICENSE`. `.pkgmeta` leaves out the development files (`art/`, `tests/`, `tools/`, `CLAUDE.md`, this file, the npm files), and the packager always leaves out files starting with a period (`.github/`, `.claude/`, `.gitignore`).
 
 ## License and borrowed data
 
