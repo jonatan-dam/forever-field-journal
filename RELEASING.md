@@ -49,7 +49,7 @@ These need your accounts, so only you can do them. Steps 1 and 4 are done: the r
    ```
 4. Watch the run in the repository's Actions tab. When it finishes, the zip is on the GitHub release and on CurseForge. CurseForge reviews a new project's first file before it is public.
 
-The tag sets the version: the packager writes it into the TOC's `## Version: @project-version@`. A tag with `alpha` or `beta` in its name (`v0.2.0-beta1`) uploads as that release type; any other tag uploads as a release. While the addon is only the test version, consider tagging it as a beta (`v0.1.0-beta1`).
+The tag sets the version: the packager writes it into the TOC's `## Version: @project-version@`. A tag with `alpha` or `beta` in its name (`v0.2.0-beta1`) uploads as that release type; any other tag uploads as a release. While the journal is young, consider tagging it as a beta (`v0.2.0-beta1`).
 
 Without the `CF_API_KEY` secret or the project ID, the workflow still builds the zip and the GitHub release, and skips CurseForge. So you can try the workflow before the CurseForge project exists.
 

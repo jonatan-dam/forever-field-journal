@@ -1,8 +1,8 @@
 # Forever Field Journal: notes for Claude
 
-A World of Warcraft: Forever addon (client 1.60.x, interface `16001`, game type `camelot`). It will be a bestiary: each beast or creature has a page that starts as a dark silhouette with a cryptic hint about where it lives and a short in-world diary note, and fills in (3D model, time logged, zone) when the player targets the creature. One page can cover several NPC IDs that share a look. The user-facing description is in `README.md`.
+A World of Warcraft: Forever addon (client 1.60.x, interface `16001`, game type `camelot`). It is a bestiary: each beast or creature has a page that starts as a dark silhouette with a cryptic hint about where it lives and a short in-world diary note, and fills in (3D model, time logged, zone) when the player targets the creature. One page can cover several NPC IDs that share a look. The user-facing description is in `README.md`.
 
-**Right now it is a test addon.** `Probe.lua` and `Model.lua` asked two questions in game; both have answers now (see *Open questions*). The journal UI and its content come later.
+The first version of the journal has 11 pages, all in Dun Morogh. `Probe.lua` and `Model.lua` are from the test addon before it, and stay as tools for the *Open questions*.
 
 **Content rule:** never use "Pokémon", "PokéDex" or Blizzard artwork in names, text or the logo, and ship no game art in the addon. The journal's own wording and art only. Referring to the client's own textures by path at runtime (the TOC's `IconTexture`, creature-family icons in `Model.lua`) ships no art; keep doing that only where the user asked for it.
 
@@ -11,7 +11,7 @@ A World of Warcraft: Forever addon (client 1.60.x, interface `16001`, game type 
 ```
 npm ci --ignore-scripts   once per checkout: installs fengari (Lua in Node) for the tests,
                           exactly as locked, running no package scripts
-npm test                  GUID and smoke tests (must pass before any merge); tools/run-lua.js
+npm test                  GUID, pages and smoke tests (must pass before any merge); tools/run-lua.js
                           gives tests the TOC's file list as TOC_FILES, because fengari cannot read files
 npm run check             syntax check of every .lua file
 ```
@@ -45,13 +45,17 @@ npm run check             syntax check of every .lua file
 
 ## Layout
 
-- The repository root is the addon folder. TOC load order: `GUID.lua`, `Core.lua`, `Probe.lua`, `Model.lua`. A new Lua file needs a TOC line, and the game only sees it after a full client restart.
+- The repository root is the addon folder. TOC load order: `GUID.lua`, `Core.lua`, `Pages.lua`, `Probe.lua`, `Model.lua`, `Log.lua`, `Journal.lua`. A new Lua file needs a TOC line, and the game only sees it after a full client restart.
 - `Core.lua` holds the saved settings, the chat helpers (`ns.Print`, `ns.Quote`, `ns.IsPlainText`, `ns.Readable`, `ns.ReportError`), the event hub and the slash commands.
   - Files after `Core.lua` add `/fj` subcommands with `ns.AddCommand(name, usage, run)`; `run(rest)` runs under `pcall`.
   - They react to events through `ns.OnEvent(event, handler[, unit, unit])`, not frames of their own. Core's own handling runs first, and every handler runs under `pcall`: an error is reported once and does not stop the others. The first call for an event decides its units, so unit handlers check the unit they get.
 - `GUID.lua` is pure: no WoW API calls, so the tests can run it outside the game. Keep it that way. It only ever sees GUIDs that are already known not to be secret.
 - `Probe.lua` (`/fj probe`): reads the target under `pcall`, stores each value or `"SECRET"`, `"ERROR"`, `"MISSING"` in `ForeverFieldJournalDB.probe` (at most 200, newest last). Players and their pets are skipped (`UnitPlayerControlled`, the GUID's kind, then `UnitIsPlayer`). When none of those can tell, the entry is kept but a readable name is stored as `"WITHHELD"`. `Probe.IsMarker` tells these markers from real values.
 - `Model.lua` (`/fj model`): the silhouette test window. It saves the model methods found and each call's result in `ForeverFieldJournalDB.model`.
+- `Model.lua` also holds what the journal shares with the test window: `Model.Call`, `Model.Darken` (the silhouette), `Model.FamilyIcon` and `Model.EnableTurning`.
+- `Pages.lua` is pure data, tested by `tests/pages_test.lua`: which NPC IDs share a page, and its title, hint and note. A page's `id` is the key of the player's saved progress: never change or reuse one. The hint and note show while the page is locked, so they never name the creature.
+- `Log.lua`: targeting a living creature that has a page (not a corpse: `UnitIsDead`) saves `pages[page id] = { npcID, time, name, zone }`, once in each of two journals, or scopes: `"account"` (`ForeverFieldJournalDB`) and `"character"` (`ForeverFieldJournalCharDB`). `Log.Entry(scope, page)` returns a checked copy, or nil while the page is locked there; read saved pages only through it.
+- `Journal.lua` (`/fj`): the window. It uses two models, `dark` (silhouettes only) and `lit` (never darkened), because restoring a model's light is untested. The silhouette is darkened again on every frame, and is never shown if that fails. A model counts as loaded when `OnModelLoaded` fired or its display ID is new, and the ID is above 0; until then the "?" icon shows and `SetCreature` is tried again, as ForeverDungeonJournal does.
 - `art/` holds the CurseForge logo: `logo.svg` is the source, `logo.png` (1024×1024) is rendered from it. Re-render the PNG after changing the SVG.
 - `art/`, `tests/`, `tools/`, `CLAUDE.md`, `RELEASING.md`, `package.json`, `package-lock.json` and `node_modules/` are development files. `.pkgmeta` keeps them out of the release zip (and the packager always leaves out dot-files such as `.github/` and `.claude/`). Add new development files there too.
 - The TOC's `## Version: @project-version@` is filled in by the packager from the release tag; in this folder it shows as is. `## X-Curse-Project-ID` is the addon's CurseForge project; the packager uploads releases there (`RELEASING.md`).
@@ -59,8 +63,8 @@ npm run check             syntax check of every .lua file
 
 ## Code rules
 
-- Every addon file starts with `local _, ns = ...` (Core uses the addon name: `local ADDON, ns = ...`). The only globals are `ForeverFieldJournalDB` (account), `SLASH_FIELDJOURNAL1/2`, the `SlashCmdList.FIELDJOURNAL` entry, and the named frame `ForeverFieldJournalModelTest` (the `/fj model` window, named so Esc closes it). The smoke test fails on any other new global.
-- `ForeverFieldJournalCharDB` (per character) is reserved for when a later version needs it; it is not in the TOC yet.
+- Every addon file starts with `local _, ns = ...` (Core uses the addon name: `local ADDON, ns = ...`). The only globals are `ForeverFieldJournalDB` (account), `ForeverFieldJournalCharDB` (character), `SLASH_FIELDJOURNAL1/2`, the `SlashCmdList.FIELDJOURNAL` entry, and the named frames `ForeverFieldJournalFrame` (the journal) and `ForeverFieldJournalModelTest` (the `/fj model` window), named so Esc closes them. The smoke test fails on any other new global.
+- `ForeverFieldJournalCharDB` (per character, `ns.charDb`) holds the character's own pages. Everything else is in the account's `ns.db`.
 - WoW runs Lua 5.1 and the tests run Lua 5.3 (fengari), so use the common subset. No `goto`, `//`, bit operators or `utf8`. `%d` only with whole numbers: use `math.floor`.
 - Guard anything the client might lack: nil checks, `pcall` around optional API calls, `SafeRegister` for events that may not exist.
 - **Secret values:** check with `ns.Readable` (or store through `Probe.Read`) before anything else touches a value from a unit or map API. A hidden value is never compared, tested, used in arithmetic, concatenated or used as a table key; it may only be passed on.
@@ -92,7 +96,7 @@ npm run check             syntax check of every .lua file
 ## License and borrowed data
 
 - The addon is **GPL-3.0-or-later** (`LICENSE`, and `## X-License` in the TOC).
-- Later versions may take creature spawn locations from Questie's database (GPL-3.0) to write the hints. Data derived from it must keep GPL attribution: name Questie and its license in the generated file's header and in the README, and keep the addon GPL-compatible. No Questie data is in the addon yet.
+- Later versions may take creature spawn locations from Questie's database (GPL-3.0) to write the hints. Data derived from it must keep GPL attribution: name Questie and its license in the generated file's header and in the README, and keep the addon GPL-compatible. So far only NPC IDs in `Pages.lua` come from it (QuestieDB, installed with the game's addons); the hints are the journal's own.
 
 ## Open questions
 
@@ -103,6 +107,7 @@ The user's in-game test on 2026-12-15 answered the two questions the test addon 
 
 Still unknown:
 
+- Whether the client has models for creatures the player has not met yet, and whether the creatures that share a page look alike (the pages were grouped by name).
 - Whether identity is readable in instances, and for elites, rares and bosses. ShadowedUnitFrames (a Forever addon) checks `issecretvalue(UnitGUID(unit))` before `SetUnit`, with the comment "Unit identity is classified", so some units may be hidden. Keep every secret check, and let a hidden target simply log nothing.
 
 Confirmed in Forever addons by the API scout (2026-12-15), before any in-game test here:
@@ -151,7 +156,7 @@ Confirmed in Forever addons by the API scout (2026-12-15), before any in-game te
   - The GUID, NPC ID, name, creature type, classification, level, map and zone were readable every time. `C_Secrets.ShouldUnitIdentityBeSecret("target")` was false every time.
   - `UnitCreatureFamily` was nil for 14 of the 23, so code must accept a creature without a family.
 - Silhouette, measured with `/fj model` (2026-12-15, NPC 1125):
-  - `model:SetLight(true, light)` with both intensities 0 and both colors black returned ok, and the user saw a black silhouette. `DARKEN.lightTable` in `Model.lua` has the exact table. It is called after `SetCreature` and again in `OnModelLoaded`; whether both are needed is untested.
+  - `model:SetLight(true, light)` with both intensities 0 and both colors black returned ok, and the user saw a black silhouette. `Model.Darken` in `Model.lua` has the exact table. It is called after `SetCreature` and again in `OnModelLoaded`; whether both are needed is untested.
   - The older positional form fails: `Usage: self:SetLight(enabled, light)`.
   - The fog calls returned ok, but the user did not report that panel as black. Use `SetLight`.
   - `PlayerModel` has every method in `Model.METHODS`, and `OnModelLoaded` fired for all four models.

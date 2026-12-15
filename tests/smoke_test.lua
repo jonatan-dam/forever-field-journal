@@ -1,6 +1,6 @@
 -- Smoke test: loads every addon file against a small mock of the WoW API and
 -- drives the main code paths (events, slash commands, the probe, the model
--- window). It catches typos and nil references, not real API behaviour.
+-- window, logging a creature, the journal window). It catches typos and nil references, not real API behaviour.
 -- Run from the repository root:  lua tests/smoke_test.lua
 local ADDON = "ForeverFieldJournal"
 local ns = {}
@@ -52,7 +52,8 @@ local NO_OP = {}
 for _, name in ipairs({
   "SetSize", "SetFrameStrata", "SetToplevel", "SetBackdrop", "SetBackdropColor", "EnableMouse", "SetMovable",
   "SetClampedToScreen", "RegisterForDrag", "StartMoving", "StopMovingOrSizing", "ClearAllPoints",
-  "SetJustifyH", "SetVertexColor",
+  "SetJustifyH", "SetVertexColor", "SetWidth", "SetAllPoints", "SetTextColor", "SetShadowColor", "SetColorTexture",
+  "EnableMouseWheel",
 }) do NO_OP[name] = function() end end
 
 -- What a PlayerModel offers here beyond the Mock methods: every method the
@@ -66,6 +67,7 @@ end
 local MODEL_METHODS = { SetCreature = true, GetDisplayInfo = true, ClearModel = true, SetLight = true,
   SetFogColor = true, SetFogNear = true, SetFogFar = true, SetFacing = true }
 
+local world
 local Mock = {}
 Mock.__index = function(self, key)
   local isModel = rawget(self, "kind") == "PlayerModel"
@@ -133,10 +135,21 @@ end
 function Mock:SetCreature(id)
   assert(type(id) == "number" and id >= 1 and id == math.floor(id), "SetCreature needs an NPC ID")
   self.creature = id
-  self:Fire("OnModelLoaded")
+  self.asked = (self.asked or 0) + 1
+  if not world.slowModel then self:Load() end
 end
-function Mock:GetDisplayInfo() return self.creature and 1234 or 0 end
-function Mock:ClearModel() self.creature = nil end
+-- The client has the model: it gets its display ID, loses its light (a load
+-- may reset it) and announces it, unless `silent`.
+function Mock:Load(silent)
+  self.display, self.light = 1000 + self.creature, nil
+  if not silent then self:Fire("OnModelLoaded") end
+end
+function Mock:GetDisplayInfo() return self.display or 0 end
+-- The display ID stays if world.staleDisplay is set.
+function Mock:ClearModel()
+  self.creature = nil
+  if not world.staleDisplay then self.display = nil end
+end
 function Mock:SetLight(enabled, light, ...)
   assert(type(enabled) == "boolean", "SetLight: enabled must be a boolean")
   if type(light) ~= "table" then error("Usage: self:SetLight(enabled, light)") end
@@ -160,7 +173,9 @@ UISpecialFrames = {}
 SlashCmdList = {}
 tinsert = table.insert
 
-local world = { noModel = false }
+-- noModel: the client cannot make a PlayerModel. slowModel: SetCreature does
+-- not load the model by itself, as for a creature the client does not know yet.
+world = { noModel = false, slowModel = false }
 function CreateFrame(kind, name)
   if kind == "PlayerModel" and world.noModel then error("unknown frame type PlayerModel") end
   return NewObject(kind, name)
@@ -168,6 +183,16 @@ end
 
 local clock = 1000
 function time() return clock end
+function date(format, t)
+  assert(type(format) == "string" and type(t) == "number", "date needs a format and a time")
+  return "DATE" .. t
+end
+local sounds = 0
+SOUNDKIT = { IG_ABILITY_PAGE_TURN = 836 }
+function PlaySound(id)
+  assert(type(id) == "number", "PlaySound needs a sound ID")
+  sounds = sounds + 1
+end
 local cursorX = 0
 function GetCursorPosition() return cursorX, 0 end
 
@@ -184,6 +209,7 @@ local player = { combat = false, inInstance = false, instanceType = "none", mapI
 target = wolf()
 
 function UnitExists(unit) return unit == "target" and target.exists or nil end
+function UnitIsDead(unit) assert(unit == "target") return target.dead or false end
 function UnitPlayerControlled() return target.controlled end
 function UnitIsPlayer() return target.isPlayer end
 function UnitGUID(unit) assert(unit == "target") return target.guid end
@@ -232,10 +258,11 @@ for i, file in ipairs(files) do position[file] = i end
 for _, file in ipairs(rootFiles or {}) do
   assert(position[file], file .. " is not in the toc")
 end
-assert(position["GUID.lua"] and position["Core.lua"] and position["Probe.lua"] and position["Model.lua"],
-  "the toc lacks one of GUID.lua, Core.lua, Probe.lua, Model.lua")
-assert(position["Core.lua"] < position["Probe.lua"] and position["Probe.lua"] < position["Model.lua"]
-  and position["GUID.lua"] < position["Probe.lua"], "toc load order")
+local ORDER = { "GUID.lua", "Core.lua", "Pages.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua" }
+for i, file in ipairs(ORDER) do
+  assert(position[file], "the toc lacks " .. file)
+  assert(i == 1 or position[ORDER[i - 1]] < position[file], "toc load order: " .. file)
+end
 for _, file in ipairs(files) do
   local chunk = assert(loadfile(file))
   chunk(ADDON, ns)
@@ -278,19 +305,22 @@ local m = slash("probe")
 check(logged("not loaded yet", m) and ns.db == nil, "commands wait for the saved variables")
 
 -- Saved variables from an older or damaged file: wrong types are reset.
-ForeverFieldJournalDB = { probeAuto = "yes", probe = 5, model = "x", keep = 1 }
+ForeverFieldJournalDB = { probeAuto = "yes", probe = 5, model = "x", pages = true, keep = 1 }
+ForeverFieldJournalCharDB = { pages = "x", keep = 2 }
 fire("ADDON_LOADED", "SomeOtherAddon")
 check(ns.db == nil, "another addon's ADDON_LOADED is ignored")
 fire("ADDON_LOADED", ADDON)
 check(ns.db == ForeverFieldJournalDB, "settings loaded")
-check(ns.db.probeAuto == false and ns.db.probe == nil and ns.db.model == nil, "damaged saved values are reset")
+check(ns.db.probeAuto == false and ns.db.probe == nil and ns.db.model == nil and ns.db.pages == nil,
+  "damaged saved values are reset")
+check(ns.charDb == ForeverFieldJournalCharDB and ns.charDb.pages == nil and ns.charDb.keep == 2,
+  "the character's saved values too")
 check(eventFrame.events.PLAYER_TARGET_CHANGED == true, "PLAYER_TARGET_CHANGED registered")
 check(eventFrame.events.ADDON_LOADED == nil, "ADDON_LOADED unregistered once loaded")
 
-m = slash("")
-check(logged("not built yet", m) and logged("/fj probe", m) and logged("/fj model", m), "/fj alone shows help")
 m = slash("  HELP  ")
-check(logged("/fj help", m) and logged("/fj probe", m) and logged("/fj model", m), "/fj help lists the commands")
+check(logged("/fj %- open", m) and logged("/fj help", m) and logged("/fj probe", m) and logged("/fj model", m),
+  "/fj help lists the commands")
 m = slash("bogus|cffff0000")
 check(logged('unknown command "bogus||cffff0000"', m), "unknown commands are echoed quoted, got " .. since(m))
 
@@ -530,7 +560,7 @@ check(report.panels.lightPositional.calls.SetLight[1] == "error", "the positiona
 check(panels[1].model.light == nil, "the normal panel keeps its light")
 local fogModel = panels[4].model
 check(fogModel.fog and fogModel.fog[1] == 0 and fogModel.fogNear == 0 and fogModel.fogFar < 1, "black fog close in")
-check(report.panels.normal.loaded == true and report.panels.normal.displayID == 1234, "model load and display ID saved")
+check(report.panels.normal.loaded == true and report.panels.normal.displayID == 1299, "model load and display ID saved")
 check(panels[2].status.text:find("SetLight: |cff40ff40present"), "panel says the method is present")
 check(panels[5].icon.texture == "Interface\\Icons\\Ability_Hunter_Pet_Wolf", "the fallback shows the family icon")
 check(logged("Methods missing: none", m), "chat says no method is missing")
@@ -581,11 +611,314 @@ check(window2.panels[5].icon.texture ~= nil, "the fallback panel still works")
 world.noModel = false
 
 ---------------------------------------------------------------------------
+-- Logging creatures
+---------------------------------------------------------------------------
+
+local BOAR, SPOTTED = "dunmorogh-crag-boar", "dunmorogh-snow-leopard"
+local TOTAL = #ns.Pages.list
+local function boar(npcID, name)
+  return {
+    exists = true, controlled = false, guid = ("Creature-0-4372-0-21-%d-00003A5E2F"):format(npcID or 1125),
+    name = name or "Crag Boar", creatureType = "Beast", family = "Boar", classification = "normal", level = 5,
+  }
+end
+player.mapName = "Dun Morogh"
+ns.db.probeAuto = false
+local function counts() return ns.Log.Count("account"), (ns.Log.Count("character")) end
+local function countsAre(account, character)
+  local a, c = counts()
+  return a == account and c == character
+end
+check(ns.db.pages == nil and countsAre(0, 0), "no page is filled in at first")
+
+-- What must not fill in a page.
+m = #output + 1
+target = wolf()
+fire("PLAYER_TARGET_CHANGED")
+target = boar()
+target.guid = HIDDEN
+fire("PLAYER_TARGET_CHANGED")
+target.guid = nil
+fire("PLAYER_TARGET_CHANGED")
+target.guid = "Creature-junk"
+fire("PLAYER_TARGET_CHANGED")
+target.guid = "Pet-0-4234-0-6610-1125-0202F0E28B"
+fire("PLAYER_TARGET_CHANGED")
+target.guid = "Player-970-0002FD64"
+fire("PLAYER_TARGET_CHANGED")
+check(countsAre(0, 0) and #output == m - 1,
+  "a creature without a page, a hidden or bad GUID, a pet and a player log nothing")
+target = boar()
+target.dead = true
+fire("PLAYER_TARGET_CHANGED")
+check(countsAre(0, 0) and #output == m - 1, "a corpse logs nothing")
+
+clock, sounds = 5000, 0
+target = boar(708, "Small Crag Boar")
+fire("PLAYER_TARGET_CHANGED")
+local page = ns.db.pages and ns.db.pages[BOAR]
+check(page and page.npcID == 708 and page.time == 5000 and page.name == "Small Crag Boar" and page.zone == "Dun Morogh",
+  "a creature with a page is logged with its ID, time, name and zone")
+check(logged("new page: Crag Boar %(1 of " .. TOTAL .. "%)", m) and sounds == 1, "a new page is announced, got " .. since(m))
+
+local mine = ns.charDb.pages and ns.charDb.pages[BOAR]
+check(mine and mine ~= page and mine.npcID == 708 and mine.time == 5000, "the character's journal has it too")
+
+m, clock = #output + 1, 6000
+target = boar(1125)
+fire("PLAYER_TARGET_CHANGED")
+check(ns.db.pages[BOAR] == page and page.time == 5000 and page.npcID == 708 and mine.time == 5000 and #output == m - 1,
+  "a lookalike does not log the page again")
+
+-- Another character: the account's page stays as it was, its own fills in.
+local firstCharacter = ns.charDb
+ns.charDb = {}
+check(countsAre(1, 0), "another character starts with an empty journal")
+target.dead = true
+fire("PLAYER_TARGET_CHANGED")
+check(countsAre(1, 0), "a corpse does not count for it either")
+target.dead = false
+fire("PLAYER_TARGET_CHANGED")
+check(countsAre(1, 1) and ns.charDb.pages[BOAR].npcID == 1125 and ns.charDb.pages[BOAR].time == 6000
+  and ns.db.pages[BOAR] == page and page.npcID == 708, "it logs its own first meeting")
+check(logged("new page for this character: Crag Boar %(1 of " .. TOTAL .. "%)", m), "and says so, got " .. since(m))
+ns.charDb = firstCharacter
+ns.Journal.ShowTab("account")
+
+-- Everything but the GUID hidden: the page fills in with what is known.
+target = boar(1201)
+target.name, target.dead = HIDDEN, HIDDEN
+local realTime, realZone = time, GetRealZoneText
+time, GetRealZoneText = hide, hide
+fire("PLAYER_TARGET_CHANGED")
+time, GetRealZoneText = realTime, realZone
+page = ns.db.pages[SPOTTED]
+check(page and page.npcID == 1201 and page.time == nil and page.name == nil and page.zone == nil,
+  "hidden details are left out, not saved")
+
+---------------------------------------------------------------------------
+-- The journal window
+---------------------------------------------------------------------------
+
+local function select(id)
+  for i, p in ipairs(ns.Pages.list) do
+    if p.id == id then ns.Journal.Select(i) return i end
+  end
+end
+check(_G.ForeverFieldJournalFrame == nil, "the window is not made before it is needed")
+m = slash("")
+local journal = _G.ForeverFieldJournalFrame
+check(journal and journal.shown and #output == m - 1, "/fj opens the journal")
+check(journal.pageTitle.text == "Snow Leopard", "it opens at the newest page, got " .. tostring(journal.pageTitle.text))
+check(journal.logged.text == "Logged", "a page with no known time or zone, got " .. tostring(journal.logged.text))
+check(journal.count.text == "Pages filled in: 2 of " .. TOTAL, "the count, got " .. tostring(journal.count.text))
+
+-- A filled-in page shows the creature that was met, in normal light.
+local boarRow = select(BOAR)
+check(journal.pageTitle.text == "Crag Boar" and journal.kind.text == "First met: Small Crag Boar", "title and name")
+check(journal.logged.text == "Logged DATE5000, Dun Morogh", "time and zone, got " .. tostring(journal.logged.text))
+check(journal.lit.shown and journal.lit.creature == 708 and not journal.dark.shown, "the lit model shows")
+check(journal.lit.light == nil and not journal.icon.shown, "it is not darkened, and covers no icon")
+check(journal.rows[boarRow].label.text:find("Crag Boar") and journal.rows[boarRow].mark.shown, "its row is named and marked")
+
+-- A locked page gives nothing away but the silhouette, the hint and the note.
+local wendigo = select("dunmorogh-wendigo")
+local secretPage = ns.Pages.list[wendigo]
+check(journal.dark.shown and journal.dark.creature == secretPage.model and not journal.lit.shown, "the silhouette shows")
+check(journal.dark.light and journal.dark.light.ambientIntensity == 0 and journal.dark.light.diffuseIntensity == 0,
+  "the silhouette is dark")
+check(journal.hint.text == secretPage.hint and journal.note.text:find(secretPage.note, 1, true), "hint and note")
+for _, f in ipairs({ journal.pageTitle, journal.kind, journal.logged, journal.hint, journal.note,
+  journal.rows[wendigo].label }) do
+  check(not f.text:find("Wendigo"), "a locked page names no creature, got " .. f.text)
+end
+check(journal.rows[wendigo].label.text:find("???", 1, true), "its row shows ???")
+
+-- Targeting it while the journal is open fills the page in at once.
+select(BOAR)
+target = boar(1135, "Wendigo")
+fire("PLAYER_TARGET_CHANGED")
+check(journal.pageTitle.text == "Wendigo" and journal.kind.text == "" and journal.lit.creature == 1135,
+  "the open journal turns to the new page")
+
+-- The two tabs: a page the account has and this character has not.
+local account, character = journal.tabs[1], journal.tabs[2]
+check(account.scope == "account" and character.scope == "character", "a tab for each journal")
+ns.charDb.pages["dunmorogh-wendigo"] = nil
+character:Fire("OnClick")
+check(journal.pageTitle.text == "???" and journal.dark.shown and not journal.lit.shown,
+  "the character's tab shows the page locked")
+check(journal.logged.text:find("by this character") and journal.rows[wendigo].label.text:find("???", 1, true),
+  "and its row, got " .. journal.logged.text)
+check(journal.count.text == "Pages filled in: 2 of " .. TOTAL, "with the character's count, got " .. journal.count.text)
+account:Fire("OnClick")
+check(journal.pageTitle.text == "Wendigo" and journal.lit.shown and not journal.dark.shown
+  and journal.count.text == "Pages filled in: 3 of " .. TOTAL, "the account's tab shows it filled in")
+select(BOAR)
+fire("PLAYER_TARGET_CHANGED")
+check(journal.pageTitle.text == "Wendigo" and journal.logged.text == "Logged DATE6000, Dun Morogh"
+  and ns.charDb.pages["dunmorogh-wendigo"], "the open journal turns to it")
+ns.charDb.pages["dunmorogh-wendigo"].time = 7000
+ns.Journal.Select(wendigo)
+check(journal.logged.text:find("DATE7000"), "in the tab where it is new")
+account:Fire("OnClick")
+check(journal.logged.text:find("DATE6000"), "each tab has its own first meeting")
+
+-- Turning pages goes round, and dragging turns the model.
+ns.Journal.Select(1)
+journal.previous:Fire("OnClick")
+check(journal.rows[TOTAL].mark.shown, "previous from the first page is the last")
+journal.next:Fire("OnClick")
+check(journal.rows[1].mark.shown and not journal.rows[TOTAL].mark.shown, "next from the last page is the first")
+journal.rows[2]:Fire("OnClick")
+check(journal.rows[2].mark.shown, "a click on a row selects it")
+check(not journal.rows[TOTAL + 1] or not journal.rows[TOTAL + 1].shown, "rows past the last page are hidden")
+journal.list:Fire("OnMouseWheel", -1)
+check(journal.rows[1].index == 1, "a list that fits does not scroll")
+
+-- A locked model that cannot be darkened is never shown: it would give the
+-- creature away.
+modelMissing = { SetLight = true }
+select("dunmorogh-rabbit")
+check(not journal.dark.shown and not journal.lit.shown and journal.icon.shown and journal.mark.shown,
+  "without SetLight the ? icon shows instead")
+modelMissing = { SetCreature = true }
+select(BOAR)
+check(not journal.lit.shown and journal.icon.shown and not journal.mark.shown, "a met creature's icon has no ?")
+modelMissing = {}
+
+-- A model that is slow to load: the icon shows, and the client is asked again.
+local dark, lit = journal.dark, journal.lit
+local function tick(seconds) journal:Fire("OnUpdate", seconds or 0.02) end
+local function loading() return journal.icon.shown and journal.mark.shown and dark.shown end
+world.slowModel = true
+select("dunmorogh-rabbit")
+local asked = dark.asked
+check(loading(), "the ? icon shows while the model loads")
+tick(1)
+check(dark.asked == asked, "the client is not asked again at once")
+tick(2)
+check(dark.asked == asked + 1 and loading(), "after a while it is")
+dark:Fire("OnModelLoaded")
+check(loading(), "a load without a model does not count")
+dark:Load()
+check(dark.light and dark.shown and not journal.icon.shown and not journal.mark.shown,
+  "once loaded it is darkened and the icon goes")
+tick(10)
+check(dark.asked == asked + 1, "a loaded model is not asked for again")
+
+-- A load the client does not announce is noticed, and never stays lit.
+select("dunmorogh-leper-gnome")
+dark:Load(true)
+check(dark.light == nil and loading(), "an unannounced load")
+tick()
+check(dark.light and not journal.icon.shown and not journal.mark.shown, "is darkened and counts on the next frame")
+dark.light = nil
+tick()
+check(dark.light ~= nil, "a loaded silhouette is kept dark too")
+
+-- From one locked page to another: the first one's late load, or the display
+-- ID it left behind, is not taken for the second one's model.
+select("dunmorogh-wendigo")
+select("dunmorogh-rabbit")
+dark:Fire("OnModelLoaded")
+check(loading(), "a late load of the page before does not count")
+dark:Load()
+world.staleDisplay = true
+select("dunmorogh-leper-gnome")
+tick()
+check(dark.display == 1721 and loading(), "a stale display ID does not count")
+select("dunmorogh-rabbit")
+check(dark.shown and not journal.icon.shown, "unless it is the same creature's, as when changing tabs")
+world.staleDisplay = false
+
+select("dunmorogh-frostmane-troll")
+asked = dark.asked
+for _ = 1, 20 do tick(3) end
+check(dark.asked == asked + 4, "five tries at most, got " .. dark.asked - asked + 1)
+dark:Load(true)
+tick()
+check(dark.light and not journal.icon.shown, "a load after the last try still counts")
+
+select("dunmorogh-rabbit")
+select(BOAR)
+asked = dark.asked
+tick(3)
+check(dark.asked == asked, "a page turned away from is not asked for")
+dark:Fire("OnModelLoaded")
+check(journal.icon.shown and lit.light == nil, "a late load of another page's model changes nothing")
+world.slowModel = false
+
+-- A load that fails to darken hides the model, even if it worked before.
+select("dunmorogh-rabbit")
+modelMissing = { SetLight = true }
+tick()
+check(not dark.shown and loading() == false and journal.icon.shown and journal.mark.shown, "it can be hidden later on too")
+modelMissing = {}
+dark:Load()
+tick()
+check(not dark.shown and journal.icon.shown, "and stays hidden")
+
+-- Dragging turns the model; another page starts facing front again.
+select("dunmorogh-rabbit")
+cursorX = 0
+journal.box:Fire("OnMouseDown")
+cursorX = 50
+journal.box:Fire("OnUpdate")
+journal.box:Fire("OnMouseUp")
+check(dark.facing == 1, "dragging turns the model")
+dark.facing = 0
+dark:Load()
+check(dark.facing == 1, "a load keeps the facing")
+select(BOAR)
+check(lit.facing == 0, "the next page faces front")
+slash("")
+check(not journal.shown, "/fj closes the journal")
+
+-- Damaged saved pages: a wrong entry is locked, wrong fields are left out.
+ns.db.pages = {
+  [BOAR] = { npcID = 299, time = "soon", name = "Boar|cffff0000", zone = 7 },
+  [SPOTTED] = "yes",
+  ["no-such-page"] = { npcID = 1 },
+}
+slash("")
+check(ns.Log.Count("account") == 1 and journal.pageTitle.text == "Crag Boar", "a damaged entry still opens its page")
+check(journal.lit.creature == ns.Pages.byID[BOAR].model and journal.kind.text == "" and journal.logged.text == "Logged",
+  "its wrong fields are left out")
+slash("")
+
+-- More pages than rows, and a client without PlayerModel: a second copy of
+-- Journal.lua with its own page list.
+world.noModel = true
+local many = {}
+for i = 1, 40 do
+  many[i] = { id = "page-" .. i, title = "Title " .. i, zone = "Zone", npcs = { i }, model = i, hint = "h", note = "n" }
+end
+local ns3 = setmetatable({ Pages = { list = many, byNpc = {}, byID = {} } }, { __index = ns })
+assert(loadfile("Log.lua"))(ADDON, setmetatable({ OnEvent = function() end }, {
+  __index = ns3, __newindex = function(_, key, value) rawset(ns3, key, value) end }))
+assert(loadfile("Journal.lua"))(ADDON, ns3)
+ns3.Journal.Toggle()
+local long = _G.ForeverFieldJournalFrame
+check(long ~= journal and long.shown and long.icon.shown and long.mark.shown, "without PlayerModel the ? icon shows")
+check(long.rows[1].index == 1 and long.rows[ns.Journal.ROWS].shown, "every row is used")
+long.list:Fire("OnMouseWheel", -1)
+check(long.rows[1].index == 4, "the wheel scrolls the list")
+long.list:Fire("OnMouseWheel", -100)
+check(long.rows[ns.Journal.ROWS].index == 40, "the list stops at its end")
+ns3.Journal.Select(1)
+check(long.rows[1].index == 1 and long.rows[1].mark.shown, "selecting a page scrolls to it")
+long.previous:Fire("OnClick")
+check(long.rows[ns.Journal.ROWS].index == 40 and long.rows[ns.Journal.ROWS].mark.shown, "also at the other end")
+world.noModel = false
+
+---------------------------------------------------------------------------
 -- Globals and errors
 ---------------------------------------------------------------------------
 
 local allowed = { ForeverFieldJournalDB = true, SLASH_FIELDJOURNAL1 = true, SLASH_FIELDJOURNAL2 = true,
-  ForeverFieldJournalModelTest = true, issecretvalue = true, issecrettable = true }
+  ForeverFieldJournalCharDB = true, ForeverFieldJournalModelTest = true, ForeverFieldJournalFrame = true,
+  issecretvalue = true, issecrettable = true }
 for key in pairs(_G) do
   if not before[key] and not allowed[key] then check(false, "unexpected global: " .. tostring(key)) end
 end

@@ -44,6 +44,11 @@ local FAMILY_ICONS = {
 }
 local GENERIC_ICON = "Ability_Hunter_BeastTaming"
 
+-- The icon path for an English family name, or the generic one.
+function Model.FamilyIcon(family)
+  return "Interface\\Icons\\" .. (family and FAMILY_ICONS[family] or GENERIC_ICON)
+end
+
 ---------------------------------------------------------------------------
 -- Calling model methods safely
 ---------------------------------------------------------------------------
@@ -79,18 +84,27 @@ local function Point(x, y, z)
   return { x = x, y = y, z = z }
 end
 
--- The ways to darken a model. Each returns the calls it made and their results.
-local DARKEN = {}
-
-function DARKEN.lightTable(model)
-  return { SetLight = { Call(model, "SetLight", true, {
+-- Turns a model into a black silhouette: the way that works in Forever.
+-- Returns what Call returns. The journal uses it too, on every frame, so the
+-- light is made once.
+local noLight
+function Model.Darken(model)
+  noLight = noLight or {
     omnidirectional = false,
     point = Point(0, 0, -1),
     ambientIntensity = 0,
     ambientColor = Black(),
     diffuseIntensity = 0,
     diffuseColor = Black(),
-  }) } }
+  }
+  return Call(model, "SetLight", true, noLight)
+end
+
+-- The ways to darken a model. Each returns the calls it made and their results.
+local DARKEN = {}
+
+function DARKEN.lightTable(model)
+  return { SetLight = { Model.Darken(model) } }
 end
 
 -- enabled, omni, dirX, dirY, dirZ, ambIntensity, ambR, ambG, ambB, dirIntensity, dirR, dirG, dirB
@@ -130,7 +144,8 @@ local function TurnAll(delta)
   end
 end
 
-local function EnableTurning(panel)
+-- Calls turn(delta), in radians, while the panel is dragged sideways.
+function Model.EnableTurning(panel, turn)
   if type(GetCursorPosition) ~= "function" then return end
   panel:EnableMouse(true)
   local lastX
@@ -143,7 +158,7 @@ local function EnableTurning(panel)
     if not lastX then return end
     local x = GetCursorPosition()
     if type(x) ~= "number" then return end
-    TurnAll((x - lastX) * 0.02)
+    turn((x - lastX) * 0.02)
     lastX = x
   end)
 end
@@ -183,7 +198,7 @@ local function CreatePanel(parent, index, info)
       model:SetPoint("TOP", 0, -22)
       panel.model = model
     end
-    EnableTurning(panel)
+    Model.EnableTurning(panel, TurnAll)
   end
 
   local status = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -267,8 +282,7 @@ local function ShowPanel(panel, npcID, report)
   local info, model = panel.info, panel.model
   if info.key == "fallback" then
     local family = FamilyOf(npcID)
-    local icon = "Interface\\Icons\\" .. (family and FAMILY_ICONS[family] or GENERIC_ICON)
-    panel.icon:SetTexture(icon)
+    panel.icon:SetTexture(Model.FamilyIcon(family))
     panel.status:SetText("needs no model\n" .. (family and ("family: " .. family) or "family unknown"))
     return
   end
