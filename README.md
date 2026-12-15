@@ -12,7 +12,8 @@ Each zone is a chapter. Click the zone's name, or *Contents*, to see every chapt
 
 Drag the minimap button to move it. `/fj minimap` hides it.
 
-- **Chapters so far:** Dun Morogh (18 pages) and Loch Modan (18 pages). More zones come later.
+- **Chapters:** 44 zones with 858 pages in all: the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever. Dungeons have no pages yet.
+- **Long chapters:** scroll the list, or click *More* below it.
 - **Rare creatures** have pages of their own, under a *Rare* heading at the end of their zone.
 - **Creatures found in several zones** have one page, in the chapter where you usually meet them first. Meeting one anywhere fills it in.
 - **Two journals:** *This character*, which opens first, has only the pages this character has filled in, with its own times and places. *Account* has every page any of your characters has filled in.
