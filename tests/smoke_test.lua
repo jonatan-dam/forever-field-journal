@@ -799,7 +799,7 @@ check(journal.logged.text:find("DATE6000"), "each tab has its own first meeting"
 -- Turning pages goes round, and dragging turns the model.
 ns.Journal.Select(1)
 journal.previous:Fire("OnClick")
-local lastRow = #LOCH_MODAN.pages
+local lastRow = #LOCH_MODAN.pages + 1 -- one row is the heading of the rare creatures
 check(journal.heading.label.text == "Loch Modan" and journal.rows[lastRow].mark.shown,
   "previous from the first page is the last page of the last chapter")
 journal.next:Fire("OnClick")
@@ -813,7 +813,30 @@ check(journal.count.text == "0 of " .. #LOCH_MODAN.pages, "with its own count, g
 ns.Journal.Select(1)
 journal.rows[2]:Fire("OnClick")
 check(journal.rows[2].mark.shown, "a click on a row selects it")
-check(not journal.rows[IN_DUN_MOROGH + 1].shown, "rows past the chapter's last page are hidden")
+
+-- The rare creatures stand last, under a heading.
+local timber = ns.Pages.byID["dunmorogh-timber"]
+local heading
+for i, row in ipairs(journal.rows) do
+  if row.item == "Rare" then heading = i end
+end
+check(heading and journal.rows[heading].label.text == "Rare" and not journal.rows[heading].mouse
+  and journal.rows[heading].number.text == "" and not journal.rows[heading].mark.shown, "a heading before the rare creatures")
+check(heading and not journal.rows[heading - 1].item.rare and journal.rows[heading + 1].item.rare
+  and journal.rows[heading + 1].number.text == tostring(heading), "right before the first, and not counted as a page")
+check(#DUN_MOROGH.pages + 1 <= ns.Journal.ROWS and #LOCH_MODAN.pages + 1 <= ns.Journal.ROWS, "the chapters fit without scrolling")
+select(timber.id)
+check(journal.zone.text == "Dun Morogh, rare" and journal.pageTitle.text == "???" and journal.dark.creature == 1132,
+  "a rare creature's page says so, and keeps its name to itself")
+target = boar(1132, "Timber")
+target.classification = "rare"
+m = #output + 1
+fire("PLAYER_TARGET_CHANGED")
+check(journal.pageTitle.text == "Timber" and journal.lit.creature == 1132 and logged("new page: Timber", m),
+  "meeting it fills its page in")
+ns.db.pages[timber.id], ns.charDb.pages[timber.id] = nil, nil
+select(BOAR)
+journal.rows[2]:Fire("OnClick")
 journal.list:Fire("OnMouseWheel", -1)
 check(journal.rows[1].item.index == 1, "a list that fits does not scroll")
 

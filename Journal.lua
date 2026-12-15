@@ -17,7 +17,7 @@ local FRAME_NAME = "ForeverFieldJournalFrame"
 -- page's text runs from LEFT_X, the right page's from RIGHT_X.
 local WIDTH, HEIGHT = 800, 560
 local LEFT_X, LEFT_W, RIGHT_X, RIGHT_W = 66, 300, 424, 308
-local LIST_TOP, ROW_H, ROWS = 128, 27, 12
+local LIST_TOP, ROW_H, ROWS = 128, 18, 19
 local INDENT = 8 -- from a row's edge to its text
 local MODEL_TOP, MODEL_H = 104, 226
 local ART = "Interface\\AddOns\\" .. ADDON .. "\\Textures\\"
@@ -212,10 +212,28 @@ local function ContentsItems()
   return contentsItems
 end
 
--- What the left page lists: pages, or on the contents page headings and chapters.
+-- What a chapter lists: its pages, and a heading before the rare creatures.
+local chapterItems = {}
+local function ChapterItems(chapter)
+  local items = chapterItems[chapter]
+  if items then return items end
+  items = {}
+  local rare
+  for _, page in ipairs(chapter.pages) do
+    if page.rare and not rare then
+      rare = true
+      items[#items + 1] = "Rare"
+    end
+    items[#items + 1] = page
+  end
+  chapterItems[chapter] = items
+  return items
+end
+
+-- What the left page lists: headings, and pages or on the contents page chapters.
 local function Items()
   if contents then return ContentsItems() end
-  return ns.Pages.list[selected].chapter.pages
+  return ChapterItems(ns.Pages.list[selected].chapter)
 end
 
 local function SetColor(text, color) text:SetTextColor(color[1], color[2], color[3]) end
@@ -231,7 +249,6 @@ local function FillRow(row, item)
   SetColor(row.label, INK)
   if heading then
     row.label:SetText(item)
-    SetColor(row.label, FADED)
   elseif contents then
     row.label:SetText(item.title)
     row.count:SetText(OfTotal(item))
@@ -241,8 +258,8 @@ local function FillRow(row, item)
     row.label:SetText(found and item.title or "???")
     if not found then SetColor(row.label, FADED) end
   end
-  -- Names stand after the number; on the contents page there is none.
-  row.label:SetPoint("LEFT", INDENT + (contents and (heading and 0 or 12) or 30), 0)
+  -- Names stand after the number; headings and chapters have none.
+  row.label:SetPoint("LEFT", INDENT + (heading and 0 or contents and 12 or 30), 0)
   row:EnableMouse(not heading)
   if item == page or item == page.chapter then row.mark:Show() else row.mark:Hide() end
   row:Show()
@@ -272,7 +289,7 @@ local function RefreshPage()
     frame.logged:SetText(scope == "account" and "Not yet met. Target one alive to fill in this page."
       or "Not yet met by this character. Target one alive.")
   end
-  frame.zone:SetText(page.chapter.title)
+  frame.zone:SetText(page.chapter.title .. (page.rare and ", rare" or ""))
   frame.hint:SetText(page.hint)
   frame.note:SetText(page.note)
   ShowModel(page, entry)

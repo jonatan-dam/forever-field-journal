@@ -11,7 +11,7 @@
 --   title      the zone's name
 --   continent  the heading it stands under on the contents page
 --   mapID      the zone's map, so the journal can open where the player is
---   pages      its pages, in order
+--   pages      its pages, in order, the rare creatures last
 --
 -- A creature found in several zones has one page, in the chapter where
 -- players usually meet it first. Meeting it anywhere fills that page in.
@@ -21,6 +21,7 @@
 --           player's progress is saved under it.
 --   title   shown once the page is filled in
 --   family  English creature family, for the fallback icon; nil for none
+--   rare    true for a rare creature, which stands under a heading of its own
 --   npcs    the NPC IDs that fill in this page
 --   model   the one of them whose model is the silhouette
 --   hint    where it lives, without naming it
@@ -101,6 +102,48 @@ Pages.chapters = {
         hint = "Underfoot, nearly anywhere. The difficulty is not finding it but being quick enough.",
         note = "The bravest animal in these mountains. Consider everything above, and then consider its size.",
       },
+      {
+        id = "dunmorogh-edan-the-howler", title = "Edan the Howler", rare = true,
+        npcs = { 1137 }, model = 1137,
+        hint = "Near a den west of the brewers' town, listen for the voice that the others answer. Do not answer it yourself.",
+        note = "I had always wished to hear the song of the deep snow. I have now heard it, and wish for quieter things.",
+      },
+      {
+        id = "dunmorogh-timber", title = "Timber", family = "Wolf", rare = true,
+        npcs = { 1132 }, model = 1132,
+        hint = "By the frozen lake in the west, one pale shape waits at the edge of the trees until the others have run.",
+        note = "The rest of the pack looked at it before they looked at me. I have worked for professors with less authority.",
+      },
+      {
+        id = "dunmorogh-ghostfang", title = "Ghostfang", family = "Cat", rare = true,
+        npcs = { 276111 }, model = 276111,
+        hint = "In the eastern hills, before the pass, look for a blue shadow where nothing stands to cast it.",
+        note = "I found tracks leading up to my tent, and none leading away. I slept very badly, and very still.",
+      },
+      {
+        id = "dunmorogh-great-father-arctikus", title = "Great Father Arctikus", rare = true,
+        npcs = { 1260 }, model = 1260,
+        hint = "In the far west, the frozen caves have an elder. The younger ones lower their voices when he passes.",
+        note = "He asked for my blessing, or possibly my boots. I was polite, and walked home in my socks.",
+      },
+      {
+        id = "dunmorogh-gibblewilt", title = "Gibblewilt", rare = true,
+        npcs = { 8503 }, model = 8503,
+        hint = "Outside the city that glows green, look for the one who still keeps to a work schedule.",
+        note = "He told me the repairs would be finished by Tuesday. He did not say which, and his pocket was ticking.",
+      },
+      {
+        id = "dunmorogh-hammerspine", title = "Hammerspine", rare = true,
+        npcs = { 1119 }, model = 1119,
+        hint = "At the quarry in the east, one voice gives all the orders. Nobody has ever understood them.",
+        note = "It broke my measuring stick over its own head, looked pleased, and held out a hand for another.",
+      },
+      {
+        id = "dunmorogh-bjarn", title = "Bjarn", family = "Bear", rare = true,
+        npcs = { 1130 }, model = 1130,
+        hint = "In the hills south-east of the brewers' town, something scratches its back on the trees until they lean.",
+        note = "The dwarves greet it by name and leave it the good mead. I left it my sandwich, my hat and one boot.",
+      },
     },
   },
   {
@@ -126,7 +169,7 @@ Pages.chapters = {
       },
       {
         id = "lochmodan-loch-crocolisk", title = "Loch Crocolisk", family = "Crocolisk",
-        npcs = { 1693, 2476 }, model = 1693,
+        npcs = { 1693 }, model = 1693,
         hint = "On the islands in the middle of the water. Count the logs twice before you tie up your boat.",
         note = "I have now drawn eleven logs in great detail. The twelfth took my drawing of the other eleven.",
       },
@@ -165,6 +208,54 @@ Pages.chapters = {
         npcs = { 1169, 1222, 1981, 2149, 6123, 6124 }, model = 1169,
         hint = "Around the great dam and the pass behind it, someone is at work by night, and not for the mountaineers.",
         note = "It wished me a good evening, very politely, and asked where the dam was thickest. I said I only did animals.",
+      },
+      {
+        id = "lochmodan-grizlak", title = "Grizlak", rare = true,
+        npcs = { 1425 }, model = 1425,
+        hint = "At the silver mine in the north-west, one little light moves as though it owns all the others.",
+        note = "He charged me a toll to enter the mine, and a second one to leave. I have kept both receipts.",
+      },
+      {
+        id = "lochmodan-kackle", title = "Kackle", family = "Crocolisk", rare = true,
+        npcs = { 210107 }, model = 210107,
+        hint = "In the middle of the water, an island that was here yesterday may be over there today. Row around it.",
+        note = "It makes a sound like an old man enjoying a joke. I have decided not to ask what the joke was.",
+      },
+      {
+        id = "lochmodan-lord-condar", title = "Lord Condar", family = "Carrion Bird", rare = true,
+        npcs = { 14268 }, model = 14268,
+        hint = "In the dry south-east, something wide crosses the sun, and the smaller ones go and circle elsewhere.",
+        note = "It landed on my camp table, and then I had no camp table. It seemed to expect an apology.",
+      },
+      {
+        id = "lochmodan-emogg-the-crusher", title = "Emogg the Crusher", rare = true,
+        npcs = { 14267 }, model = 14267,
+        hint = "In the north-east, near the fortress with the tall doors, the road is full of round dents. Follow them.",
+        note = "He does not hunt. He sits down, and whatever was there before is then his supper, or his chair.",
+      },
+      {
+        id = "lochmodan-shanda-the-spinner", title = "Shanda the Spinner", family = "Spider", rare = true,
+        npcs = { 14266 }, model = 14266,
+        hint = "At the eastern edge of the land, the trees wear white out of season. Somebody is proud of the work.",
+        note = "I walked into a curtain that was not there a moment before. It was very fine, and I told her so.",
+      },
+      {
+        id = "lochmodan-magosh", title = "Magosh", rare = true,
+        npcs = { 1399 }, model = 1399,
+        hint = "In the hills of the south-east, someone small and certain is talking to the rocks. Wait for the answer.",
+        note = "It drew a circle around me in the dust, and sang. Nothing happened, and we were both a little embarrassed.",
+      },
+      {
+        id = "lochmodan-boss-galgosh", title = "Boss Galgosh", rare = true,
+        npcs = { 1398 }, model = 1398,
+        hint = "In the hills of the south-east, the loudest of the stone-breakers has been put in charge of the rest.",
+        note = "He held court on a heap of rubble. I was granted an audience, and then, very quickly, a head start.",
+      },
+      {
+        id = "lochmodan-large-loch-crocolisk", title = "Large Loch Crocolisk", family = "Crocolisk", rare = true,
+        npcs = { 2476 }, model = 2476,
+        hint = "In the north-east of the water, one of the logs is longer than your boat. It has not drifted all morning.",
+        note = "I measured it from nose to tail with a piece of string, from a distance. It took all of the string.",
       },
     },
   },

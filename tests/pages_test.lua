@@ -5,7 +5,8 @@ local ns = {}
 assert(loadfile("Pages.lua"))("ForeverFieldJournal", ns)
 local Pages = ns.Pages
 
-local PLACE_WORDS = { snow = true, winter = true, ice = true, black = true }
+local PLACE_WORDS = { snow = true, winter = true, ice = true, black = true,
+  the = true }
 
 local failures, checks = 0, 0
 local function check(cond, msg)
@@ -43,7 +44,7 @@ for _, page in ipairs(Pages.list) do
   check(hasModel, id .. ": the silhouette is one of its creatures")
 
   -- The hint and note show while the page is locked, so they use no word of
-  -- the title or family, except those that only describe the place.
+  -- the title or family, except those that only describe the place, and "the".
   local words = (page.hint .. " " .. page.note):lower()
   for word in (page.title .. " " .. (page.family or "")):lower():gmatch("%a+") do
     if not PLACE_WORDS[word] then
@@ -66,8 +67,12 @@ for _, chapter in ipairs(Pages.chapters) do
     continents[last] = true
   end
   local prefix = title:lower():gsub("[^a-z]", "")
+  local rare = false
   for _, page in ipairs(chapter.pages) do
     index = index + 1
+    check(page.rare == nil or page.rare == true, page.id .. ": rare is true or absent")
+    check(page.rare or not rare, page.id .. ": common creatures stand before the rare ones")
+    rare = page.rare or rare
     check(page.chapter == chapter and page.index == index and Pages.list[index] == page, page.id .. ": knows its place")
     check(page.id:sub(1, #prefix + 1) == prefix .. "-", page.id .. ": named after its chapter")
   end
