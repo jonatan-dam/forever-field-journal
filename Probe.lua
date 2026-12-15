@@ -147,7 +147,7 @@ local function Summary(e, count)
   for _, field in ipairs(Probe.FIELDS) do
     if e[field] == SECRET or e[field] == ERROR then hidden[#hidden + 1] = field .. "=" .. e[field] end
   end
-  if #hidden > 0 then line = line .. " | " .. ns.Color("ff6060", table.concat(hidden, ", ")) end
+  if #hidden > 0 then line = line .. "; " .. ns.Color("ff6060", table.concat(hidden, ", ")) end
   return line
 end
 

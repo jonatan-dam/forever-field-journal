@@ -1,0 +1,13 @@
+{
+  "name": "forever-field-journal-dev",
+  "private": true,
+  "description": "Development tools for the Forever Field Journal addon. Not part of the addon itself.",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "test": "node tools/run-lua.js run tests/guid_test.lua tests/smoke_test.lua",
+    "check": "node tools/run-lua.js check"
+  },
+  "devDependencies": {
+    "fengari": "0.1.4"
+  }
+}
