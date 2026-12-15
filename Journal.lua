@@ -275,6 +275,13 @@ local function RefreshList()
   frame.heading:SetLabel(contents and "Contents" or chapter.title)
   frame.contents:SetLabel(contents and "Back" or "Contents")
   frame.count:SetText(OfTotal(not contents and chapter or nil))
+  -- A list too long for the page says so, and the word turns it.
+  if #items > ROWS then
+    frame.more:SetLabel(offset < #items - ROWS and "More" or "To the top")
+    frame.more:Show()
+  else
+    frame.more:Hide()
+  end
 end
 
 local function RefreshPage()
@@ -495,6 +502,12 @@ local function CreateLeftPage(f)
     RefreshList()
   end)
   f.list = list
+  -- One row stays in view, to read on from; after the end comes the top.
+  f.more = WordButton(f, "GameFontNormal", "More", function()
+    offset = offset < #Items() - ROWS and offset + ROWS - 1 or 0
+    RefreshList()
+  end)
+  f.more:SetPoint("RIGHT", f, "TOPLEFT", LEFT_X + LEFT_W - INDENT + 4, -489)
 end
 
 local function CreateModel(parent)

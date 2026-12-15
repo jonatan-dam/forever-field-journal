@@ -11,6 +11,9 @@
 GUID.lua
 Core.lua
 Pages.lua
+PagesEasternKingdoms.lua
+PagesKalimdor.lua
+PagesAcrossTheSea.lua
 Probe.lua
 Model.lua
 Log.lua

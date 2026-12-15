@@ -286,8 +286,8 @@ for i, file in ipairs(files) do position[file] = i end
 for _, file in ipairs(rootFiles or {}) do
   assert(position[file], file .. " is not in the toc")
 end
-local ORDER = { "GUID.lua", "Core.lua", "Pages.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua",
-  "MinimapButton.lua" }
+local ORDER = { "GUID.lua", "Core.lua", "Pages.lua", "PagesEasternKingdoms.lua", "PagesKalimdor.lua",
+  "PagesAcrossTheSea.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua", "MinimapButton.lua" }
 for i, file in ipairs(ORDER) do
   assert(position[file], "the toc lacks " .. file)
   assert(i == 1 or position[ORDER[i - 1]] < position[file], "toc load order: " .. file)
@@ -296,6 +296,8 @@ for _, file in ipairs(files) do
   local chunk = assert(loadfile(file))
   chunk(ADDON, ns)
 end
+-- The wolf these tests target stands for a creature without a page.
+ns.Pages.byNpc[299], ns.Pages.byNpc[1922] = nil, nil
 
 local eventFrame
 for _, f in ipairs(frames) do
@@ -799,17 +801,21 @@ check(journal.logged.text:find("DATE6000"), "each tab has its own first meeting"
 -- Turning pages goes round, and dragging turns the model.
 ns.Journal.Select(1)
 journal.previous:Fire("OnClick")
-local lastRow = #LOCH_MODAN.pages + 1 -- one row is the heading of the rare creatures
-check(journal.heading.label.text == "Loch Modan" and journal.rows[lastRow].mark.shown,
+local LAST, SECOND = ns.Pages.chapters[#ns.Pages.chapters], ns.Pages.chapters[2]
+local function shownRow(item)
+  for i, row in ipairs(journal.rows) do if row.shown and row.item == item then return i, row end end
+end
+local _, lastRow = shownRow(LAST.pages[#LAST.pages])
+check(journal.heading.label.text == LAST.title and lastRow and lastRow.mark.shown,
   "previous from the first page is the last page of the last chapter")
 journal.next:Fire("OnClick")
 check(journal.heading.label.text == "Dun Morogh" and journal.rows[1].mark.shown and not journal.rows[2].mark.shown,
   "next from the last page is the first")
 ns.Journal.Select(IN_DUN_MOROGH)
 journal.next:Fire("OnClick")
-check(journal.heading.label.text == "Loch Modan" and journal.zone.text == "Loch Modan" and journal.rows[1].mark.shown
+check(journal.heading.label.text == SECOND.title and journal.zone.text == SECOND.title and journal.rows[1].mark.shown
   and journal.rows[1].number.text == "1", "next from a chapter's last page opens the next chapter")
-check(journal.count.text == "0 of " .. #LOCH_MODAN.pages, "with its own count, got " .. journal.count.text)
+check(journal.count.text == "0 of " .. #SECOND.pages, "with its own count, got " .. journal.count.text)
 ns.Journal.Select(1)
 journal.rows[2]:Fire("OnClick")
 check(journal.rows[2].mark.shown, "a click on a row selects it")
@@ -838,7 +844,7 @@ ns.db.pages[timber.id], ns.charDb.pages[timber.id] = nil, nil
 select(BOAR)
 journal.rows[2]:Fire("OnClick")
 journal.list:Fire("OnMouseWheel", -1)
-check(journal.rows[1].item.index == 1, "a list that fits does not scroll")
+check(journal.rows[1].item.index == 1 and not journal.more.shown, "a list that fits does not scroll, and has no sign of more")
 
 -- The contents page: chapters under their continent, each with its count.
 local rows = journal.rows
@@ -848,24 +854,45 @@ check(journal.heading.label.text == "Contents" and journal.count.text == "3 of "
 check(rows[1].label.text == "Eastern Kingdoms" and not rows[1].mouse and not rows[1].mark.shown, "a heading is no button")
 check(rows[2].label.text == "Dun Morogh" and rows[2].count.text == "3 of " .. IN_DUN_MOROGH and rows[2].mark.shown
   and rows[2].mouse, "the chapter being read is marked")
-check(rows[3].label.text == "Loch Modan" and rows[3].count.text == "0 of " .. #LOCH_MODAN.pages
-  and not rows[3].mark.shown and not rows[4].shown, "the other chapter")
+local lochModan = shownRow(LOCH_MODAN)
+check(lochModan and rows[lochModan].label.text == "Loch Modan" and rows[lochModan].count.text == "0 of " .. #LOCH_MODAN.pages
+  and not rows[lochModan].mark.shown, "another chapter")
 check(rows[2].number.text == "" and journal.pageTitle.text ~= "", "the right page stays as it was")
 character:Fire("OnClick")
 check(journal.heading.label.text == "Contents", "changing journals keeps the contents open")
 account:Fire("OnClick")
-rows[3]:Fire("OnClick")
+rows[lochModan]:Fire("OnClick")
 check(journal.heading.label.text == "Loch Modan" and journal.contents.label.text == "Contents" and rows[1].mark.shown
   and rows[1].mouse and rows[1].count.text == "" and journal.hint.text == LOCH_MODAN.pages[1].hint,
   "a click on a chapter opens its first page")
 rows[4]:Fire("OnClick")
 journal.contents:Fire("OnClick")
-check(journal.contents.label.text == "Back" and rows[3].mark.shown, "the word Contents opens it too")
+check(journal.contents.label.text == "Back" and rows[lochModan].mark.shown, "the word Contents opens it too")
 journal.contents:Fire("OnClick")
 check(journal.heading.label.text == "Loch Modan" and rows[4].mark.shown, "and Back returns to the page")
 journal.contents:Fire("OnClick")
 rows[2]:Fire("OnClick")
 check(journal.heading.label.text == "Dun Morogh" and rows[2].mark.shown, "a chapter opens where it was left")
+
+-- A list longer than the page has a word that turns it, and stops at its end.
+local BARRENS = ns.Pages.byMap[1413]
+ns.Journal.Select(BARRENS.first)
+check(journal.heading.label.text == "The Barrens" and #BARRENS.pages > ns.Journal.ROWS and journal.more.shown
+  and journal.more.label.text == "More" and rows[1].item == BARRENS.pages[1], "a long chapter says that there is more")
+local bottom = rows[ns.Journal.ROWS].item
+journal.more:Fire("OnClick")
+check(rows[1].item == bottom, "and turns to the rest, with one row still in view")
+for _ = 1, 20 do journal.list:Fire("OnMouseWheel", -1) end
+check(rows[ns.Journal.ROWS].item == BARRENS.pages[#BARRENS.pages] and journal.more.label.text == "To the top",
+  "scrolling stops at the last page")
+journal.more:Fire("OnClick")
+check(rows[1].item == BARRENS.pages[1] and journal.more.label.text == "More", "from where it goes back to the top")
+ns.Journal.Select(BARRENS.first + #BARRENS.pages - 1)
+check(shownRow(BARRENS.pages[#BARRENS.pages]), "the selected page is in view")
+journal.heading:Fire("OnClick")
+check(shownRow(BARRENS) and rows[shownRow(BARRENS)].mark.shown and journal.more.shown, "so is its chapter in the contents")
+journal.heading:Fire("OnClick")
+ns.Journal.Select(DUN_MOROGH.first + 1)
 
 -- Opening the journal in a zone with a chapter opens that chapter.
 local function reopen(mapID)
@@ -875,7 +902,7 @@ local function reopen(mapID)
   return journal.heading.label.text
 end
 check(reopen(1432) == "Loch Modan" and rows[4].mark.shown, "in Loch Modan it opens there, where it was left")
-check(reopen(1429) == "Loch Modan", "in a zone without pages it opens where it was left")
+check(reopen(1455) == "Loch Modan", "in a zone without pages it opens where it was left")
 player.parents = { [9001] = 9000, [9000] = 1426 }
 check(reopen(9001) == "Dun Morogh", "a cave's map leads to its zone")
 player.parents = { [9001] = 9001 }
@@ -1061,6 +1088,7 @@ ns.db.pages = {
   [SPOTTED] = "yes",
   ["no-such-page"] = { npcID = 1 },
 }
+player.mapID = 1455 -- no chapter
 slash("")
 check(ns.Log.Count("account") == 1 and journal.pageTitle.text == "Crag Boar", "a damaged entry still opens its page")
 check(journal.lit.creature == ns.Pages.byID[BOAR].model and journal.kind.text == "" and journal.logged.text == "Logged",
