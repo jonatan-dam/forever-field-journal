@@ -2,18 +2,17 @@
 
 A field journal of the beasts and creatures of World of Warcraft: Forever (client 1.60.x).
 
-## What it will be
+## What it does
 
-Each beast or creature gets a page in the journal. A page starts as a dark silhouette, with a cryptic hint about where the creature lives and a short note from the journal's author. Target the creature and the page fills in: its 3D model, when you logged it, and the zone where you found it. Creatures that look alike, such as a Young Wolf and a Timber Wolf, share one page.
+Each beast or creature has a page in the journal. A page starts as a dark silhouette, with a cryptic hint about where the creature lives and a short note from the journal's author. Target the creature and the page fills in: its 3D model, its name, when you logged it, and the zone where you found it. Creatures of the same kind, such as a Small Crag Boar and an Elder Crag Boar, share one page.
 
-## What this version does
+Type `/fj` to open the journal. Drag a creature to turn it, and scroll the list or use *Previous* and *Next* to turn the pages.
 
-This is a **test version**. It has no journal yet. It answers two questions about what the game lets addons do in Forever:
-
-1. **Can an addon read who your target is?** Forever's engine can hide some values from addons. `/fj probe` records what the game reports about your target and whether any of it is hidden.
-2. **Can a creature's 3D model be drawn as a black silhouette?** `/fj model` shows the same creature in five panels: normal light, two ways of turning the light off, black fog, and a fallback "?" over a dark icon. Tell the developer which panels come out black.
-
-Your results are saved in the addon's saved variables when you `/reload` or log out.
+- **Pages so far:** 11, all in Dun Morogh. More zones come later.
+- **Progress is shared** by all characters on your account.
+- **Creatures you met before installing the addon** are not filled in. Target one again.
+- If a creature's model cannot be shown, its page has an icon instead.
+- The game can hide who a target is from addons. The journal then logs nothing. This has not been seen for normal creatures in the open world; dungeons, elites and rares are not tested yet.
 
 ## Commands
 
@@ -21,12 +20,15 @@ Your results are saved in the addon's saved variables when you `/reload` or log 
 
 | Command | What it does |
 |---|---|
+| `/fj` | Opens or closes the journal. |
 | `/fj help` | Lists the commands. |
-| `/fj probe` | Records what the game reports about your target: its ID, name, creature type and family, classification and level, plus your zone, whether you are in combat or in an instance, and the time. Prints one line; values the game hides show as *hidden*. Players and their pets are skipped; when the game hides whether the target is a player's, the entry is kept without its name. |
+| `/fj probe` | For testing. Records what the game reports about your target: its ID, name, creature type and family, classification and level, plus your zone, whether you are in combat or in an instance, and the time. Prints one line; values the game hides show as *hidden*. Players and their pets are skipped; when the game hides whether the target is a player's, the entry is kept without its name. |
 | `/fj probe auto` | Turns automatic probing on or off (`/fj probe auto on`, `/fj probe auto off`): each new target is recorded. |
 | `/fj probe clear` | Deletes the recorded entries. The last 200 are kept otherwise. |
-| `/fj model [NPC ID]` | Opens the silhouette test for that creature, or for the last creature you probed. Drag a model to turn them all. Which model methods the game offers is saved too. |
+| `/fj model [NPC ID]` | For testing. Opens the silhouette test for that creature, or for the last creature you probed. Drag a model to turn them all. Which model methods the game offers is saved too. |
 
-## License
+## License and credits
 
 GPL-3.0-or-later. See `LICENSE`.
+
+The creature IDs in `Pages.lua` were checked against, and partly taken from, the database of [Questie](https://github.com/Questie/Questie), which is licensed under GPL-3.0. Thanks to its authors. The hints and notes are written for this addon.

@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Forever Field Journal
-## Notes: A field journal of the beasts and creatures of WoW Forever. This test version checks what the game lets addons read about a target. /fj
+## Notes: A field journal of the beasts and creatures of WoW Forever. Target a creature to fill in its page. /fj
 ## Version: @project-version@
 ## X-Curse-Project-ID: 1877703
 ## X-License: GPL-3.0-or-later
@@ -9,5 +9,8 @@
 
 GUID.lua
 Core.lua
+Pages.lua
 Probe.lua
 Model.lua
+Log.lua
+Journal.lua

@@ -8,7 +8,7 @@ local DEFAULTS = {
 }
 
 -- Saved lists that must be tables; anything else is dropped at load.
-local SAVED_TABLES = { "probe", "model" }
+local SAVED_TABLES = { "probe", "model", "pages" }
 
 ---------------------------------------------------------------------------
 -- Chat and text helpers
@@ -82,6 +82,7 @@ end
 
 local function PrintHelp()
   ns.Print("commands (/fj or /fieldjournal):")
+  DEFAULT_CHAT_FRAME:AddMessage("  /fj - open or close the journal")
   DEFAULT_CHAT_FRAME:AddMessage("  /fj help - this list")
   for _, command in ipairs(commandOrder) do
     DEFAULT_CHAT_FRAME:AddMessage("  " .. command.usage)
@@ -99,8 +100,8 @@ SlashCmdList.FIELDJOURNAL = function(msg)
   local cmd, rest = msg:match("^(%S*)%s*(.-)$")
   cmd = cmd:lower()
   if cmd == "" then
-    ns.Print("the journal itself is not built yet. This test version answers two questions; see /fj help.")
-    PrintHelp()
+    local ok, err = pcall(ns.Journal.Toggle)
+    if not ok then ns.ReportError(err) end
   elseif cmd == "help" then
     PrintHelp()
   elseif commands[cmd] then
