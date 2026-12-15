@@ -35,6 +35,7 @@ jobs:
   release:
     needs: test
     runs-on: ubuntu-latest
+    environment: release # holds CF_API_KEY; only v* tags may use it
     permissions:
       contents: write # create the GitHub release
     steps:
