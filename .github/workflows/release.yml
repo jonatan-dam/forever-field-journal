@@ -1,0 +1,48 @@
+# Pushing a version tag (v1.0.0, v1.1.0-beta1, ...) runs the tests, then
+# packages the addon with the BigWigs packager and uploads the zip to
+# CurseForge and to a GitHub release. See RELEASING.md for the one-time setup.
+#
+# The packager reads the CurseForge project from "## X-Curse-Project-ID" in
+# the TOC and the game version from "## Interface: 16001" (WoW Forever). A
+# tag with "alpha" or "beta" in it uploads as that release type. Without the
+# CF_API_KEY secret or the project ID it still builds the zip and the GitHub
+# release, and skips CurseForge.
+#
+# Hardened (CLAUDE.md, "Security"): the token can only read except in the
+# release job, actions are pinned to a commit, checkout keeps no credentials,
+# npm runs no install scripts, and the secrets reach only the packager step.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run check
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the packager reads the tags and the history
+          persist-credentials: false
+      - uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_KEY }}
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}

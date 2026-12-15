@@ -1,0 +1,19 @@
+# BigWigs packager settings (https://github.com/BigWigsMods/packager).
+# The release zip holds what the game loads (the TOC and its Lua files), the
+# README, the changelog and the license. Files starting with a period
+# (.claude, .github, .gitignore, .pkgmeta) are always left out by the
+# packager. RELEASING.md describes how a release is made.
+package-as: ForeverFieldJournal
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - tests
+  - tools
+  - node_modules
+  - CLAUDE.md
+  - RELEASING.md
+  - package.json
+  - package-lock.json
