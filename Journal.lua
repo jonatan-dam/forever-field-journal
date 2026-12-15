@@ -41,6 +41,7 @@ local contents = false -- whether the left page is the contents page
 local offset = 0       -- rows of the left page scrolled past
 local lastRead = {}    -- chapter -> index of the page last read in it
 local newPage = false  -- a page was filled in while the window was closed
+local opening = false  -- the player is opening the window
 
 local function PageTurn()
   if type(PlaySound) ~= "function" then return end
@@ -279,6 +280,7 @@ end
 
 local function RefreshTabs()
   for _, tab in ipairs(frame.tabs) do
+    tab:SetLabel(tab.text) -- sized again: hidden text may have had no width yet
     tab.open = tab.scope == scope
     SetColor(tab.label, tab.open and INK or FADED)
     if tab.open then tab.line:Show() else tab.line:Hide() end
@@ -345,7 +347,11 @@ end
 
 -- The journal opens at the page filled in since it was last open, or at the
 -- chapter of the zone the player is in, or else where it was left.
-local function OnOpen()
+-- The window also shows again when the whole interface was hidden for a while:
+-- then it stays as it was.
+local function OnShow()
+  if not opening then return Refresh() end
+  opening = false
   local chapter = not newPage and PlayerChapter()
   newPage, contents = false, false
   if chapter and chapter ~= ns.Pages.list[selected].chapter then GoToChapter(chapter) end
@@ -388,7 +394,7 @@ local function WordButton(parent, font, text, onClick)
   button.label:SetPoint("CENTER", 0, 0)
   function button:SetLabel(label)
     self.label:SetText(label)
-    self:SetSize((self.label:GetStringWidth() or 60) + 8, 22)
+    self:SetSize(math.max(self.label:GetStringWidth() or 0, 30) + 8, 22)
   end
   button:SetLabel(text)
   button:SetScript("OnEnter", function(self) SetColor(self.label, INK) end)
@@ -437,7 +443,7 @@ local function CreateTabs(f)
     else
       tab:SetPoint("LEFT", f.tabs[i - 1], "RIGHT", 12, 0)
     end
-    tab.scope = info.scope
+    tab.scope, tab.text = info.scope, info.text
     tab.line = tab:CreateTexture(nil, "ARTWORK")
     tab.line:SetColorTexture(INK[1], INK[2], INK[3], 1)
     tab.line:SetPoint("TOPLEFT", tab.label, "BOTTOMLEFT", 0, -2)
@@ -518,16 +524,20 @@ local function CreateRightPage(f)
   local function Line(font, color, y)
     local text = Ink(f, font, color)
     text:SetPoint("TOP", f, "TOPLEFT", RIGHT_X + RIGHT_W / 2, -y)
+    text:SetWidth(RIGHT_W)
     return text
   end
   f.zone = Line("GameFontNormalSmall", FADED, 59)
+  f.zone:SetWordWrap(false)
   f.pageTitle = Line("GameFontNormalHuge", INK, 76)
+  f.pageTitle:SetWordWrap(false)
   CreateModelBox(f)
   f.kind = Line("GameFontNormalSmall", FADED, 332)
+  f.kind:SetWordWrap(false)
   f.logged = Line("GameFontNormal", FADED, 346)
+  f.logged:SetWordWrap(false)
   Rule(f, RIGHT_X, 367, RIGHT_W)
   f.hint = Line("GameFontNormal", INK, 377)
-  f.hint:SetWidth(RIGHT_W)
   f.note = Ink(f, "GameFontNormal", FADED)
   f.note:SetPoint("TOP", f.hint, "BOTTOM", 0, -10)
   f.note:SetWidth(RIGHT_W)
@@ -580,8 +590,9 @@ local function CreateWindow()
   f:SetScript("OnUpdate", function(_, elapsed)
     UpdateModel(elapsed)
   end)
+  f:SetScript("OnHide", function() f.help:Hide() end)
   -- A hidden model may drop its creature, so the page is filled on each show.
-  f:SetScript("OnShow", function() ns.Try(OnOpen) end)
+  f:SetScript("OnShow", function() ns.Try(OnShow) end)
   -- Last, so a window that failed halfway is not listed twice when the next
   -- /fj makes it again.
   tinsert(UISpecialFrames, FRAME_NAME)
@@ -591,7 +602,8 @@ end
 -- Opens the journal, or closes it when it is open.
 function Journal.Toggle()
   frame = frame or CreateWindow()
-  if frame:IsShown() then frame:Hide() else frame:Show() end
+  opening = not frame:IsShown()
+  if opening then frame:Show() else frame:Hide() end
 end
 
 -- A page was filled in just now: it is the one to read next. `new` says in

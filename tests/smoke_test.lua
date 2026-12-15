@@ -54,7 +54,7 @@ for _, name in ipairs({
   "SetClampedToScreen", "RegisterForDrag", "StartMoving", "StopMovingOrSizing", "ClearAllPoints",
   "SetJustifyH", "SetVertexColor", "SetWidth", "SetAllPoints", "SetTextColor", "SetShadowColor", "SetColorTexture",
   "EnableMouseWheel", "SetFrameLevel", "SetHighlightTexture",
-  "SetFixedFrameStrata", "SetFixedFrameLevel", "SetHeight",
+  "SetFixedFrameStrata", "SetFixedFrameLevel", "SetHeight", "SetWordWrap",
 }) do NO_OP[name] = function() end end
 
 -- What a PlayerModel offers here beyond the Mock methods: every method the
@@ -866,6 +866,14 @@ C_Map = nil
 check(reopen(1432) == "Dun Morogh", "a client without maps opens where it was left")
 C_Map = realMap
 
+-- Hiding and showing the whole interface (Alt-Z) is not opening the journal.
+player.mapID = 1432
+journal:Fire("OnShow")
+check(journal.heading.label.text == "Dun Morogh", "the interface coming back turns no page")
+journal.heading:Fire("OnClick")
+journal:Fire("OnShow")
+check(journal.heading.label.text == "Contents", "and leaves the contents open")
+
 -- A page filled in while the journal is closed is the one it opens at, even
 -- when it stands in another zone's chapter: a bear met in Loch Modan.
 journal.close:Fire("OnClick")
@@ -885,6 +893,9 @@ journal.box:Fire("OnEnter")
 check(journal.help.shown, "pointing at the creature shows how to turn it")
 journal.box:Fire("OnLeave")
 check(not journal.help.shown, "and only then")
+journal.box:Fire("OnEnter")
+reopen(1429)
+check(not journal.help.shown, "closing the journal takes it away")
 
 -- A locked model that cannot be darkened is never shown: it would give the
 -- creature away.

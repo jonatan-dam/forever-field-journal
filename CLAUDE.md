@@ -67,7 +67,7 @@ node tools/render-book.js redraws the book's art in Textures/ (add a .png path f
 
 ## Code rules
 
-- Every addon file starts with `local _, ns = ...` (Core uses the addon name: `local ADDON, ns = ...`). The only globals are `ForeverFieldJournalDB` (account), `ForeverFieldJournalCharDB` (character), `SLASH_FIELDJOURNAL1/2`, the `SlashCmdList.FIELDJOURNAL` entry, the named frames `ForeverFieldJournalFrame` (the journal) and `ForeverFieldJournalModelTest` (the `/fj model` window), named so Esc closes them, and `ForeverFieldJournalMinimapButton`, named so button collectors find it. The smoke test fails on any other new global.
+- Every addon file starts with `local _, ns = ...` (Core and Journal use the addon name: `local ADDON, ns = ...`). The only globals are `ForeverFieldJournalDB` (account), `ForeverFieldJournalCharDB` (character), `SLASH_FIELDJOURNAL1/2`, the `SlashCmdList.FIELDJOURNAL` entry, the named frames `ForeverFieldJournalFrame` (the journal) and `ForeverFieldJournalModelTest` (the `/fj model` window), named so Esc closes them, and `ForeverFieldJournalMinimapButton`, named so button collectors find it. The smoke test fails on any other new global.
 - `ForeverFieldJournalCharDB` (per character, `ns.charDb`) holds the character's own pages. Everything else is in the account's `ns.db`.
 - WoW runs Lua 5.1 and the tests run Lua 5.3 (fengari), so use the common subset. No `goto`, `//`, bit operators or `utf8`. `%d` only with whole numbers: use `math.floor`.
 - Guard anything the client might lack: nil checks, `pcall` around optional API calls, `SafeRegister` for events that may not exist.
