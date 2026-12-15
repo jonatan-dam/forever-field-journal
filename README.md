@@ -21,6 +21,9 @@ Your results are saved in the addon's saved variables when you `/reload` or log 
 | Command | What it does |
 |---|---|
 | `/fj help` | Lists the commands. |
+| `/fj probe` | Records what the game reports about your target: its ID, name, creature type and family, classification and level, plus your zone, whether you are in combat or in an instance, and the time. Prints one line; values the game hides show as *hidden*. Players and their pets are skipped. |
+| `/fj probe auto` | Turns automatic probing on or off (`/fj probe auto on`, `/fj probe auto off`): each new target is recorded. |
+| `/fj probe clear` | Deletes the recorded entries. The last 200 are kept otherwise. |
 
 ## License
 

@@ -6,4 +6,6 @@
 ## SavedVariables: ForeverFieldJournalDB
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 
+GUID.lua
 Core.lua
+Probe.lua
