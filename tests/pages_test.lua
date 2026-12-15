@@ -79,5 +79,52 @@ for _, chapter in ipairs(Pages.chapters) do
 end
 check(index == #Pages.list, "every page is in a chapter")
 
+-- Every page ID, so that none is changed or lost by accident: the player's
+-- progress is saved under it. Add new pages here; the rare ones are true.
+local IDS = {
+  ["dunmorogh-crag-boar"] = false,
+  ["dunmorogh-ragged-wolf"] = false,
+  ["dunmorogh-winter-wolf"] = false,
+  ["dunmorogh-black-bear"] = false,
+  ["dunmorogh-ice-claw-bear"] = false,
+  ["dunmorogh-snow-leopard"] = false,
+  ["dunmorogh-wendigo"] = false,
+  ["dunmorogh-rockjaw-trogg"] = false,
+  ["dunmorogh-frostmane-troll"] = false,
+  ["dunmorogh-leper-gnome"] = false,
+  ["dunmorogh-rabbit"] = false,
+  ["dunmorogh-edan-the-howler"] = true,
+  ["dunmorogh-timber"] = true,
+  ["dunmorogh-ghostfang"] = true,
+  ["dunmorogh-great-father-arctikus"] = true,
+  ["dunmorogh-gibblewilt"] = true,
+  ["dunmorogh-hammerspine"] = true,
+  ["dunmorogh-bjarn"] = true,
+  ["lochmodan-mountain-boar"] = false,
+  ["lochmodan-forest-lurker"] = false,
+  ["lochmodan-mountain-buzzard"] = false,
+  ["lochmodan-loch-crocolisk"] = false,
+  ["lochmodan-loch-frenzy"] = false,
+  ["lochmodan-young-threshadon"] = false,
+  ["lochmodan-stonesplinter-trogg"] = false,
+  ["lochmodan-tunnel-rat"] = false,
+  ["lochmodan-mogrosh-ogre"] = false,
+  ["lochmodan-dark-iron-dwarf"] = false,
+  ["lochmodan-grizlak"] = true,
+  ["lochmodan-kackle"] = true,
+  ["lochmodan-lord-condar"] = true,
+  ["lochmodan-emogg-the-crusher"] = true,
+  ["lochmodan-shanda-the-spinner"] = true,
+  ["lochmodan-magosh"] = true,
+  ["lochmodan-boss-galgosh"] = true,
+  ["lochmodan-large-loch-crocolisk"] = true,
+}
+for id, rare in pairs(IDS) do
+  local page = Pages.byID[id]
+  check(page and (page.rare == true) == rare, id .. ": still there, and " .. (rare and "rare" or "common"))
+end
+for _, page in ipairs(Pages.list) do check(IDS[page.id] ~= nil, page.id .. ": is in this test's list") end
+check(Pages.byNpc[2476] == Pages.byID["lochmodan-large-loch-crocolisk"], "the large crocolisk has its own page")
+
 print(failures == 0 and ("pages test passed (%d checks)"):format(checks) or (failures .. " pages failures"))
 os.exit(failures == 0 and 0 or 1)

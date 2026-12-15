@@ -19,7 +19,7 @@ Drag the minimap button to move it. `/fj minimap` hides it.
 - **Corpses do not count.** You have to meet a creature alive.
 - **Creatures you met before installing the addon** are not filled in. Target one again.
 - If a creature's model cannot be shown, its page has an icon instead.
-- The game can hide who a target is from addons. The journal then logs nothing. This has not been seen for normal creatures in the open world. Rares and elites there should work too, but have not been tested; dungeons are unknown.
+- The game can hide who a target is from addons. The journal then logs nothing. This has not been seen for normal creatures in the open world. Rares there should work too. Rares, elites and dungeons have not been tested yet.
 
 ## Commands
 

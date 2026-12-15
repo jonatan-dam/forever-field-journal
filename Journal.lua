@@ -312,10 +312,11 @@ end
 
 -- Scrolls the list to the selected page, or on the contents page its chapter.
 local function ScrollToSelected()
-  local page = ns.Pages.list[selected]
-  for i, item in ipairs(Items()) do
+  local page, items = ns.Pages.list[selected], Items()
+  for i, item in ipairs(items) do
     if item == page or item == page.chapter then
-      offset = math.max(i - ROWS, math.min(offset, i - 1))
+      local top = type(items[i - 1]) == "string" and i - 1 or i -- with the heading above it
+      offset = math.max(i - ROWS, math.min(offset, top - 1))
       return
     end
   end

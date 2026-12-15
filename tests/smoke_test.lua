@@ -1075,7 +1075,7 @@ for i = 1, 40 do
   many[i] = { id = "page-" .. i, title = "Title " .. i, npcs = { i }, model = i, hint = "h", note = "n", index = i }
 end
 local zone = { title = "Zone", continent = "Continent", mapID = 1, first = 1, pages = many }
-for _, p in ipairs(many) do p.chapter = zone end
+for i, p in ipairs(many) do p.chapter, p.rare = zone, i > 10 or nil end
 local ns3 = setmetatable({ Pages = { list = many, chapters = { zone }, byNpc = {}, byID = {}, byMap = {} } },
   { __index = ns })
 assert(loadfile("Log.lua"))(ADDON, setmetatable({ OnEvent = function() end }, {
@@ -1095,6 +1095,10 @@ ns3.Journal.Select(1)
 check(long.rows[1].item.index == 1 and long.rows[1].mark.shown, "selecting a page scrolls to it")
 long.previous:Fire("OnClick")
 check(long.rows[ns.Journal.ROWS].item.index == 40 and long.rows[ns.Journal.ROWS].mark.shown, "also at the other end")
+ns3.Journal.Select(11)
+check(long.rows[1].item == "Rare" and long.rows[2].mark.shown, "going up to the first rare page shows its heading too")
+ns3.Journal.Select(ns.Journal.ROWS + 11)
+check(long.rows[ns.Journal.ROWS].mark.shown, "going down counts the heading")
 world.noModel = false
 
 -- Every image the journal asks for is in the Textures folder. The game shows
