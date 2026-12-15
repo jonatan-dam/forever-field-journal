@@ -79,7 +79,7 @@ npm run check             syntax check of every .lua file
   - `permissions: contents: read` at the top; only the release job may write.
   - Actions pinned to a full commit hash, with the version in a comment. `RELEASING.md` says how to update them.
   - `persist-credentials: false` on checkout, and `npm ci --ignore-scripts`.
-  - Secrets only in the step that needs them. The CurseForge token is a repository secret, because environments need a public repository or a paid plan. `RELEASING.md` says how to move it into a `release` environment.
+  - Secrets only in the step that needs them. The CurseForge token (`CF_API_KEY`) is a secret of the `release` environment, which only `v*` tags may use, not a repository secret. The release job needs `environment: release` to read it. `RELEASING.md` says how to set it up.
   - Never `pull_request_target`.
   - Never a `${{ }}` value from an event (branch, tag, title, body) inside `run:`: pass it through `env:`.
   - `.env` is gitignored, because the packager runs it as shell code.
