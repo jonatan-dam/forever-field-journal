@@ -1,0 +1,184 @@
+-- Game-facing glue: saved settings, chat helpers, the event hub and the slash
+-- commands. Other files add their own /fj commands through ns.AddCommand and
+-- react to events through ns.OnEvent.
+local ADDON, ns = ...
+
+local DEFAULTS = {
+  probeAuto = false, -- /fj probe auto: probe each new target
+}
+
+-- Saved lists that must be tables; anything else is dropped at load.
+local SAVED_TABLES = { "probe", "model" }
+
+---------------------------------------------------------------------------
+-- Chat and text helpers
+---------------------------------------------------------------------------
+
+function ns.Print(msg)
+  DEFAULT_CHAT_FRAME:AddMessage("|cffc8a165Field Journal:|r " .. msg)
+end
+
+-- Text the player typed, quoted for a chat line. Every "|" is doubled, so it
+-- shows as typed instead of starting an escape code (a colour, link or
+-- texture). A "||" the chat box already escaped is undone first, so it does
+-- not show twice.
+function ns.Quote(text)
+  local plain = tostring(text):gsub("||", "|")
+  return '"' .. (plain:gsub("|", "||")) .. '"'
+end
+
+-- Whether the game lets addons see a value. Forever runs on an engine that
+-- can hide values from addons ("secret values"): a hidden one may only be
+-- passed on, never compared, tested, used in arithmetic or as a table key.
+-- A failing check counts as hidden.
+function ns.Readable(value)
+  if not issecretvalue or type(value) == "nil" then return true end
+  local ok, secret = pcall(issecretvalue, value)
+  return ok and not secret
+end
+
+-- Text safe for the chat box: a readable, non-empty string with no control
+-- character and no "|" (which starts an escape code). The bytes are listed
+-- rather than using %c, so letters of other alphabets pass whatever the locale.
+function ns.IsPlainText(text)
+  if type(text) ~= "string" or not ns.Readable(text) then return false end
+  return text ~= "" and not text:find("[%z\1-\31\127|]")
+end
+
+function ns.Color(hex, text)
+  return "|cff" .. hex .. text .. "|r"
+end
+
+---------------------------------------------------------------------------
+-- Errors
+---------------------------------------------------------------------------
+
+-- An error goes to chat and to the game's error handler, once per message.
+-- Chat because the game's own error display is off by default.
+local reported = {}
+function ns.ReportError(err)
+  local message = tostring(err)
+  if reported[message] then return end
+  reported[message] = true
+  ns.Print("error, please report it: " .. message)
+  local handler = geterrorhandler and geterrorhandler()
+  if handler then pcall(handler, message) end
+end
+
+---------------------------------------------------------------------------
+-- Slash commands
+---------------------------------------------------------------------------
+
+-- ns.AddCommand(name, usage, run): "/fj <name> ..." calls run(rest), where
+-- rest is the trimmed text after the name. Help lists commands in the order
+-- they were added.
+local commands, commandOrder = {}, {}
+function ns.AddCommand(name, usage, run)
+  assert(not commands[name], "command added twice: " .. name)
+  commands[name] = run
+  commandOrder[#commandOrder + 1] = { name = name, usage = usage }
+end
+
+local function PrintHelp()
+  ns.Print("commands (/fj or /fieldjournal):")
+  DEFAULT_CHAT_FRAME:AddMessage("  /fj help - this list")
+  for _, command in ipairs(commandOrder) do
+    DEFAULT_CHAT_FRAME:AddMessage("  " .. command.usage)
+  end
+end
+
+SLASH_FIELDJOURNAL1 = "/fj"
+SLASH_FIELDJOURNAL2 = "/fieldjournal"
+SlashCmdList.FIELDJOURNAL = function(msg)
+  if not ns.db then
+    ns.Print("not loaded yet, try again in a moment.")
+    return
+  end
+  msg = tostring(msg or ""):match("^%s*(.-)%s*$")
+  local cmd, rest = msg:match("^(%S*)%s*(.-)$")
+  cmd = cmd:lower()
+  if cmd == "" then
+    ns.Print("the journal itself is not built yet. This test version answers two questions; see /fj help.")
+    PrintHelp()
+  elseif cmd == "help" then
+    PrintHelp()
+  elseif commands[cmd] then
+    local ok, err = pcall(commands[cmd], rest)
+    if not ok then ns.ReportError(err) end
+  else
+    ns.Print("unknown command " .. ns.Quote(cmd) .. ".")
+    PrintHelp()
+  end
+end
+
+---------------------------------------------------------------------------
+-- Saved variables
+---------------------------------------------------------------------------
+
+-- Saved settings, with anything missing or of the wrong type reset to its default.
+local function LoadSettings()
+  if type(ForeverFieldJournalDB) ~= "table" then ForeverFieldJournalDB = {} end
+  local db = ForeverFieldJournalDB
+  for key, value in pairs(DEFAULTS) do
+    if type(db[key]) ~= type(value) then db[key] = value end
+  end
+  for _, key in ipairs(SAVED_TABLES) do
+    if db[key] ~= nil and type(db[key]) ~= "table" then db[key] = nil end
+  end
+  ns.db = db
+end
+
+---------------------------------------------------------------------------
+-- Events
+---------------------------------------------------------------------------
+
+local events = CreateFrame("Frame")
+
+local function SafeRegister(event)
+  pcall(events.RegisterEvent, events, event)
+end
+
+-- An event for some units only, or for every unit on clients without unit events.
+local function SafeRegisterUnit(event, ...)
+  if events.RegisterUnitEvent and pcall(events.RegisterUnitEvent, events, event, ...) then return end
+  SafeRegister(event)
+end
+
+-- Other files react to events through this frame:
+--   ns.OnEvent(event, handler)          handler(event, ...)
+--   ns.OnEvent(event, handler, "unit")  only for those units (up to two)
+-- Core's own handling below runs first. The first call for an event decides
+-- its units; later calls share that registration, so a handler for a unit
+-- event should still check the unit it gets. Each handler runs on its own:
+-- an error in one is reported once and does not stop the others.
+local handlers = {}
+function ns.OnEvent(event, handler, ...)
+  if not handlers[event] then
+    handlers[event] = {}
+    if select("#", ...) > 0 then SafeRegisterUnit(event, ...) else SafeRegister(event) end
+  end
+  local list = handlers[event]
+  list[#list + 1] = handler
+end
+
+local function CoreHandle(event, ...)
+  local arg1 = ...
+  if event == "ADDON_LOADED" then
+    if arg1 ~= ADDON then return end
+    LoadSettings()
+    events:UnregisterEvent("ADDON_LOADED")
+  end
+end
+
+events:RegisterEvent("ADDON_LOADED")
+events:SetScript("OnEvent", function(_, event, ...)
+  local ok, err = pcall(CoreHandle, event, ...)
+  if not ok then ns.ReportError(err) end
+  local list = handlers[event]
+  if list then
+    for _, handler in ipairs(list) do
+      ok, err = pcall(handler, event, ...)
+      if not ok then ns.ReportError(err) end
+    end
+  end
+end)
