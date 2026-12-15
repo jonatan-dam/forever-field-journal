@@ -500,7 +500,7 @@ Pages.Add({
     {
       id = "thebarrens-devouring-ectoplasm", title = "Devouring Ectoplasm",
       npcs = { 3638 }, model = 3638,
-      hint = "In the mist above the cave of sighs, something hangs in the air like a wet sheet, and it is hungry.",
+      hint = "In the mist above the cave of sighs, part of the mist has an appetite.",
       note = "It went through my lunch, in both senses.",
     },
     {
@@ -620,7 +620,7 @@ Pages.Add({
     {
       id = "thebarrens-silithid-harvester", title = "Silithid Harvester", rare = true,
       npcs = { 3253 }, model = 3253,
-      hint = "Something brings home the others' dinner to the southern fields of mounds, and it is large.",
+      hint = "Something large brings the others their dinner, out in the southern fields of mounds.",
       note = "It carried a whole kodo. It had the look of somebody on a second trip.",
     },
     {
@@ -940,7 +940,7 @@ Pages.Add({
     {
       id = "ashenvale-spined-crawler", title = "Spined Crawler", family = "Crab",
       npcs = { 3812, 3814 }, model = 3814,
-      hint = "Along the stormy north-western shore, the sand walks off sideways when the tide is out.",
+      hint = "Along the stormy north-western shore, the pebbles have stalks, and the stalks have eyes.",
       note = "I had sat down on a large one. I got up again before either of us could say anything.",
     },
     {
@@ -1269,9 +1269,27 @@ Pages.Add({
     },
     {
       id = "thousandneedles-ravaging-storm-elemental", title = "Ravaging Storm Elemental",
-      npcs = { 278382, 278383, 278384, 278388 }, model = 278382,
-      hint = "West of the middle of the canyon, four kinds of bad weather have met, and none will give way.",
-      note = "I was soaked, baked, shaken and struck, and it was not yet ten in the morning.",
+      npcs = { 278382 }, model = 278382,
+      hint = "West of the middle of the canyon, four kinds of bad weather have met. This one does the shouting.",
+      note = "My hair stood up to greet it. The rest of me had already left.",
+    },
+    {
+      id = "thousandneedles-ravaging-quake-elemental", title = "Ravaging Quake Elemental",
+      npcs = { 278383 }, model = 278383,
+      hint = "Where the four bad weathers meet in the canyon, west of the middle, one of them comes from below.",
+      note = "It stamped once, and I sat down. It stamped again, and so did my hat.",
+    },
+    {
+      id = "thousandneedles-ravaging-flood-elemental", title = "Ravaging Flood Elemental",
+      npcs = { 278384 }, model = 278384,
+      hint = "Of the four that quarrel west of the middle of the canyon, one is the only water for miles. Stay thirsty.",
+      note = "I had prayed for rain all week. I should have said how much.",
+    },
+    {
+      id = "thousandneedles-ravaging-drought-elemental", title = "Ravaging Drought Elemental",
+      npcs = { 278388 }, model = 278388,
+      hint = "Of the four bad weathers west of the middle of the canyon, the last has drunk all the puddles.",
+      note = "It leaned over me, and my ink dried in the bottle. I finished this line with soup.",
     },
     {
       id = "thousandneedles-harb-foulmountain", title = "Harb Foulmountain", rare = true,
@@ -1428,8 +1446,8 @@ Pages.Add({
     {
       id = "desolace-nether-maiden", title = "Nether Maiden",
       npcs = { 4679, 4682, 4684 }, model = 4679,
-      hint = "At the southern coven, somebody is beckoning from the doorway. Mind the whip, and mind the hooves.",
-      note = "She told me that I was the cleverest man she had ever met. I was gone for two days.",
+      hint = "At the southern coven, a kind voice calls you by a name you have always wanted. Mind the hooves.",
+      note = "She told me that I was the cleverest man she had ever met. She told my mule the same.",
     },
     {
       id = "desolace-prince-kellen", title = "Prince Kellen", rare = true,
@@ -1464,7 +1482,7 @@ Pages.Add({
     {
       id = "desolace-cursed-centaur", title = "Cursed Centaur", rare = true,
       npcs = { 11688 }, model = 11688,
-      hint = "His own kin have shut him out of the western valley, and they pile up stones at night.",
+      hint = "Somewhere in the western valley is one whose own kin have shut him out. They pile up stones at night.",
       note = "He asked me if I had a cure. I had a lozenge. He took it, and he was very decent about it.",
     },
   },
@@ -1674,7 +1692,7 @@ Pages.Add({
     {
       id = "feralas-ironfur-bear", title = "Ironfur Bear", family = "Bear",
       npcs = { 5268, 5272, 5274 }, model = 5268,
-      hint = "Somebody has opened the honey trees in the middle of the rainforest like tins.",
+      hint = "Somebody in the middle of the rainforest has opened the honey trees like tins.",
       note = "I offered it a spoon. It kept the spoon and returned the handle.",
     },
     {
@@ -1938,7 +1956,7 @@ Pages.Add({
     {
       id = "tanaris-greater-firebird", title = "Greater Firebird", family = "Carrion Bird", rare = true,
       npcs = { 8207 }, model = 8207,
-      hint = "The eggs are already cooked in a nest in the middle of the northern desert.",
+      hint = "There is a nest in the middle of the northern desert where the eggs are already cooked.",
       note = "I had wondered for some time why the sunset was coming closer.",
     },
     {
@@ -2250,7 +2268,7 @@ Pages.Add({
     {
       id = "felwood-ragepaw", title = "Ragepaw", rare = true,
       npcs = { 14342 }, model = 14342,
-      hint = "Among the wrong drums of the far south, one plays on the others.",
+      hint = "Among the wrong drums of the far south, one of the drummers plays on the others.",
       note = "He shouted at me, at a stone and at the sky. I was pleased to see that the stone got the worst.",
     },
     {
@@ -2316,7 +2334,7 @@ Pages.Add({
     {
       id = "ungorocrater-ungoro-gorilla", title = "Un'Goro Gorilla", family = "Gorilla",
       npcs = { 6513, 6514, 6516 }, model = 6514,
-      hint = "There are skins on the floor of the cave on the northern slope, of bananas, I hoped.",
+      hint = "On the northern slope there is a cave with skins all over the floor. Banana skins, I hoped.",
       note = "It looked into my ear for some time, and I believe that it found what it was looking for.",
     },
     {
@@ -2382,7 +2400,7 @@ Pages.Add({
     {
       id = "ungorocrater-gruff", title = "Gruff", rare = true,
       npcs = { 6583 }, model = 6583,
-      hint = "Something stood on the only good path in the south-west of the crater before it was one.",
+      hint = "Something in the south-west of the crater stood on the only good path before it was one, and has not moved.",
       note = "I asked him to move over. He told me no, with his whole body.",
     },
     {
@@ -2430,7 +2448,7 @@ Pages.Add({
     {
       id = "winterspring-ice-thistle-yeti", title = "Ice Thistle Yeti",
       npcs = { 7457, 7458, 7459, 7460 }, model = 7458,
-      hint = "East of the goblin town there are caves with large footprints, and the footprints in them are yours.",
+      hint = "The footprints in the caves east of the goblin town are large, and the footprints in them are yours.",
       note = "We had a snowball fight. His were made around a goblin.",
     },
     {
@@ -2479,7 +2497,7 @@ Pages.Add({
       id = "winterspring-ice-elemental", title = "Ice Elemental",
       npcs = { 274257 }, model = 274257,
       hint = "In the trench in the middle of the snows, part of the frost has shoulders.",
-      note = "We shook hands, and it has kept my mitten.",
+      note = "It gave me its hand. I have put it in the tea.",
     },
     {
       id = "winterspring-mezzir-the-howler", title = "Mezzir the Howler", rare = true,
@@ -2779,13 +2797,13 @@ Pages.Add({
       id = "mounthyjal-escaped-sheep", title = "Escaped Sheep",
       npcs = { 265962 }, model = 265962,
       hint = "In the western foothills, somebody has left a gate open, and the hillside is very pleased with itself.",
-      note = "They have no shepherd, no plan and no regrets. I followed them for an hour, out of envy.",
+      note = "They have no master, no plan and no regrets. I followed them for an hour, out of envy.",
     },
     {
       id = "mounthyjal-tainted-shrubbery", title = "Tainted Shrubbery",
       npcs = { 248395 }, model = 248395,
       hint = "Not every bush on the holy mountain is as holy as it was. Some of them have begun to lean.",
-      note = "I had gone behind it for private reasons. It made a remark.",
+      note = "I pruned one twig, to be helpful. It made a remark.",
     },
     {
       id = "mounthyjal-old-rusthowl", title = "Old Rusthowl", rare = true,

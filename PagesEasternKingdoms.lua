@@ -134,7 +134,7 @@ Pages.Add({
     },
     {
       id = "elwynnforest-forest-spider", title = "Forest Spider", family = "Spider",
-      npcs = { 30, 43, 471 }, model = 30,
+      npcs = { 30, 43 }, model = 30,
       hint = "Along the southern woods, walk with one hand in front of your face.",
       note = "She had wrapped my other glove so neatly that I felt rude asking for it.",
     },
@@ -215,6 +215,12 @@ Pages.Add({
       npcs = { 276189 }, model = 276189,
       hint = "On the southern bank, past the old jetty, the tracks of the young all lead back to one place.",
       note = "I stood between her and her young for one second. It was the longest second of the trip.",
+    },
+    {
+      id = "elwynnforest-mother-fang", title = "Mother Fang", family = "Spider", rare = true,
+      npcs = { 471 }, model = 471,
+      hint = "At the bottom of the old mine in the north-east, the lunches are all still there, wrapped.",
+      note = "She had put my hat away for later. I did not ask which of us was later.",
     },
   },
 })
@@ -489,7 +495,7 @@ Pages.Add({
     {
       id = "westfall-goretusk", title = "Goretusk", family = "Boar",
       npcs = { 157, 454, 547 }, model = 157,
-      hint = "Something is digging up the potatoes between the farms before they are planted.",
+      hint = "Between the farms, something is digging up the potatoes before they are planted.",
       note = "The farmer's wife pays well for the liver. I did not tell this one.",
     },
     {
@@ -957,7 +963,7 @@ Pages.Add({
     {
       id = "hillsbradfoothills-bloodwing-bat", title = "Bloodwing Bat", family = "Bat",
       npcs = { 277881, 277882 }, model = 277881,
-      hint = "Evening comes up from the ground in the far west of the foothills, instead of down.",
+      hint = "The evening in the far west of the foothills comes up from the ground instead of down.",
       note = "I opened my umbrella in good time. It is now a small black frame.",
     },
     {
@@ -1077,7 +1083,7 @@ Pages.Add({
     {
       id = "wetlands-highland-tortoise", title = "Highland Tortoise", family = "Turtle",
       npcs = { 260809 }, model = 260809,
-      hint = "Among the heather above the fens, one of the boulders has been chewing for a week.",
+      hint = "Among the heather above the fens, somebody has been crossing the same path since Tuesday.",
       note = "We had a race. I won, and it was still the one that looked satisfied.",
     },
     {
@@ -1089,7 +1095,7 @@ Pages.Add({
     {
       id = "wetlands-red-drake", title = "Red Drake",
       npcs = { 271446 }, model = 271446,
-      hint = "Over the southern slopes of the mountain hold, a sunset goes by at noon.",
+      hint = "Over the southern slopes of the mountain hold, a warm cloud flies against the wind.",
       note = "It landed beside me, and I felt the heat of it on my teeth. I must have been smiling.",
     },
     {
@@ -1945,8 +1951,8 @@ Pages.Add({
     {
       id = "thehinterlands-verdantine-boughguard", title = "Verdantine Boughguard",
       npcs = { 5317, 5319, 5320, 12474, 12475, 12476, 12477, 12478, 12479 }, model = 12477,
-      hint = "Trees that did not simply grow there are guarding the old shrine in the north.",
-      note = "It moved me off the path with one branch, as one would move a child from a cake.",
+      hint = "Sentries the colour of the leaves stand round the old shrine in the north, and they have tails.",
+      note = "It moved me off the path with one claw, as one would move a child from a cake.",
     },
     {
       id = "thehinterlands-trained-razorbeak", title = "Trained Razorbeak",
@@ -2353,7 +2359,7 @@ Pages.Add({
     {
       id = "westernplaguelands-scarlet-judge", title = "Scarlet Judge", rare = true,
       npcs = { 1837 }, model = 1837,
-      hint = "The zealots hold their trials at noon, and the verdict was at eleven.",
+      hint = "The zealots' trial is at noon, and the verdict was at eleven.",
       note = "I was found guilty of writing. It is the first time that a critic has been so plain.",
     },
     {
@@ -2462,7 +2468,7 @@ Pages.Add({
       id = "easternplaguelands-cursed-mage", title = "Cursed Mage",
       npcs = { 8524, 8526, 8528 }, model = 8524,
       hint = "Near the mushroom woods and the dead city's walls, somebody still studies, though the candles have gone out.",
-      note = "She asked me to hold a page down for her. It was skin, and some of it was hers.",
+      note = "She has read the same line since the war. I turned the page for her, and she turned it back.",
     },
     {
       id = "easternplaguelands-plagued-swine", title = "Plagued Swine", family = "Boar",
@@ -2523,6 +2529,12 @@ Pages.Add({
       npcs = { 10824 }, model = 10824,
       hint = "At the northern lodge, the arrows in the trees are all at the height of an eye.",
       note = "He let me go, as one throws back a fish, and for the same reason.",
+    },
+    {
+      id = "easternplaguelands-high-general-abbendis", title = "High General Abbendis", rare = true,
+      npcs = { 10828 }, model = 10828,
+      hint = "In the zealots' fortress in the south-east, the whole parade ground stands straighter when one door opens.",
+      note = "She inspected my buttons, my boots and my soul. Two of them were found wanting polish.",
     },
   },
 })

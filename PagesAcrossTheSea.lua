@@ -102,7 +102,7 @@ Pages.Add({
     {
       id = "zephrasisle-living-storm", title = "Living Storm",
       npcs = { 255830, 256250 }, model = 256250,
-      hint = "Toward the eastern side of the island, the thunder has come down to look for somebody in person.",
+      hint = "Toward the eastern side of the island, a cloud has come down to the grass and will not be walked around.",
       note = "It asked for me by name. It had the wrong name, but it was not weather to argue with.",
     },
     {
