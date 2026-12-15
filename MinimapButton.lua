@@ -12,7 +12,6 @@ ns.MinimapButton = MinimapButton
 local BUTTON_NAME = "ForeverFieldJournalMinimapButton"
 local ICON = "Interface\\Icons\\INV_Misc_Book_09" -- the same as the addon list's
 local SIZE, EDGE = 31, 5 -- how far outside the map's edge its center lies
-local DEFAULT_ANGLE = 200
 
 -- The game has atan2; Lua 5.3, which runs the tests, has it as atan.
 local atan2 = math.atan2 or math.atan
@@ -23,7 +22,7 @@ local button
 local function Place()
   local angle = ns.db.minimapAngle
   if not (angle >= 0 and angle < 360) then
-    angle = DEFAULT_ANGLE
+    angle = ns.DEFAULTS.minimapAngle
     ns.db.minimapAngle = angle
   end
   local radius = Minimap:GetWidth() / 2 + EDGE
@@ -43,11 +42,14 @@ local function Follow()
   local scale = Minimap:GetEffectiveScale()
   if not mapX or not mapY or not scale or scale == 0 then return end
   local x, y = GetCursorPosition()
-  ns.db.minimapAngle = math.deg(atan2(y / scale - mapY, x / scale - mapX)) % 360
+  local angle = math.deg(atan2(y / scale - mapY, x / scale - mapX)) % 360
+  -- A tiny negative angle comes out of % as 360 itself.
+  ns.db.minimapAngle = angle < 360 and angle or 0
   Place()
 end
 
 local function ShowTooltip(self)
+  if self:GetScript("OnUpdate") then return end -- being dragged
   GameTooltip:SetOwner(self, "ANCHOR_LEFT")
   GameTooltip:AddLine("Forever Field Journal", 1, 0.82, 0)
   GameTooltip:AddLine(("Pages filled in: %d of %d"):format(ns.Log.Count("account")), 1, 1, 1)
@@ -61,6 +63,9 @@ local function Create()
   b:SetSize(SIZE, SIZE)
   b:SetFrameStrata("MEDIUM")
   b:SetFrameLevel(8)
+  -- So it stays above the map if an addon moves the map to another layer.
+  if b.SetFixedFrameStrata then b:SetFixedFrameStrata(true) end
+  if b.SetFixedFrameLevel then b:SetFixedFrameLevel(true) end
   b:RegisterForDrag("LeftButton")
   b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
 

@@ -46,7 +46,7 @@ npm run check             syntax check of every .lua file
 ## Layout
 
 - The repository root is the addon folder. TOC load order: `GUID.lua`, `Core.lua`, `Pages.lua`, `Probe.lua`, `Model.lua`, `Log.lua`, `Journal.lua`, `MinimapButton.lua`. A new Lua file needs a TOC line, and the game only sees it after a full client restart.
-- `Core.lua` holds the saved settings, the chat helpers (`ns.Print`, `ns.Quote`, `ns.IsPlainText`, `ns.Readable`, `ns.ReportError`), the event hub and the slash commands.
+- `Core.lua` holds the saved settings, the chat helpers (`ns.Print`, `ns.Quote`, `ns.IsPlainText`, `ns.Readable`, `ns.ReportError`, `ns.Try`), the event hub and the slash commands.
   - Files after `Core.lua` add `/fj` subcommands with `ns.AddCommand(name, usage, run)`; `run(rest)` runs under `pcall`.
   - They react to events through `ns.OnEvent(event, handler[, unit, unit])`, not frames of their own. Core's own handling runs first, and every handler runs under `pcall`: an error is reported once and does not stop the others. The first call for an event decides its units, so unit handlers check the unit they get.
 - `GUID.lua` is pure: no WoW API calls, so the tests can run it outside the game. Keep it that way. It only ever sees GUIDs that are already known not to be secret.

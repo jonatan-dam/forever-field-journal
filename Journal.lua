@@ -85,6 +85,19 @@ local function DisplayID(model)
   return 0
 end
 
+-- Turns and zooms the model as the player left it. SetPortraitZoom goes from
+-- 0 (the whole creature) to 1 (its face) and no farther out, so zooming out
+-- moves the camera away instead.
+local function Pose()
+  local state = frame.model
+  local model = state.shown
+  if not model then return end
+  Call(model, "SetCamDistanceScale", 1 + math.max(-state.zoom, 0) * 0.2)
+  Call(model, "SetPortraitZoom", math.max(state.zoom, 0) / ZOOM_IN)
+  Call(model, "SetFacing", state.facing)
+  KeepDark() -- in case moving the camera resets the light
+end
+
 -- OnModelLoaded alone is not trusted: other Forever addons look at the
 -- display ID too. Without the callback the ID must also be a new one, because
 -- a cleared model may still report its last.
@@ -97,18 +110,7 @@ local function CheckLoaded()
   state.loaded[state.shown] = state.npcID
   frame.icon:Hide()
   frame.mark:Hide()
-end
-
--- Turns and zooms the model as the player left it. SetPortraitZoom goes from
--- 0 (the whole creature) to 1 (its face) and no farther out, so zooming out
--- moves the camera away instead.
-local function Pose()
-  local state = frame.model
-  local model = state.shown
-  if not model then return end
-  Call(model, "SetCamDistanceScale", 1 + math.max(-state.zoom, 0) * 0.2)
-  Call(model, "SetPortraitZoom", math.max(state.zoom, 0) / ZOOM_IN)
-  Call(model, "SetFacing", state.facing)
+  Pose() -- loading may reset it, and not every load is announced
 end
 
 local function OnModelLoaded(model)

@@ -54,6 +54,7 @@ for _, name in ipairs({
   "SetClampedToScreen", "RegisterForDrag", "StartMoving", "StopMovingOrSizing", "ClearAllPoints",
   "SetJustifyH", "SetVertexColor", "SetWidth", "SetAllPoints", "SetTextColor", "SetShadowColor", "SetColorTexture",
   "EnableMouseWheel", "SetFrameLevel", "SetHighlightTexture",
+  "SetFixedFrameStrata", "SetFixedFrameLevel",
 }) do NO_OP[name] = function() end end
 
 -- What a PlayerModel offers here beyond the Mock methods: every method the
@@ -162,7 +163,7 @@ function Mock:SetFogNear(near) self.fogNear = near end
 function Mock:SetFogFar(far) self.fogFar = far end
 function Mock:SetPortraitZoom(zoom)
   assert(type(zoom) == "number" and zoom >= 0 and zoom <= 1, "SetPortraitZoom needs 0 to 1")
-  self.zoom = zoom
+  self.zoom, self.light = zoom, nil -- the worst case: moving the camera resets the light
 end
 function Mock:SetCamDistanceScale(scale)
   assert(type(scale) == "number" and scale > 0, "SetCamDistanceScale needs a number above 0")
@@ -915,6 +916,17 @@ wheel(1, 2)
 dark.zoom = 0
 dark:Load()
 check(math.abs(dark.zoom - 0.2) < 0.001 and dark.light, "a silhouette zooms too, and a load keeps its zoom")
+wheel(1)
+check(dark.light ~= nil, "zooming keeps it dark")
+world.slowModel = true
+select("dunmorogh-leper-gnome")
+wheel(1, 2)
+dark.zoom = 0
+dark:Load(true)
+tick()
+check(math.abs(dark.zoom - 0.2) < 0.001 and dark.light, "an unannounced load keeps the zoom too")
+world.slowModel = false
+select("dunmorogh-rabbit")
 modelMissing = { SetPortraitZoom = true, SetCamDistanceScale = true }
 wheel(1)
 check(dark.shown, "a client without zoom still shows the creature")
@@ -983,6 +995,13 @@ cursorX, cursorY = 250, 300 -- straight above the map's center, in screen pixels
 mini:Fire("OnUpdate")
 check(math.abs(ns.db.minimapAngle - 90) < 0.001 and math.abs(mini.x) < 0.001 and math.abs(mini.y - 75) < 0.001,
   "it follows the cursor, got " .. ns.db.minimapAngle)
+mini:Fire("OnEnter")
+check(not GameTooltip.shown, "no tooltip while it is dragged")
+cursorX, cursorY = 400, 200 - 1e-14
+Minimap.GetCenter = function() return 500, 400 + 1e-13 end
+mini:Fire("OnUpdate")
+check(ns.db.minimapAngle < 360, "an angle just below zero does not become 360")
+Minimap.GetCenter = function() return 500, 400 end
 cursorX, cursorY = 250, 100
 mini:Fire("OnUpdate")
 check(math.abs(ns.db.minimapAngle - 270) < 0.001, "an angle below the center stays positive")
@@ -990,6 +1009,10 @@ mini:Fire("OnDragStop")
 cursorX = 400
 mini:Fire("OnUpdate")
 check(math.abs(ns.db.minimapAngle - 270) < 0.001, "it stays where it is dropped")
+mini:Fire("OnDragStart")
+mini:Fire("OnHide")
+mini:Fire("OnUpdate")
+check(math.abs(ns.db.minimapAngle - 270) < 0.001, "hiding it ends a drag")
 
 ns.db.minimapAngle = 45
 GetMinimapShape = function() return "SQUARE" end
