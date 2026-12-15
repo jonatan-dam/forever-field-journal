@@ -2,6 +2,7 @@
 ## Title: Forever Field Journal
 ## Notes: A field journal of the beasts and creatures of WoW Forever. This test version checks what the game lets addons read about a target. /fj
 ## Version: @project-version@
+## X-Curse-Project-ID: 1877703
 ## X-License: GPL-3.0-or-later
 ## SavedVariables: ForeverFieldJournalDB
 ## IconTexture: Interface\Icons\INV_Misc_Book_09

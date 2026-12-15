@@ -29,7 +29,7 @@ npm run check             syntax check of every .lua file
   - the `lua-reviewer` subagent has reviewed the branch (for Lua changes);
   - the user has checked it in game, if it changes what the game shows. Ask them to `/reload` (a new Lua file needs a full client restart).
 - Then merge and delete the branch: `git switch main`, `git merge --no-ff <branch>`, `git branch -d <branch>`.
-- Do not push, and do not tag. The user creates the GitHub repository, adds `origin` and pushes when they want to. A release is a version tag the user pushes (see `RELEASING.md`).
+- Do not push, and do not tag. The GitHub repository is `origin`; the user pushes to it when they want to. A release is a version tag the user pushes (see `RELEASING.md`).
 - User-facing changes get a line in `CHANGELOG.md`, under a heading for the next version at the top.
 - Tasks running in parallel each get their own branch in a git worktree (`git worktree add ../forever-field-journal-<name> -b <branch>`). Never switch branches under another session. The game loads whatever is checked out in this folder, so in-game testing happens here after a merge or a switch the user agrees to.
 
@@ -54,7 +54,7 @@ npm run check             syntax check of every .lua file
 - `Model.lua` (`/fj model`): the silhouette test window. It saves the model methods found and each call's result in `ForeverFieldJournalDB.model`.
 - `art/` holds the CurseForge logo: `logo.svg` is the source, `logo.png` (1024×1024) is rendered from it. Re-render the PNG after changing the SVG.
 - `art/`, `tests/`, `tools/`, `CLAUDE.md`, `RELEASING.md`, `package.json`, `package-lock.json` and `node_modules/` are development files. `.pkgmeta` keeps them out of the release zip (and the packager always leaves out dot-files such as `.github/` and `.claude/`). Add new development files there too.
-- The TOC's `## Version: @project-version@` is filled in by the packager from the release tag; in this folder it shows as is. There is no `## X-Curse-Project-ID` yet: the user adds it once the CurseForge project exists (`RELEASING.md`).
+- The TOC's `## Version: @project-version@` is filled in by the packager from the release tag; in this folder it shows as is. `## X-Curse-Project-ID` is the addon's CurseForge project; the packager uploads releases there (`RELEASING.md`).
 - The game loads the addon through a directory junction: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\ForeverFieldJournal` points at this folder. Never touch the `DownrankForever` junction next to it.
 
 ## Code rules
