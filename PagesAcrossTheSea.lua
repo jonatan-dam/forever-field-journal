@@ -9,7 +9,7 @@ Pages.Add({
     {
       id = "zephrasisle-galestrider", title = "Galestrider",
       npcs = { 251661, 251707, 259175, 259818, 266860 }, model = 251661,
-      hint = "In the south-eastern meadows, the fences lean outwards, and the stable boys have all learnt to run.",
+      hint = "The fences of the south-eastern meadows lean outwards, and the stable boys have all learnt to run.",
       note = "It was faster than the wind, I was told. I was on its back, and the wind and I both fell off.",
     },
     {
@@ -100,6 +100,12 @@ Pages.Add({
       note = "They asked if I had heard the good news about the sky. I said that I had come by umbrella.",
     },
     {
+      id = "zephrasisle-living-storm", title = "Living Storm",
+      npcs = { 255830, 256250 }, model = 256250,
+      hint = "Toward the eastern side of the island, the thunder has come down to look for somebody in person.",
+      note = "It asked for me by name. It had the wrong name, but it was not weather to argue with.",
+    },
+    {
       id = "zephrasisle-the-lost-one", title = "The Lost One", rare = true,
       npcs = { 256028 }, model = 256028,
       hint = "Near the middle of the island, somebody goes by who has asked everyone the way, and did not like it.",
@@ -120,13 +126,13 @@ Pages.Add({
     {
       id = "zephrasisle-fernfeather", title = "Fernfeather", rare = true,
       npcs = { 256492 }, model = 256492,
-      hint = "In the far south, one of the green plants has an eye in it.",
+      hint = "One of the green plants in the far south has an eye in it.",
       note = "I had been drawing the plant for an hour when it stood up and shook itself.",
     },
     {
       id = "zephrasisle-dendralass", title = "Den'dralass", rare = true,
       npcs = { 250936 }, model = 250936,
-      hint = "In the north-east, the grove is quiet, and it would like you to ask yourself why.",
+      hint = "The grove in the north-east is quiet, and it would like you to ask yourself why.",
       note = "I carved nothing, picked nothing and said sorry twice. It was not enough, but it was noted.",
     },
     {
@@ -138,13 +144,13 @@ Pages.Add({
     {
       id = "zephrasisle-mystmane", title = "Mystmane", rare = true,
       npcs = { 259388 }, model = 259388,
-      hint = "In the eastern hills, part of the morning fog stamps its feet, and it does not burn off by noon.",
+      hint = "Part of the morning fog stamps its feet in the eastern hills, and it does not burn off by noon.",
       note = "I had put my hand out to find the way, and something breathed on it.",
     },
     {
       id = "zephrasisle-teldaeor-the-stormspeaker", title = "Tel'daeor the Stormspeaker", rare = true,
       npcs = { 259385 }, model = 259385,
-      hint = "In the far east of the island, the thunder pauses, as if for somebody to finish the sentence.",
+      hint = "The thunder pauses in the far east of the island, as if for somebody to finish the sentence.",
       note = "He had the last word, and I had no hat, no tent and no reply.",
     },
   },
