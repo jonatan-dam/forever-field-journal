@@ -45,15 +45,34 @@ local function hiddenCheck(value) return rawequal(value, HIDDEN) end
 -- lookup, so the window made once can lose them later.
 local modelMissing = {}
 
+-- Widget methods the addon may call that the test does not need to watch.
+-- Only these and the Mock methods below exist, so a misspelled method name
+-- in the addon fails here as it would in game.
+local NO_OP = {}
+for _, name in ipairs({
+  "SetSize", "SetFrameStrata", "SetToplevel", "SetBackdrop", "SetBackdropColor", "EnableMouse", "SetMovable",
+  "SetClampedToScreen", "RegisterForDrag", "StartMoving", "StopMovingOrSizing", "ClearAllPoints",
+  "SetJustifyH", "SetVertexColor",
+}) do NO_OP[name] = function() end end
+
+-- What a PlayerModel offers here beyond the Mock methods: every method the
+-- addon looks for, unless a test takes it away through modelMissing.
+local MODEL_ONLY = {}
+for _, name in ipairs({ "SetDisplayInfo", "SetUnit", "GetLight", "ClearFog", "GetFacing", "SetRotation",
+  "SetPosition", "SetModelScale", "SetCamDistanceScale", "SetPortraitZoom", "RefreshCamera", "SetKeepModelOnHide",
+  "SetModelAlpha" }) do
+  MODEL_ONLY[name] = function() end
+end
+local MODEL_METHODS = { SetCreature = true, GetDisplayInfo = true, ClearModel = true, SetLight = true,
+  SetFogColor = true, SetFogNear = true, SetFogFar = true, SetFacing = true }
+
 local Mock = {}
 Mock.__index = function(self, key)
-  if rawget(self, "kind") == "PlayerModel" and modelMissing[key] then return nil end
-  local method = Mock[key]
-  if method then return method end
-  -- Any other widget method (CamelCase) is a no-op; data fields stay nil.
-  if type(key) == "string" and key:match("^%u") then
-    return function() end
-  end
+  local isModel = rawget(self, "kind") == "PlayerModel"
+  if isModel and modelMissing[key] then return nil end
+  if isModel and MODEL_ONLY[key] then return MODEL_ONLY[key] end
+  if MODEL_METHODS[key] and not isModel then return nil end
+  return Mock[key] or NO_OP[key]
 end
 
 local function NewObject(kind, name)
@@ -166,6 +185,7 @@ target = wolf()
 
 function UnitExists(unit) return unit == "target" and target.exists or nil end
 function UnitPlayerControlled() return target.controlled end
+function UnitIsPlayer() return target.isPlayer end
 function UnitGUID(unit) assert(unit == "target") return target.guid end
 function UnitName() return target.name end
 function UnitCreatureType() return target.creatureType end
@@ -195,15 +215,27 @@ C_Secrets = { ShouldUnitIdentityBeSecret = function() return false end }
 local before = {}
 for key in pairs(_G) do before[key] = true end
 
-local files = {}
-if io and io.lines then
+-- tools/run-lua.js passes the TOC's file list (fengari's io cannot read
+-- files); another Lua reads the TOC itself.
+local files, rootFiles = TOC_FILES, ROOT_LUA_FILES
+if not files then
+  files = {}
   for line in io.lines(ADDON .. ".toc") do
-    if line:match("%.lua%s*$") then files[#files + 1] = line:match("^%s*(.-)%s*$") end
+    if line:match("%.lua%s*$") and not line:match("^%s*#") then files[#files + 1] = line:match("^%s*(.-)%s*$") end
   end
-else -- minimal Lua builds (e.g. fengari) have no io.lines
-  files = { "GUID.lua", "Core.lua", "Probe.lua", "Model.lua" }
 end
-assert(#files == 4, "expected 4 files in the toc")
+assert(#files > 0, "no Lua files in the toc")
+-- Every Lua file in the root is in the TOC, and Core.lua loads before the
+-- files that use it.
+local position = {}
+for i, file in ipairs(files) do position[file] = i end
+for _, file in ipairs(rootFiles or {}) do
+  assert(position[file], file .. " is not in the toc")
+end
+assert(position["GUID.lua"] and position["Core.lua"] and position["Probe.lua"] and position["Model.lua"],
+  "the toc lacks one of GUID.lua, Core.lua, Probe.lua, Model.lua")
+assert(position["Core.lua"] < position["Probe.lua"] and position["Probe.lua"] < position["Model.lua"]
+  and position["GUID.lua"] < position["Probe.lua"], "toc load order")
 for _, file in ipairs(files) do
   local chunk = assert(loadfile(file))
   chunk(ADDON, ns)
@@ -360,6 +392,60 @@ target.controlled, target.guid, target.name = HIDDEN, "Player-970-0002FD64", "So
 m = slash("probe")
 check(#ns.db.probe == count and not logged("Someone", m), "a player found by GUID is skipped")
 
+-- A pet found by GUID is skipped too: its name was chosen by a player.
+target = wolf()
+target.controlled, target.guid, target.name = HIDDEN, "Pet-0-4234-0-6610-165189-0202F0E28B", "Fluffy"
+m = slash("probe")
+check(#ns.db.probe == count and not logged("Fluffy", m), "a pet found by GUID is skipped")
+
+-- Nothing proves a creature and UnitIsPlayer says yes: skipped.
+target = wolf()
+target.controlled, target.guid, target.name, target.isPlayer = HIDDEN, HIDDEN, "Someone", true
+m = slash("probe")
+check(#ns.db.probe == count and not logged("Someone", m), "a player found by UnitIsPlayer is skipped")
+
+-- Nothing can tell: the entry is kept, but a readable name is withheld.
+target.isPlayer = HIDDEN
+m = slash("probe")
+e = ns.db.probe[#ns.db.probe]
+check(#ns.db.probe == count + 1 and e.name == "WITHHELD" and e.isPlayer == "SECRET" and e.guid == "SECRET",
+  "an unknown target's readable name is withheld")
+check(logged("%(withheld%)", m) and not logged("Someone", m), "a withheld name stays out of chat")
+target.isPlayer = false
+slash("probe")
+check(ns.db.probe[#ns.db.probe].name == "WITHHELD", "not a player is not enough: it could be a player's pet")
+count = #ns.db.probe
+
+-- Everything hidden at once: every field is SECRET and nothing errors. The
+-- stand-in catches arithmetic, joining, indexing and length; comparisons
+-- and truth tests with a non-table cannot be caught by a metatable, so the
+-- code rule (check first, then use) is what guards those.
+local saved = { UnitExists, UnitPlayerControlled, UnitIsPlayer, UnitGUID, UnitName, UnitCreatureType,
+  UnitCreatureFamily, UnitClassification, UnitLevel, UnitAffectingCombat, IsInInstance, GetRealZoneText, time,
+  C_Map.GetBestMapForUnit, C_Secrets.ShouldUnitIdentityBeSecret }
+local function hide() return HIDDEN, HIDDEN end
+UnitExists, UnitPlayerControlled, UnitIsPlayer, UnitGUID, UnitName, UnitCreatureType = hide, hide, hide, hide, hide, hide
+UnitCreatureFamily, UnitClassification, UnitLevel, UnitAffectingCombat, IsInInstance = hide, hide, hide, hide, hide
+GetRealZoneText, time, C_Map.GetBestMapForUnit, C_Secrets.ShouldUnitIdentityBeSecret = hide, hide, hide, hide
+m = slash("probe")
+e = ns.db.probe[#ns.db.probe]
+local notSecret = {}
+for _, field in ipairs({ "guid", "name", "creatureType", "family", "classification", "level", "identitySecret",
+  "mapID", "zoneText", "inCombat", "inInstance", "instanceType", "controlled", "isPlayer", "time" }) do
+  if e[field] ~= "SECRET" then notSecret[#notSecret + 1] = field .. "=" .. tostring(e[field]) end
+end
+check(#ns.db.probe == count + 1 and #notSecret == 0, "everything hidden is stored as SECRET, except: "
+  .. table.concat(notSecret, ", "))
+check(e.mapName == nil and e.npcID == nil, "no map name or NPC ID from hidden values")
+check(not logged("SECRET OBJECT"), "nothing hidden reaches chat")
+UnitExists, UnitPlayerControlled, UnitIsPlayer, UnitGUID, UnitName, UnitCreatureType = saved[1], saved[2], saved[3],
+  saved[4], saved[5], saved[6]
+UnitCreatureFamily, UnitClassification, UnitLevel, UnitAffectingCombat, IsInInstance = saved[7], saved[8], saved[9],
+  saved[10], saved[11]
+GetRealZoneText, time, C_Map.GetBestMapForUnit, C_Secrets.ShouldUnitIdentityBeSecret = saved[12], saved[13], saved[14],
+  saved[15]
+count = #ns.db.probe
+
 ---------------------------------------------------------------------------
 -- Probe: automatic mode, the cap and clearing
 ---------------------------------------------------------------------------
@@ -408,10 +494,22 @@ check(logged('not "abc"', m), "a non-number NPC ID is refused")
 m = slash("model 0")
 check(logged('not "0"', m), "NPC ID 0 is refused")
 m = slash("model 99999999999")
-check(logged("not ", m) and ns.db.model == nil, "a huge NPC ID is refused")
+check(logged('not "99999999999"', m), "a huge NPC ID is refused")
+check(_G.ForeverFieldJournalModelTest == nil, "no window opens for a refused NPC ID")
+
+-- A saved NPC ID out of range is not used as the default.
+ns.db.probe = { { npcID = 1e40 } }
+m = slash("model")
+check(logged("no creature probed yet", m), "an out-of-range saved NPC ID is ignored")
+ns.db.probe = {}
 
 -- With every model method present: the last probed creature by default.
+-- The newest probe of it has a hidden family; the older one's is used.
+target = wolf()
 slash("probe")
+target.family = HIDDEN
+slash("probe")
+target = wolf()
 m = slash("model")
 local window = _G.ForeverFieldJournalModelTest
 check(window and window.shown, "the model window opens")
@@ -464,6 +562,23 @@ check(logged("Methods missing: SetLight, GetLight, SetFogColor, SetFogNear, SetF
   "chat lists the missing methods, got " .. since(m))
 check(panels[5].icon.texture == "Interface\\Icons\\Ability_Hunter_BeastTaming", "an unknown family gets the beast icon")
 modelMissing = {}
+
+-- A client that cannot make a PlayerModel at all. The window is made once,
+-- so a second copy of Model.lua, sharing the addon's namespace, makes a new
+-- one; its /fj model command is caught instead of added.
+world.noModel = true
+local modelCommand
+local ns2 = setmetatable({ AddCommand = function(_, _, run) modelCommand = run end }, { __index = ns })
+assert(loadfile("Model.lua"))(ADDON, ns2)
+m = #output + 1
+modelCommand("299")
+local window2 = _G.ForeverFieldJournalModelTest
+check(window2 ~= window and window2.shown, "the second window opens")
+check(ns.db.model.methods == nil and ns.db.model.panels.normal.created == false, "no model is recorded as such")
+check(window2.panels[1].status.text:find("PlayerModel could not be made"), "the panel says no model could be made")
+check(logged("cannot make a PlayerModel", m), "chat says only the fallback works")
+check(window2.panels[5].icon.texture ~= nil, "the fallback panel still works")
+world.noModel = false
 
 ---------------------------------------------------------------------------
 -- Globals and errors

@@ -20,7 +20,7 @@ ns.Model = Model
 local FRAME_NAME = "ForeverFieldJournalModelTest"
 local PANEL_W, PANEL_H, GAP = 150, 230, 6
 local MODEL_H = 160
-local MAX_NPC_ID = 10000000
+local MAX_NPC_ID = ns.GUID.MAX_NPC_ID
 
 -- The model methods whose presence is saved, so later versions know what
 -- the client offers.
@@ -216,7 +216,6 @@ local function CreateWindow()
   f:SetScript("OnDragStart", f.StartMoving)
   f:SetScript("OnDragStop", f.StopMovingOrSizing)
   f:Hide()
-  tinsert(UISpecialFrames, FRAME_NAME)
 
   local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -6, -6)
@@ -232,6 +231,9 @@ local function CreateWindow()
   for i, info in ipairs(Model.PANELS) do
     f.panels[i] = CreatePanel(f, i, info)
   end
+  -- Last, so a window that failed halfway is not listed twice when the next
+  -- /fj model makes it again.
+  tinsert(UISpecialFrames, FRAME_NAME)
   return f
 end
 
@@ -245,7 +247,9 @@ local function FamilyOf(npcID)
   if type(list) ~= "table" then return nil end
   for i = #list, 1, -1 do
     local e = list[i]
-    if type(e) == "table" and e.npcID == npcID and ns.IsPlainText(e.family) then return e.family end
+    if type(e) == "table" and e.npcID == npcID and ns.IsPlainText(e.family) and not ns.Probe.IsMarker(e.family) then
+      return e.family
+    end
   end
 end
 
@@ -303,10 +307,13 @@ local function ShowPanel(panel, npcID, report)
 end
 
 -- Which methods a PlayerModel has (true or false for each name in
--- Model.METHODS); nil if the client cannot make one. The first panel's model
--- answers: frames cannot be deleted, so no extra one is made.
+-- Model.METHODS); nil if the client cannot make one. The first panel with a
+-- model answers: frames cannot be deleted, so no extra one is made.
 local function MethodList()
-  local model = frame.panels[1].model
+  local model
+  for _, panel in ipairs(frame.panels) do
+    model = model or panel.model
+  end
   if not model then return nil end
   local methods = {}
   for _, method in ipairs(Model.METHODS) do methods[method] = Has(model, method) end

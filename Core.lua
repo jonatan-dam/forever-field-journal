@@ -60,7 +60,8 @@ function ns.ReportError(err)
   local message = tostring(err)
   if reported[message] then return end
   reported[message] = true
-  ns.Print("error, please report it: " .. message)
+  -- "|" doubled, so error text cannot start an escape code in chat.
+  ns.Print("error, please report it: " .. message:gsub("|", "||"))
   local handler = geterrorhandler and geterrorhandler()
   if handler then pcall(handler, message) end
 end

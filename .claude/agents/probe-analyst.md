@@ -13,9 +13,9 @@ The file defines the Lua table `ForeverFieldJournalDB`:
 
 - `probe`: a list of entries, oldest first (at most 200). Each entry has:
   - `how`: `"manual"` (`/fj probe`) or `"auto"` (a target change with auto mode on);
-  - target: `guid`, `kind` (`Creature`, `Vehicle`, `Pet`, `MALFORMED`...), `npcID` (parsed from a readable GUID), `name`, `creatureType`, `family`, `classification`, `level`, `identitySecret` (`C_Secrets.ShouldUnitIdentityBeSecret("target")`), `controlled`;
+  - target: `guid`, `kind` (`Creature`, `Vehicle`, `Pet`, `MALFORMED`...), `npcID` (parsed from a readable GUID), `name`, `creatureType`, `family`, `classification`, `level`, `identitySecret` (`C_Secrets.ShouldUnitIdentityBeSecret("target")`), `controlled` (`UnitPlayerControlled`), `isPlayer` (`UnitIsPlayer`, asked only when neither `controlled` nor the GUID proves a creature);
   - context: `mapID`, `mapName`, `zoneText`, `inCombat`, `inInstance`, `instanceType`, `time` (Unix seconds).
-  - Each value is the value itself, or `"SECRET"` (hidden by the game), `"ERROR"` (the call failed) or `"MISSING"` (the client lacks the function). A missing field means the call returned nil.
+  - Each value is the value itself, or `"SECRET"` (hidden by the game), `"ERROR"` (the call failed) or `"MISSING"` (the client lacks the function). A missing field means the call returned nil. A `name` of `"WITHHELD"` was readable, but the addon did not keep it because nothing proved the target was not a player's: count it as readable.
 - `model`: the last `/fj model` run: `npcID`, `time`, `methods` (each model method name: `true` if the PlayerModel has it), and `panels` keyed `normal`, `lightTable`, `lightPositional`, `fog`. Each panel has `created`, `uses`, `present`, `calls` (method name to `{ "ok" | "missing" | "error", error text }`), `loaded` (the `OnModelLoaded` script fired) and `displayID`.
 - `probeAuto`: whether auto mode is on.
 

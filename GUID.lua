@@ -16,6 +16,7 @@ ns.GUID = GUID
 local NPC_KINDS = { Creature = true, Vehicle = true, Pet = true }
 
 local MAX_LENGTH = 80 -- real GUIDs are well under this
+GUID.MAX_NPC_ID = 10000000 -- far above any real NPC ID; keeps IDs small whole numbers
 
 -- Returns kind, npcID, spawn for a creature, vehicle or pet; kind alone for
 -- any other well-formed GUID; nil for anything malformed.
@@ -26,7 +27,7 @@ function GUID.Parse(guid)
   if NPC_KINDS[kind] then
     local npc, spawn = guid:match("^%a+%-%d+%-%d+%-%d+%-%d+%-(%d+)%-(%x+)$")
     local npcID = tonumber(npc)
-    if not npcID or npcID < 1 then return nil end
+    if not npcID or npcID < 1 or npcID > GUID.MAX_NPC_ID then return nil end
     return kind, npcID, spawn
   end
   if kind == "Player" then

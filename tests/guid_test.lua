@@ -39,6 +39,8 @@ check(GUID.NpcID("GameObject-0-4372-0-21-1617-00003A5E2F") == nil, "a game objec
 for _, bad in ipairs({
   "", "Creature", "Creature-0-4372-0-21", "Creature-0-4372-0-21-abc-00003A5E2F",
   "Creature-0-4372-0-21-0-00003A5E2F",       -- NPC ID 0
+  "Creature-0-4372-0-21-10000001-00003A5E2F", -- NPC ID above the cap
+  "Creature-0-4372-0-21-" .. string.rep("9", 40) .. "-0A", -- an ID too big for a whole number
   "Creature-0-4372-0-21-299-",               -- no spawn
   "Creature-0-4372-0-21-299-00003A5E2F-9",   -- a field too many
   "Creature-0-4372-0-21-299-XYZ",            -- spawn not hex

@@ -48,6 +48,27 @@ function exitCodeOf(L) {
   return code;
 }
 
+// fengari's io library cannot read files, so tests get the addon's file
+// lists as globals instead:
+//   TOC_FILES       the .lua lines of the root's .toc file, in load order
+//   ROOT_LUA_FILES  every .lua file in the root, sorted
+function tocFiles() {
+  const tocs = fs.readdirSync(root).filter((name) => name.endsWith('.toc'));
+  if (tocs.length !== 1) throw new Error(`expected one .toc file in the root, found ${tocs.length}`);
+  return fs.readFileSync(path.join(root, tocs[0]), 'utf8').split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.endsWith('.lua') && !line.startsWith('#'));
+}
+
+function setStringList(L, name, list) {
+  lua.lua_createtable(L, list.length, 0);
+  list.forEach((item, i) => {
+    lua.lua_pushstring(L, to_luastring(item));
+    lua.lua_rawseti(L, -2, i + 1);
+  });
+  lua.lua_setglobal(L, to_luastring(name));
+}
+
 process.chdir(root); // tests load the addon with paths relative to the root
 let failed = 0;
 for (const file of files) {
@@ -58,6 +79,8 @@ for (const file of files) {
     status = lauxlib.luaL_loadfile(L, to_luastring(file));
   } else {
     lauxlib.luaL_dostring(L, to_luastring(EXIT_SHIM));
+    setStringList(L, 'TOC_FILES', tocFiles());
+    setStringList(L, 'ROOT_LUA_FILES', fs.readdirSync(root).filter((name) => name.endsWith('.lua')).sort());
     status = lauxlib.luaL_dofile(L, to_luastring(file));
   }
 

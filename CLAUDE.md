@@ -4,14 +4,15 @@ A World of Warcraft: Forever addon (client 1.60.x, interface `16001`, game type 
 
 **Right now it is a test addon.** `Probe.lua` and `Model.lua` answer two open questions in game (see *Open questions*). The journal UI and its content come later.
 
-**Content rule:** never use "Pokémon", "PokéDex" or Blizzard artwork in names, text, the logo or the code. The journal's own wording and art only.
+**Content rule:** never use "Pokémon", "PokéDex" or Blizzard artwork in names, text or the logo, and ship no game art in the addon. The journal's own wording and art only. Referring to the client's own textures by path at runtime (the TOC's `IconTexture`, creature-family icons in `Model.lua`) ships no art; keep doing that only where the user asked for it.
 
 ## Commands
 
 ```
 npm ci --ignore-scripts   once per checkout: installs fengari (Lua in Node) for the tests,
                           exactly as locked, running no package scripts
-npm test                  GUID and smoke tests (must pass before any merge)
+npm test                  GUID and smoke tests (must pass before any merge); tools/run-lua.js
+                          gives tests the TOC's file list as TOC_FILES, because fengari cannot read files
 npm run check             syntax check of every .lua file
 ```
 
@@ -49,7 +50,7 @@ npm run check             syntax check of every .lua file
   - Files after `Core.lua` add `/fj` subcommands with `ns.AddCommand(name, usage, run)`; `run(rest)` runs under `pcall`.
   - They react to events through `ns.OnEvent(event, handler[, unit, unit])`, not frames of their own. Core's own handling runs first, and every handler runs under `pcall`: an error is reported once and does not stop the others. The first call for an event decides its units, so unit handlers check the unit they get.
 - `GUID.lua` is pure: no WoW API calls, so the tests can run it outside the game. Keep it that way. It only ever sees GUIDs that are already known not to be secret.
-- `Probe.lua` (`/fj probe`): reads the target under `pcall`, stores each value or `"SECRET"`, `"ERROR"`, `"MISSING"` in `ForeverFieldJournalDB.probe` (at most 200, newest last). Players and their pets are skipped.
+- `Probe.lua` (`/fj probe`): reads the target under `pcall`, stores each value or `"SECRET"`, `"ERROR"`, `"MISSING"` in `ForeverFieldJournalDB.probe` (at most 200, newest last). Players and their pets are skipped (`UnitPlayerControlled`, the GUID's kind, then `UnitIsPlayer`). When none of those can tell, the entry is kept but a readable name is stored as `"WITHHELD"`. `Probe.IsMarker` tells these markers from real values.
 - `Model.lua` (`/fj model`): the silhouette test window. It saves the model methods found and each call's result in `ForeverFieldJournalDB.model`.
 - `tests/`, `tools/`, `CLAUDE.md`, `RELEASING.md`, `package.json`, `package-lock.json` and `node_modules/` are development files. `.pkgmeta` keeps them out of the release zip (and the packager always leaves out dot-files such as `.github/` and `.claude/`). Add new development files there too.
 - The TOC's `## Version: @project-version@` is filled in by the packager from the release tag; in this folder it shows as is. There is no `## X-Curse-Project-ID` yet: the user adds it once the CurseForge project exists (`RELEASING.md`).
@@ -104,7 +105,7 @@ After the test, the `probe-analyst` reads the saved results. Record what was lea
 Confirmed in Forever addons by the API scout (2026-12-15), before any in-game test here:
 
 - `CreateFrame("PlayerModel", nil, parent)` (no template), `SetCreature(npcID)` (ForeverDungeonJournal calls it under `pcall`), `ClearModel`, `GetDisplayInfo`, `SetFacing`, `SetPosition`, `SetModelScale`, `SetPortraitZoom`, `SetModelAlpha`, and the `OnModelLoaded` script (ForeverDungeonJournal also polls `GetDisplayInfo`, so the callback may not always fire). No addon uses `DressUpModel` in Forever code, `CinematicModel` or `ModelScene`.
-- `PLAYER_TARGET_CHANGED`, `UnitGUID`, `UnitName`, `UnitCreatureType`, `UnitCreatureFamily`, `UnitClassification`, `UnitAffectingCombat`, `UnitPlayerControlled`, `IsInInstance`, `C_Map.GetBestMapForUnit("player")`, `GetRealZoneText`. `C_Map.GetMapInfo(id).name` is likely (nil-check the table).
+- `PLAYER_TARGET_CHANGED`, `UnitGUID`, `UnitName`, `UnitCreatureType`, `UnitCreatureFamily`, `UnitClassification`, `UnitAffectingCombat`, `UnitPlayerControlled`, `UnitIsPlayer` (DungeonMaster), `IsInInstance`, `C_Map.GetBestMapForUnit("player")`, `GetRealZoneText`. `C_Map.GetMapInfo(id).name` is likely (nil-check the table).
 - `GameFontNormalHuge`, `GetCursorPosition`, `SetVertexColor` and `SetDesaturated` on textures (ForeverDungeonJournal). `Interface\Icons\INV_Misc_QuestionMark` works as a fallback icon. `CreateVector3D` is not used by any installed addon (guarded in `Model.lua`).
 
 ## What is known about the Forever client
