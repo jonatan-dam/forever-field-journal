@@ -45,7 +45,7 @@ npm run check             syntax check of every .lua file
 
 ## Layout
 
-- The repository root is the addon folder. TOC load order: `GUID.lua`, `Core.lua`, `Pages.lua`, `Probe.lua`, `Model.lua`, `Log.lua`, `Journal.lua`. A new Lua file needs a TOC line, and the game only sees it after a full client restart.
+- The repository root is the addon folder. TOC load order: `GUID.lua`, `Core.lua`, `Pages.lua`, `Probe.lua`, `Model.lua`, `Log.lua`, `Journal.lua`, `MinimapButton.lua`. A new Lua file needs a TOC line, and the game only sees it after a full client restart.
 - `Core.lua` holds the saved settings, the chat helpers (`ns.Print`, `ns.Quote`, `ns.IsPlainText`, `ns.Readable`, `ns.ReportError`), the event hub and the slash commands.
   - Files after `Core.lua` add `/fj` subcommands with `ns.AddCommand(name, usage, run)`; `run(rest)` runs under `pcall`.
   - They react to events through `ns.OnEvent(event, handler[, unit, unit])`, not frames of their own. Core's own handling runs first, and every handler runs under `pcall`: an error is reported once and does not stop the others. The first call for an event decides its units, so unit handlers check the unit they get.
@@ -56,6 +56,7 @@ npm run check             syntax check of every .lua file
 - `Pages.lua` is pure data, tested by `tests/pages_test.lua`: which NPC IDs share a page, and its title, hint and note. A page's `id` is the key of the player's saved progress: never change or reuse one. The hint and note show while the page is locked, so they never name the creature.
 - `Log.lua`: targeting a living creature that has a page (not a corpse: `UnitIsDead`) saves `pages[page id] = { npcID, time, name, zone }`, once in each of two journals, or scopes: `"account"` (`ForeverFieldJournalDB`) and `"character"` (`ForeverFieldJournalCharDB`). `Log.Entry(scope, page)` returns a checked copy, or nil while the page is locked there; read saved pages only through it.
 - `Journal.lua` (`/fj`): the window. It uses two models, `dark` (silhouettes only) and `lit` (never darkened), because restoring a model's light is untested. The silhouette is darkened again on every frame, and is never shown if that fails. A model counts as loaded when `OnModelLoaded` fired or its display ID is new, and the ID is above 0; until then the "?" icon shows and `SetCreature` is tried again, as ForeverDungeonJournal does.
+- `MinimapButton.lua`: a hand-made button, as most Forever-only addons have; no library. `/fj minimap` hides it.
 - `art/` holds the CurseForge logo: `logo.svg` is the source, `logo.png` (1024×1024) is rendered from it. Re-render the PNG after changing the SVG.
 - `art/`, `tests/`, `tools/`, `CLAUDE.md`, `RELEASING.md`, `package.json`, `package-lock.json` and `node_modules/` are development files. `.pkgmeta` keeps them out of the release zip (and the packager always leaves out dot-files such as `.github/` and `.claude/`). Add new development files there too.
 - The TOC's `## Version: @project-version@` is filled in by the packager from the release tag; in this folder it shows as is. `## X-Curse-Project-ID` is the addon's CurseForge project; the packager uploads releases there (`RELEASING.md`).
@@ -63,7 +64,7 @@ npm run check             syntax check of every .lua file
 
 ## Code rules
 
-- Every addon file starts with `local _, ns = ...` (Core uses the addon name: `local ADDON, ns = ...`). The only globals are `ForeverFieldJournalDB` (account), `ForeverFieldJournalCharDB` (character), `SLASH_FIELDJOURNAL1/2`, the `SlashCmdList.FIELDJOURNAL` entry, and the named frames `ForeverFieldJournalFrame` (the journal) and `ForeverFieldJournalModelTest` (the `/fj model` window), named so Esc closes them. The smoke test fails on any other new global.
+- Every addon file starts with `local _, ns = ...` (Core uses the addon name: `local ADDON, ns = ...`). The only globals are `ForeverFieldJournalDB` (account), `ForeverFieldJournalCharDB` (character), `SLASH_FIELDJOURNAL1/2`, the `SlashCmdList.FIELDJOURNAL` entry, the named frames `ForeverFieldJournalFrame` (the journal) and `ForeverFieldJournalModelTest` (the `/fj model` window), named so Esc closes them, and `ForeverFieldJournalMinimapButton`, named so button collectors find it. The smoke test fails on any other new global.
 - `ForeverFieldJournalCharDB` (per character, `ns.charDb`) holds the character's own pages. Everything else is in the account's `ns.db`.
 - WoW runs Lua 5.1 and the tests run Lua 5.3 (fengari), so use the common subset. No `goto`, `//`, bit operators or `utf8`. `%d` only with whole numbers: use `math.floor`.
 - Guard anything the client might lack: nil checks, `pcall` around optional API calls, `SafeRegister` for events that may not exist.
@@ -107,7 +108,7 @@ The user's in-game test on 2026-12-15 answered the two questions the test addon 
 
 Still unknown:
 
-- Whether the client has models for creatures the player has not met yet, and whether the creatures that share a page look alike (the pages were grouped by name).
+- Whether the creatures that share a page look alike (the pages were grouped by name).
 - Whether identity is readable in instances, and for elites, rares and bosses. ShadowedUnitFrames (a Forever addon) checks `issecretvalue(UnitGUID(unit))` before `SetUnit`, with the comment "Unit identity is classified", so some units may be hidden. Keep every secret check, and let a hidden target simply log nothing.
 
 Confirmed in Forever addons by the API scout (2026-12-15), before any in-game test here:
@@ -160,3 +161,6 @@ Confirmed in Forever addons by the API scout (2026-12-15), before any in-game te
   - The older positional form fails: `Usage: self:SetLight(enabled, light)`.
   - The fog calls returned ok, but the user did not report that panel as black. Use `SetLight`.
   - `PlayerModel` has every method in `Model.METHODS`, and `OnModelLoaded` fired for all four models.
+- The journal, checked in game by the user (2026-12-15, Dun Morogh): the silhouettes of all 11 pages were fully black, eyes included. Corpses log nothing, living creatures fill in both journals, and both survive a `/reload`.
+- Zoom, from installed addons (not yet confirmed in game here): `SetPortraitZoom` takes 0 (the whole creature) to 1 (its face); AtlasLootClassic changes it by 0.1 on the mouse wheel. `SetCamDistanceScale` above 1 moves the camera away.
+- The addon compartment: Forever addons have the TOC fields for it, but nothing shows that the client displays it. Not used here.

@@ -53,19 +53,20 @@ for _, name in ipairs({
   "SetSize", "SetFrameStrata", "SetToplevel", "SetBackdrop", "SetBackdropColor", "EnableMouse", "SetMovable",
   "SetClampedToScreen", "RegisterForDrag", "StartMoving", "StopMovingOrSizing", "ClearAllPoints",
   "SetJustifyH", "SetVertexColor", "SetWidth", "SetAllPoints", "SetTextColor", "SetShadowColor", "SetColorTexture",
-  "EnableMouseWheel",
+  "EnableMouseWheel", "SetFrameLevel", "SetHighlightTexture",
 }) do NO_OP[name] = function() end end
 
 -- What a PlayerModel offers here beyond the Mock methods: every method the
 -- addon looks for, unless a test takes it away through modelMissing.
 local MODEL_ONLY = {}
 for _, name in ipairs({ "SetDisplayInfo", "SetUnit", "GetLight", "ClearFog", "GetFacing", "SetRotation",
-  "SetPosition", "SetModelScale", "SetCamDistanceScale", "SetPortraitZoom", "RefreshCamera", "SetKeepModelOnHide",
+  "SetPosition", "SetModelScale", "RefreshCamera", "SetKeepModelOnHide",
   "SetModelAlpha" }) do
   MODEL_ONLY[name] = function() end
 end
 local MODEL_METHODS = { SetCreature = true, GetDisplayInfo = true, ClearModel = true, SetLight = true,
-  SetFogColor = true, SetFogNear = true, SetFogFar = true, SetFacing = true }
+  SetFogColor = true, SetFogNear = true, SetFogFar = true, SetFacing = true,
+  SetPortraitZoom = true, SetCamDistanceScale = true }
 
 local world
 local Mock = {}
@@ -111,9 +112,10 @@ end
 function Mock:GetText() return self.text end
 local ANCHORS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true, RIGHT = true,
   BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true }
-function Mock:SetPoint(point, relativeTo, relativePoint)
+function Mock:SetPoint(point, relativeTo, relativePoint, x, y)
   assert(ANCHORS[point], "SetPoint: unknown anchor " .. tostring(point))
   if type(relativePoint) == "string" then assert(ANCHORS[relativePoint], "SetPoint: unknown anchor " .. relativePoint) end
+  self.x, self.y = x, y
 end
 function Mock:CreateFontString() return NewObject("FontString") end
 function Mock:CreateTexture() return NewObject("Texture") end
@@ -158,6 +160,14 @@ end
 function Mock:SetFogColor(r, g, b) self.fog = { r, g, b } end
 function Mock:SetFogNear(near) self.fogNear = near end
 function Mock:SetFogFar(far) self.fogFar = far end
+function Mock:SetPortraitZoom(zoom)
+  assert(type(zoom) == "number" and zoom >= 0 and zoom <= 1, "SetPortraitZoom needs 0 to 1")
+  self.zoom = zoom
+end
+function Mock:SetCamDistanceScale(scale)
+  assert(type(scale) == "number" and scale > 0, "SetCamDistanceScale needs a number above 0")
+  self.distance = scale
+end
 function Mock:SetFacing(facing)
   assert(type(facing) == "number", "SetFacing needs a number")
   self.facing = facing
@@ -193,8 +203,20 @@ function PlaySound(id)
   assert(type(id) == "number", "PlaySound needs a sound ID")
   sounds = sounds + 1
 end
-local cursorX = 0
-function GetCursorPosition() return cursorX, 0 end
+local cursorX, cursorY = 0, 0
+function GetCursorPosition() return cursorX, cursorY end
+
+-- A minimap 140 wide, centered at 500, 400 in its own scale.
+Minimap = { GetWidth = function() return 140 end, GetCenter = function() return 500, 400 end,
+  GetEffectiveScale = function() return 0.5 end }
+GameTooltip = { lines = {}, shown = false }
+function GameTooltip:SetOwner(owner, anchor)
+  assert(owner and anchor == "ANCHOR_LEFT")
+  self.lines = {}
+end
+function GameTooltip:AddLine(text) self.lines[#self.lines + 1] = text end
+function GameTooltip:Show() self.shown = true end
+function GameTooltip:Hide() self.shown = false end
 
 -- The target and the player. Each unit function reads this table, so a test
 -- changes the world and probes again.
@@ -258,7 +280,8 @@ for i, file in ipairs(files) do position[file] = i end
 for _, file in ipairs(rootFiles or {}) do
   assert(position[file], file .. " is not in the toc")
 end
-local ORDER = { "GUID.lua", "Core.lua", "Pages.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua" }
+local ORDER = { "GUID.lua", "Core.lua", "Pages.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua",
+  "MinimapButton.lua" }
 for i, file in ipairs(ORDER) do
   assert(position[file], "the toc lacks " .. file)
   assert(i == 1 or position[ORDER[i - 1]] < position[file], "toc load order: " .. file)
@@ -872,6 +895,31 @@ dark:Load()
 check(dark.facing == 1, "a load keeps the facing")
 select(BOAR)
 check(lit.facing == 0, "the next page faces front")
+
+-- The wheel zooms the creature, locked or not, and a load keeps the zoom.
+local function wheel(delta, times)
+  for _ = 1, times or 1 do journal.box:Fire("OnMouseWheel", delta) end
+end
+check(lit.zoom == 0 and lit.distance == 1, "a page starts with the whole creature")
+wheel(1, 3)
+check(math.abs(lit.zoom - 0.3) < 0.001 and lit.distance == 1, "scrolling up zooms in")
+wheel(1, 50)
+check(lit.zoom == 1, "as far as its face")
+wheel(-1, 12)
+check(lit.zoom == 0 and math.abs(lit.distance - 1.4) < 0.001, "scrolling down zooms out past the whole creature")
+wheel(-1, 50)
+check(lit.zoom == 0 and lit.distance == 2, "but not without end")
+select("dunmorogh-rabbit")
+check(dark.zoom == 0 and dark.distance == 1, "the next page is not zoomed")
+wheel(1, 2)
+dark.zoom = 0
+dark:Load()
+check(math.abs(dark.zoom - 0.2) < 0.001 and dark.light, "a silhouette zooms too, and a load keeps its zoom")
+modelMissing = { SetPortraitZoom = true, SetCamDistanceScale = true }
+wheel(1)
+check(dark.shown, "a client without zoom still shows the creature")
+modelMissing = {}
+select(BOAR)
 slash("")
 check(not journal.shown, "/fj closes the journal")
 
@@ -913,11 +961,61 @@ check(long.rows[ns.Journal.ROWS].index == 40 and long.rows[ns.Journal.ROWS].mark
 world.noModel = false
 
 ---------------------------------------------------------------------------
+-- The minimap button
+---------------------------------------------------------------------------
+
+check(_G.ForeverFieldJournalMinimapButton == nil, "no minimap button before login")
+ns.db.minimapAngle = 0
+fire("PLAYER_LOGIN")
+local mini = _G.ForeverFieldJournalMinimapButton
+check(mini and mini.shown and mini.x == 75 and math.abs(mini.y) < 0.001, "the button sits on the map's edge")
+check(not journal.shown, "the journal is closed")
+mini:Fire("OnClick")
+check(journal.shown, "a click opens the journal")
+mini:Fire("OnClick")
+check(not journal.shown, "another closes it")
+
+mini:Fire("OnEnter")
+check(GameTooltip.shown and table.concat(GameTooltip.lines, "\n"):find("1 of " .. TOTAL), "its tooltip has the count")
+mini:Fire("OnDragStart")
+check(not GameTooltip.shown, "dragging hides the tooltip")
+cursorX, cursorY = 250, 300 -- straight above the map's center, in screen pixels
+mini:Fire("OnUpdate")
+check(math.abs(ns.db.minimapAngle - 90) < 0.001 and math.abs(mini.x) < 0.001 and math.abs(mini.y - 75) < 0.001,
+  "it follows the cursor, got " .. ns.db.minimapAngle)
+cursorX, cursorY = 250, 100
+mini:Fire("OnUpdate")
+check(math.abs(ns.db.minimapAngle - 270) < 0.001, "an angle below the center stays positive")
+mini:Fire("OnDragStop")
+cursorX = 400
+mini:Fire("OnUpdate")
+check(math.abs(ns.db.minimapAngle - 270) < 0.001, "it stays where it is dropped")
+
+ns.db.minimapAngle = 45
+GetMinimapShape = function() return "SQUARE" end
+ns.MinimapButton.Update()
+check(math.abs(mini.x - 75) < 0.001 and math.abs(mini.y - 75) < 0.001, "on a square map it sits in the corner")
+GetMinimapShape = nil
+
+m = slash("minimap")
+check(ns.db.minimapHidden == true and not mini.shown and logged("button hidden", m), "/fj minimap hides it")
+fire("PLAYER_LOGIN")
+check(not mini.shown, "it stays hidden at the next login")
+m = slash("minimap")
+check(ns.db.minimapHidden == false and mini.shown and logged("button shown", m), "/fj minimap shows it again")
+for _, bad in ipairs({ -5, 360, 0 / 0, 1 / 0 }) do
+  ns.db.minimapAngle = bad
+  ns.MinimapButton.Update()
+  check(ns.db.minimapAngle == 200, "a damaged angle is reset: " .. tostring(bad))
+end
+
+---------------------------------------------------------------------------
 -- Globals and errors
 ---------------------------------------------------------------------------
 
 local allowed = { ForeverFieldJournalDB = true, SLASH_FIELDJOURNAL1 = true, SLASH_FIELDJOURNAL2 = true,
   ForeverFieldJournalCharDB = true, ForeverFieldJournalModelTest = true, ForeverFieldJournalFrame = true,
+  ForeverFieldJournalMinimapButton = true,
   issecretvalue = true, issecrettable = true }
 for key in pairs(_G) do
   if not before[key] and not allowed[key] then check(false, "unexpected global: " .. tostring(key)) end

@@ -24,6 +24,9 @@ Journal.ROWS = ROWS
 -- and asking again a little later can help (ForeverDungeonJournal does too).
 local RETRY_SECONDS, MAX_TRIES = 2.5, 5
 
+-- Zoom steps, one for each notch of the mouse wheel.
+local ZOOM_IN, ZOOM_OUT = 10, -5
+
 local INK, FADED = { 0.22, 0.13, 0.06 }, { 0.45, 0.34, 0.22 }
 local PAPER, PAPER_DARK, PAPER_SHUT = { 0.87, 0.79, 0.62 }, { 0.78, 0.69, 0.51 }, { 0.58, 0.50, 0.36 }
 
@@ -55,6 +58,8 @@ end
 --   loaded   the last creature each model frame has loaded
 --   tries, waited   how often it was asked for, and seconds since the last time
 --   facing   how far the player has turned it
+--   zoom     how far the player has zoomed: 0 is the whole creature, up to
+--            ZOOM_IN is closer, down to ZOOM_OUT is farther away
 
 local function GiveUp()
   local state = frame.model
@@ -94,10 +99,22 @@ local function CheckLoaded()
   frame.mark:Hide()
 end
 
+-- Turns and zooms the model as the player left it. SetPortraitZoom goes from
+-- 0 (the whole creature) to 1 (its face) and no farther out, so zooming out
+-- moves the camera away instead.
+local function Pose()
+  local state = frame.model
+  local model = state.shown
+  if not model then return end
+  Call(model, "SetCamDistanceScale", 1 + math.max(-state.zoom, 0) * 0.2)
+  Call(model, "SetPortraitZoom", math.max(state.zoom, 0) / ZOOM_IN)
+  Call(model, "SetFacing", state.facing)
+end
+
 local function OnModelLoaded(model)
   local state = frame.model
   if model ~= state.shown or not KeepDark() then return end -- loading may reset the light
-  Call(model, "SetFacing", state.facing)
+  Pose()
   state.called = true
   CheckLoaded()
 end
@@ -113,7 +130,7 @@ local function Ask()
     return
   end
   if not state.shown or not KeepDark() then return end
-  Call(model, "SetFacing", state.facing)
+  Pose()
   CheckLoaded()
 end
 
@@ -144,7 +161,8 @@ local function ShowModel(page, entry)
     other:Hide()
   end
   state.shown, state.npcID = model, entry and entry.npcID or page.model
-  state.ready, state.called, state.tries, state.facing = false, false, 0, 0
+  state.ready, state.called, state.tries = false, false, 0
+  state.facing, state.zoom = 0, 0
   if not model then return end
   Call(model, "ClearModel")
   -- For the same creature again, the ID it left behind is the right one.
@@ -348,12 +366,20 @@ local function CreatePage(f)
   f.mark = box:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
   f.mark:SetPoint("CENTER", f.icon, "CENTER", 0, 0)
   f.mark:SetText("?")
-  f.model = { ready = false, called = false, tries = 0, waited = 0, facing = 0, loaded = {} }
+  f.model = { ready = false, called = false, tries = 0, waited = 0, facing = 0, zoom = 0, loaded = {} }
   f.lit, f.dark = CreateModel(box), CreateModel(box)
   ns.Model.EnableTurning(box, function(delta)
     f.model.facing = f.model.facing + delta
-    if f.model.shown then Call(f.model.shown, "SetFacing", f.model.facing) end
+    Pose()
   end)
+  box:EnableMouseWheel(true)
+  box:SetScript("OnMouseWheel", function(_, delta)
+    f.model.zoom = math.max(ZOOM_OUT, math.min(ZOOM_IN, f.model.zoom + delta))
+    Pose()
+  end)
+  local help = Ink(pane, "GameFontNormalSmall", FADED)
+  help:SetPoint("BOTTOM", 0, 8)
+  help:SetText("Drag the creature to turn it, scroll to zoom.")
 
   f.kind = Ink(pane, "GameFontNormalSmall", FADED)
   f.kind:SetPoint("TOP", box, "BOTTOM", 0, -4)
@@ -420,10 +446,7 @@ local function CreateWindow()
     UpdateModel(elapsed)
   end)
   -- A hidden model may drop its creature, so the page is filled on each show.
-  f:SetScript("OnShow", function()
-    local ok, err = pcall(Refresh)
-    if not ok then ns.ReportError(err) end
-  end)
+  f:SetScript("OnShow", function() ns.Try(Refresh) end)
   -- Last, so a window that failed halfway is not listed twice when the next
   -- /fj makes it again.
   tinsert(UISpecialFrames, FRAME_NAME)

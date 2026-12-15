@@ -6,7 +6,9 @@ A field journal of the beasts and creatures of World of Warcraft: Forever (clien
 
 Each beast or creature has a page in the journal. A page starts as a dark silhouette, with a cryptic hint about where the creature lives and a short note from the journal's author. Target the creature, alive, and the page fills in: its 3D model, its name, when you logged it, and the zone where you found it. Creatures of the same kind, such as a Small Crag Boar and an Elder Crag Boar, share one page.
 
-Type `/fj` to open the journal. Drag a creature to turn it, and scroll the list or use *Previous* and *Next* to turn the pages.
+Click the book on the minimap's edge, or type `/fj`, to open the journal. Drag a creature to turn it and scroll over it to zoom, silhouettes too. Scroll the list or use *Previous* and *Next* to turn the pages.
+
+Drag the minimap button to move it. `/fj minimap` hides it.
 
 - **Pages so far:** 11, all in Dun Morogh. More zones come later.
 - **Two journals, one tab each:** *Account* has every page any of your characters has filled in. *This character* has only the pages this character has filled in, with its own times and places.
@@ -22,6 +24,7 @@ Type `/fj` to open the journal. Drag a creature to turn it, and scroll the list 
 | Command | What it does |
 |---|---|
 | `/fj` | Opens or closes the journal. |
+| `/fj minimap` | Hides the minimap button, or shows it again. |
 | `/fj help` | Lists the commands. |
 | `/fj probe` | For testing. Records what the game reports about your target: its ID, name, creature type and family, classification and level, plus your zone, whether you are in combat or in an instance, and the time. Prints one line; values the game hides show as *hidden*. Players and their pets are skipped; when the game hides whether the target is a player's, the entry is kept without its name. |
 | `/fj probe auto` | Turns automatic probing on or off (`/fj probe auto on`, `/fj probe auto off`): each new target is recorded. |
