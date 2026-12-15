@@ -35,7 +35,7 @@ local BRASS = { 0.78, 0.60, 0.36 } -- the close button, on the leather
 
 local Call = ns.Model.Call
 local frame
-local scope = "account" -- the journal on show, one of Log.SCOPES
+local scope = "character" -- the journal on show, one of Log.SCOPES
 local selected = 1     -- the page on show, as its index in Pages.list
 local contents = false -- whether the left page is the contents page
 local offset = 0       -- rows of the left page scrolled past

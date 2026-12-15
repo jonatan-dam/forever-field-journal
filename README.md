@@ -15,7 +15,7 @@ Drag the minimap button to move it. `/fj minimap` hides it.
 - **Chapters so far:** Dun Morogh (18 pages) and Loch Modan (18 pages). More zones come later.
 - **Rare creatures** have pages of their own, under a *Rare* heading at the end of their zone.
 - **Creatures found in several zones** have one page, in the chapter where you usually meet them first. Meeting one anywhere fills it in.
-- **Two journals:** *Account* has every page any of your characters has filled in. *This character* has only the pages this character has filled in, with its own times and places.
+- **Two journals:** *This character*, which opens first, has only the pages this character has filled in, with its own times and places. *Account* has every page any of your characters has filled in.
 - **Corpses do not count.** You have to meet a creature alive.
 - **Creatures you met before installing the addon** are not filled in. Target one again.
 - If a creature's model cannot be shown, its page has an icon instead.

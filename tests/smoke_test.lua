@@ -1083,6 +1083,8 @@ assert(loadfile("Log.lua"))(ADDON, setmetatable({ OnEvent = function() end }, {
 assert(loadfile("Journal.lua"))(ADDON, ns3)
 ns3.Journal.Toggle()
 local long = _G.ForeverFieldJournalFrame
+check(long.tabs[1].scope == "character" and long.tabs[1].line.shown and not long.tabs[2].line.shown,
+  "the journal opens on the character's pages")
 check(long ~= journal and long.shown and long.icon.shown and long.mark.shown, "without PlayerModel the ? icon shows")
 check(long.rows[1].item.index == 1 and long.rows[ns.Journal.ROWS].shown, "every row is used")
 long.list:Fire("OnMouseWheel", -1)
