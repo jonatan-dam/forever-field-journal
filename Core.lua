@@ -7,8 +7,10 @@ local DEFAULTS = {
   probeAuto = false, -- /fj probe auto: probe each new target
 }
 
--- Saved lists that must be tables; anything else is dropped at load.
+-- Saved lists that must be tables; anything else is dropped at load. The
+-- first are the account's, the second the character's.
 local SAVED_TABLES = { "probe", "model", "pages" }
+local CHAR_SAVED_TABLES = { "pages" }
 
 ---------------------------------------------------------------------------
 -- Chat and text helpers
@@ -117,17 +119,24 @@ end
 -- Saved variables
 ---------------------------------------------------------------------------
 
--- Saved settings, with anything missing or of the wrong type reset to its default.
+local function DropWrongTables(db, keys)
+  for _, key in ipairs(keys) do
+    if db[key] ~= nil and type(db[key]) ~= "table" then db[key] = nil end
+  end
+end
+
+-- Saved settings, with anything missing or of the wrong type reset to its
+-- default. ns.db is shared by the account, ns.charDb is this character's.
 local function LoadSettings()
   if type(ForeverFieldJournalDB) ~= "table" then ForeverFieldJournalDB = {} end
+  if type(ForeverFieldJournalCharDB) ~= "table" then ForeverFieldJournalCharDB = {} end
   local db = ForeverFieldJournalDB
   for key, value in pairs(DEFAULTS) do
     if type(db[key]) ~= type(value) then db[key] = value end
   end
-  for _, key in ipairs(SAVED_TABLES) do
-    if db[key] ~= nil and type(db[key]) ~= "table" then db[key] = nil end
-  end
-  ns.db = db
+  DropWrongTables(db, SAVED_TABLES)
+  DropWrongTables(ForeverFieldJournalCharDB, CHAR_SAVED_TABLES)
+  ns.db, ns.charDb = db, ForeverFieldJournalCharDB
 end
 
 ---------------------------------------------------------------------------

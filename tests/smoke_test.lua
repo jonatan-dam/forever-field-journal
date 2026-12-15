@@ -209,6 +209,7 @@ local player = { combat = false, inInstance = false, instanceType = "none", mapI
 target = wolf()
 
 function UnitExists(unit) return unit == "target" and target.exists or nil end
+function UnitIsDead(unit) assert(unit == "target") return target.dead or false end
 function UnitPlayerControlled() return target.controlled end
 function UnitIsPlayer() return target.isPlayer end
 function UnitGUID(unit) assert(unit == "target") return target.guid end
@@ -305,12 +306,15 @@ check(logged("not loaded yet", m) and ns.db == nil, "commands wait for the saved
 
 -- Saved variables from an older or damaged file: wrong types are reset.
 ForeverFieldJournalDB = { probeAuto = "yes", probe = 5, model = "x", pages = true, keep = 1 }
+ForeverFieldJournalCharDB = { pages = "x", keep = 2 }
 fire("ADDON_LOADED", "SomeOtherAddon")
 check(ns.db == nil, "another addon's ADDON_LOADED is ignored")
 fire("ADDON_LOADED", ADDON)
 check(ns.db == ForeverFieldJournalDB, "settings loaded")
 check(ns.db.probeAuto == false and ns.db.probe == nil and ns.db.model == nil and ns.db.pages == nil,
   "damaged saved values are reset")
+check(ns.charDb == ForeverFieldJournalCharDB and ns.charDb.pages == nil and ns.charDb.keep == 2,
+  "the character's saved values too")
 check(eventFrame.events.PLAYER_TARGET_CHANGED == true, "PLAYER_TARGET_CHANGED registered")
 check(eventFrame.events.ADDON_LOADED == nil, "ADDON_LOADED unregistered once loaded")
 
@@ -620,7 +624,12 @@ local function boar(npcID, name)
 end
 player.mapName = "Dun Morogh"
 ns.db.probeAuto = false
-check(ns.db.pages == nil and ns.Log.Count() == 0, "no page is filled in at first")
+local function counts() return ns.Log.Count("account"), (ns.Log.Count("character")) end
+local function countsAre(account, character)
+  local a, c = counts()
+  return a == account and c == character
+end
+check(ns.db.pages == nil and countsAre(0, 0), "no page is filled in at first")
 
 -- What must not fill in a page.
 m = #output + 1
@@ -637,8 +646,12 @@ target.guid = "Pet-0-4234-0-6610-1125-0202F0E28B"
 fire("PLAYER_TARGET_CHANGED")
 target.guid = "Player-970-0002FD64"
 fire("PLAYER_TARGET_CHANGED")
-check(ns.Log.Count() == 0 and #output == m - 1,
+check(countsAre(0, 0) and #output == m - 1,
   "a creature without a page, a hidden or bad GUID, a pet and a player log nothing")
+target = boar()
+target.dead = true
+fire("PLAYER_TARGET_CHANGED")
+check(countsAre(0, 0) and #output == m - 1, "a corpse logs nothing")
 
 clock, sounds = 5000, 0
 target = boar(708, "Small Crag Boar")
@@ -648,15 +661,33 @@ check(page and page.npcID == 708 and page.time == 5000 and page.name == "Small C
   "a creature with a page is logged with its ID, time, name and zone")
 check(logged("new page: Crag Boar %(1 of " .. TOTAL .. "%)", m) and sounds == 1, "a new page is announced, got " .. since(m))
 
+local mine = ns.charDb.pages and ns.charDb.pages[BOAR]
+check(mine and mine ~= page and mine.npcID == 708 and mine.time == 5000, "the character's journal has it too")
+
 m, clock = #output + 1, 6000
 target = boar(1125)
 fire("PLAYER_TARGET_CHANGED")
-check(ns.db.pages[BOAR] == page and page.time == 5000 and page.npcID == 708 and #output == m - 1,
+check(ns.db.pages[BOAR] == page and page.time == 5000 and page.npcID == 708 and mine.time == 5000 and #output == m - 1,
   "a lookalike does not log the page again")
+
+-- Another character: the account's page stays as it was, its own fills in.
+local firstCharacter = ns.charDb
+ns.charDb = {}
+check(countsAre(1, 0), "another character starts with an empty journal")
+target.dead = true
+fire("PLAYER_TARGET_CHANGED")
+check(countsAre(1, 0), "a corpse does not count for it either")
+target.dead = false
+fire("PLAYER_TARGET_CHANGED")
+check(countsAre(1, 1) and ns.charDb.pages[BOAR].npcID == 1125 and ns.charDb.pages[BOAR].time == 6000
+  and ns.db.pages[BOAR] == page and page.npcID == 708, "it logs its own first meeting")
+check(logged("new page for this character: Crag Boar %(1 of " .. TOTAL .. "%)", m), "and says so, got " .. since(m))
+ns.charDb = firstCharacter
+ns.Journal.ShowTab("account")
 
 -- Everything but the GUID hidden: the page fills in with what is known.
 target = boar(1201)
-target.name = HIDDEN
+target.name, target.dead = HIDDEN, HIDDEN
 local realTime, realZone = time, GetRealZoneText
 time, GetRealZoneText = hide, hide
 fire("PLAYER_TARGET_CHANGED")
@@ -709,6 +740,29 @@ target = boar(1135, "Wendigo")
 fire("PLAYER_TARGET_CHANGED")
 check(journal.pageTitle.text == "Wendigo" and journal.kind.text == "" and journal.lit.creature == 1135,
   "the open journal turns to the new page")
+
+-- The two tabs: a page the account has and this character has not.
+local account, character = journal.tabs[1], journal.tabs[2]
+check(account.scope == "account" and character.scope == "character", "a tab for each journal")
+ns.charDb.pages["dunmorogh-wendigo"] = nil
+character:Fire("OnClick")
+check(journal.pageTitle.text == "???" and journal.dark.shown and not journal.lit.shown,
+  "the character's tab shows the page locked")
+check(journal.logged.text:find("by this character") and journal.rows[wendigo].label.text:find("???", 1, true),
+  "and its row, got " .. journal.logged.text)
+check(journal.count.text == "Pages filled in: 2 of " .. TOTAL, "with the character's count, got " .. journal.count.text)
+account:Fire("OnClick")
+check(journal.pageTitle.text == "Wendigo" and journal.lit.shown and not journal.dark.shown
+  and journal.count.text == "Pages filled in: 3 of " .. TOTAL, "the account's tab shows it filled in")
+select(BOAR)
+fire("PLAYER_TARGET_CHANGED")
+check(journal.pageTitle.text == "Wendigo" and journal.logged.text == "Logged DATE6000, Dun Morogh"
+  and ns.charDb.pages["dunmorogh-wendigo"], "the open journal turns to it")
+ns.charDb.pages["dunmorogh-wendigo"].time = 7000
+ns.Journal.Select(wendigo)
+check(journal.logged.text:find("DATE7000"), "in the tab where it is new")
+account:Fire("OnClick")
+check(journal.logged.text:find("DATE6000"), "each tab has its own first meeting")
 
 -- Turning pages goes round, and dragging turns the model.
 ns.Journal.Select(1)
@@ -826,7 +880,7 @@ ns.db.pages = {
   ["no-such-page"] = { npcID = 1 },
 }
 slash("")
-check(ns.Log.Count() == 1 and journal.pageTitle.text == "Crag Boar", "a damaged entry still opens its page")
+check(ns.Log.Count("account") == 1 and journal.pageTitle.text == "Crag Boar", "a damaged entry still opens its page")
 check(journal.lit.creature == ns.Pages.byID[BOAR].model and journal.kind.text == "" and journal.logged.text == "Logged",
   "its wrong fields are left out")
 slash("")
@@ -861,7 +915,7 @@ world.noModel = false
 ---------------------------------------------------------------------------
 
 local allowed = { ForeverFieldJournalDB = true, SLASH_FIELDJOURNAL1 = true, SLASH_FIELDJOURNAL2 = true,
-  ForeverFieldJournalModelTest = true, ForeverFieldJournalFrame = true, issecretvalue = true, issecrettable = true }
+  ForeverFieldJournalCharDB = true, ForeverFieldJournalModelTest = true, ForeverFieldJournalFrame = true, issecretvalue = true, issecrettable = true }
 for key in pairs(_G) do
   if not before[key] and not allowed[key] then check(false, "unexpected global: " .. tostring(key)) end
 end

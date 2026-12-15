@@ -3,8 +3,8 @@
 ## 0.2.0
 
 - The journal is here. Type `/fj` to open it.
-- The first 11 pages, all in Dun Morogh. Each starts as a black silhouette with a hint and a note; target the creature to fill it in.
-- Progress is shared by all characters on your account.
+- The first 11 pages, all in Dun Morogh. Each starts as a black silhouette with a hint and a note; target the creature, alive, to fill it in.
+- Two tabs: one journal for the whole account, and one for each character.
 
 ## 0.1.0
 

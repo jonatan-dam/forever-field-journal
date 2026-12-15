@@ -5,6 +5,7 @@
 ## X-Curse-Project-ID: 1877703
 ## X-License: GPL-3.0-or-later
 ## SavedVariables: ForeverFieldJournalDB
+## SavedVariablesPerCharacter: ForeverFieldJournalCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 
 GUID.lua

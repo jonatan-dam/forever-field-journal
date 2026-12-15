@@ -1,5 +1,5 @@
 -- The journal window (/fj): the list of pages on the left, the selected page
--- on the right. A locked page shows a black silhouette, the hint and the
+-- on the right, and a tab for each journal: the account's and the character's. A locked page shows a black silhouette, the hint and the
 -- note; a filled-in page shows the creature, its name, and when and where it
 -- was logged.
 --
@@ -12,7 +12,7 @@ ns.Journal = Journal
 
 local FRAME_NAME = "ForeverFieldJournalFrame"
 local WIDTH, HEIGHT = 700, 500
-local LIST_W, ROW_H = 210, 24
+local LIST_W, ROW_H, TAB_H = 210, 24, 22
 local TOP, BOTTOM, SIDE = 44, 48, 18
 local MODEL_W, MODEL_H = 260, 210
 local TEXT_W = WIDTH - 2 * SIDE - LIST_W - 10 - 40
@@ -24,10 +24,11 @@ Journal.ROWS = ROWS
 local RETRY_SECONDS, MAX_TRIES = 2.5, 5
 
 local INK, FADED = { 0.22, 0.13, 0.06 }, { 0.45, 0.34, 0.22 }
-local PAPER, PAPER_DARK = { 0.87, 0.79, 0.62 }, { 0.78, 0.69, 0.51 }
+local PAPER, PAPER_DARK, PAPER_SHUT = { 0.87, 0.79, 0.62 }, { 0.78, 0.69, 0.51 }, { 0.58, 0.50, 0.36 }
 
 local Call = ns.Model.Call
 local frame
+local scope = "account" -- the journal on show, one of Log.SCOPES
 local selected = 1 -- index in Pages.list
 local offset = 0   -- rows scrolled past
 
@@ -170,7 +171,7 @@ local function RefreshList()
     local index = offset + i
     local page = list[index]
     if page then
-      local found = ns.Log.Entry(page) ~= nil
+      local found = ns.Log.Entry(scope, page) ~= nil
       row.index = index
       row.label:SetText(("%d.  %s"):format(index, found and page.title or "???"))
       local color = found and INK or FADED
@@ -181,19 +182,20 @@ local function RefreshList()
       row:Hide()
     end
   end
-  frame.count:SetText(("Pages filled in: %d of %d"):format(ns.Log.Count()))
+  frame.count:SetText(("Pages filled in: %d of %d"):format(ns.Log.Count(scope)))
 end
 
 local function RefreshPage()
   local page = ns.Pages.list[selected]
-  local entry = ns.Log.Entry(page)
+  local entry = ns.Log.Entry(scope, page)
   frame.pageTitle:SetText(entry and page.title or "???")
   if entry then
     frame.kind:SetText(entry.name and entry.name ~= page.title and "First met: " .. entry.name or "")
     frame.logged:SetText(LoggedLine(entry))
   else
     frame.kind:SetText("")
-    frame.logged:SetText("Not yet met. Target it to fill in this page.")
+    frame.logged:SetText(scope == "account" and "Not yet met. Target one alive to fill in this page."
+      or "Not yet met by this character. Target one alive.")
   end
   frame.zone:SetText(page.zone)
   frame.hint:SetText(page.hint)
@@ -201,7 +203,17 @@ local function RefreshPage()
   ShowModel(page, entry)
 end
 
+local function RefreshTabs()
+  for _, tab in ipairs(frame.tabs) do
+    local color = tab.scope == scope and PAPER_DARK or PAPER_SHUT
+    tab.paper:SetColorTexture(color[1], color[2], color[3], 1)
+    color = tab.scope == scope and INK or FADED
+    tab.label:SetTextColor(color[1], color[2], color[3])
+  end
+end
+
 local function Refresh()
+  RefreshTabs()
   RefreshList()
   RefreshPage()
 end
@@ -214,6 +226,12 @@ function Journal.Select(index)
   elseif selected > offset + ROWS then
     offset = selected - ROWS
   end
+  if frame and frame:IsShown() then Refresh() end
+end
+
+-- Shows the account's journal or the character's, at the same page.
+function Journal.ShowTab(newScope)
+  scope = newScope
   if frame and frame:IsShown() then Refresh() end
 end
 
@@ -257,6 +275,31 @@ local function CreateRow(parent, i)
     Journal.Select(self.index)
   end)
   return row
+end
+
+-- The tabs stand on the list: the open one has the list's color.
+local TABS = { { scope = "account", text = "Account" }, { scope = "character", text = "This character" } }
+
+local function CreateTabs(f)
+  local gap = 2
+  local width = (LIST_W - gap * (#TABS - 1)) / #TABS
+  f.tabs = {}
+  for i, info in ipairs(TABS) do
+    local tab = CreateFrame("Button", nil, f)
+    tab:SetSize(width, TAB_H)
+    tab:SetPoint("BOTTOMLEFT", f, "TOPLEFT", SIDE + (i - 1) * (width + gap), -TOP)
+    tab.scope = info.scope
+    tab.paper = tab:CreateTexture(nil, "BACKGROUND")
+    tab.paper:SetAllPoints(tab)
+    tab.label = Ink(tab, "GameFontNormalSmall", INK)
+    tab.label:SetPoint("CENTER", 0, 0)
+    tab.label:SetText(info.text)
+    tab:SetScript("OnClick", function(self)
+      PageTurn()
+      Journal.ShowTab(self.scope)
+    end)
+    f.tabs[i] = tab
+  end
 end
 
 local function CreateList(f)
@@ -350,6 +393,7 @@ local function CreateWindow()
   title:SetPoint("TOP", 0, -18)
   title:SetText("Forever Field Journal")
 
+  CreateTabs(f)
   CreateList(f)
   CreatePage(f)
 
@@ -390,9 +434,11 @@ function Journal.Toggle()
   if frame:IsShown() then frame:Hide() else frame:Show() end
 end
 
--- A page was filled in just now: it is the one to read next.
-function Journal.OnNewPage(page)
+-- A page was filled in just now: it is the one to read next. `new` says in
+-- which journals; if it is not new in the one on show, the other one opens.
+function Journal.OnNewPage(page, new)
   PageTurn()
+  if not new[scope] then scope = new.account and "account" or "character" end
   for index, other in ipairs(ns.Pages.list) do
     if other == page then return Journal.Select(index) end
   end

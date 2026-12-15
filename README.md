@@ -4,12 +4,13 @@ A field journal of the beasts and creatures of World of Warcraft: Forever (clien
 
 ## What it does
 
-Each beast or creature has a page in the journal. A page starts as a dark silhouette, with a cryptic hint about where the creature lives and a short note from the journal's author. Target the creature and the page fills in: its 3D model, its name, when you logged it, and the zone where you found it. Creatures of the same kind, such as a Small Crag Boar and an Elder Crag Boar, share one page.
+Each beast or creature has a page in the journal. A page starts as a dark silhouette, with a cryptic hint about where the creature lives and a short note from the journal's author. Target the creature, alive, and the page fills in: its 3D model, its name, when you logged it, and the zone where you found it. Creatures of the same kind, such as a Small Crag Boar and an Elder Crag Boar, share one page.
 
 Type `/fj` to open the journal. Drag a creature to turn it, and scroll the list or use *Previous* and *Next* to turn the pages.
 
 - **Pages so far:** 11, all in Dun Morogh. More zones come later.
-- **Progress is shared** by all characters on your account.
+- **Two journals, one tab each:** *Account* has every page any of your characters has filled in. *This character* has only the pages this character has filled in, with its own times and places.
+- **Corpses do not count.** You have to meet a creature alive.
 - **Creatures you met before installing the addon** are not filled in. Target one again.
 - If a creature's model cannot be shown, its page has an icon instead.
 - The game can hide who a target is from addons. The journal then logs nothing. This has not been seen for normal creatures in the open world; dungeons, elites and rares are not tested yet.
