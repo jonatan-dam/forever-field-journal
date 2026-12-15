@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Forever Field Journal</title>
+  <!-- Original artwork for Forever Field Journal, GPL-3.0-or-later. An open journal: the left
+       page holds a creature's silhouette, the right page the same creature filled in. -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="75%">
+      <stop offset="0" stop-color="#3f7a63"/><stop offset=".6" stop-color="#1f473c"/><stop offset="1" stop-color="#0e2420"/>
+    </radialGradient>
+    <linearGradient id="pageL" x1="0" x2="1">
+      <stop offset="0" stop-color="#e3cd9a"/><stop offset=".75" stop-color="#d9c08a"/><stop offset="1" stop-color="#a88a55"/>
+    </linearGradient>
+    <linearGradient id="pageR" x1="0" x2="1">
+      <stop offset="0" stop-color="#c2a56c"/><stop offset=".2" stop-color="#f3e3b8"/><stop offset="1" stop-color="#f7ebc8"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a4a25"/><stop offset="1" stop-color="#532810"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffb52e" stop-opacity=".75"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000" flood-opacity=".55"/></filter>
+    <!-- Right half of the head; x = 0 is the gutter of the book. -->
+    <path id="half" d="M0-158 L52-186 L104-212 L206-376 L252-206 L264-92 L322 56 L276 36 L306 158 L256 132 L244 238 L182 206 L128 276 L72 334 L0 362 Z"/>
+    <path id="eye" d="M54 22 L98-18 L158-34 L134 10 L92 28 Z"/>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <g transform="translate(0 18)">
+  <!-- Cover and page block -->
+  <g filter="url(#shadow)">
+    <path fill="url(#cover)" d="M64 74 Q38 74 38 100 V872 Q38 900 64 900 H470 Q512 930 554 900 H960 Q986 900 986 872 V100 Q986 74 960 74 Z"/>
+  </g>
+  <path fill="#b89a62" d="M512 906 C430 856 240 846 66 876 V126 C 240 94 430 104 512 164 C594 104 784 94 958 126 V876 C784 846 594 856 512 906 Z"/>
+  <path fill="url(#pageL)" d="M512 160 C430 98 240 90 78 122 V850 C240 822 430 832 512 888 Z"/>
+  <path fill="url(#pageR)" d="M512 160 C594 98 784 90 946 122 V850 C784 822 594 832 512 888 Z"/>
+
+  <!-- The journal's notes, on the filled-in page only -->
+  <g fill="none" stroke="#7a5a34" stroke-width="11" stroke-linecap="round" opacity=".75">
+    <path d="M822 726 q17-8 34 0 t34 0"/>
+    <path d="M788 768 q17-8 34 0 t34 0 t34 0"/>
+    <path d="M754 810 q17-8 34 0 t34 0 t34 0"/>
+  </g>
+
+  <!-- Left page: silhouette -->
+  <g transform="translate(512 524) scale(-1 1)">
+    <use xlink:href="#half" fill="#12191b"/>
+    <ellipse cx="106" cy="-3" rx="92" ry="70" fill="url(#glow)"/>
+    <use xlink:href="#eye" fill="#ffc247"/>
+  </g>
+
+  <!-- Right page: the creature filled in -->
+  <g transform="translate(512 524)" stroke-linejoin="round">
+    <use xlink:href="#half" fill="#7d8790"/>
+    <path fill="#5b656f" d="M0-158 L52-186 L104-212 L150-120 L98-60 L54 22 L0-30 Z"/>
+    <path fill="#49525b" d="M104-212 L206-376 L252-206 L264-92 L150-120 Z"/>
+    <path fill="#c98f74" d="M140-196 L202-318 L226-200 L216-128 L160-146 Z"/>
+    <path fill="#99a3ab" d="M150-120 L264-92 L322 56 L276 36 L158-34 L98-18 L98-60 Z"/>
+    <path fill="#e9e4d6" d="M92 28 L134 10 L158-34 L276 36 L306 158 L256 132 L244 238 L182 206 L128 276 L96 190 Z"/>
+    <path fill="#cfcabd" d="M182 206 L128 276 L96 190 L150 130 Z"/>
+    <path fill="#a9b2b8" d="M0-30 L54 22 L92 28 L96 190 L56 176 L0 168 Z"/>
+    <path fill="#f6f1e4" d="M56 176 L96 190 L128 276 L72 334 L0 362 V168 Z"/>
+    <path fill="#22262b" d="M0 168 L56 176 L62 204 L30 238 L0 246 Z"/>
+    <path fill="none" stroke="#22262b" stroke-width="12" stroke-linecap="round" d="M0 246 V284 L44 296 L92 270"/>
+    <use xlink:href="#eye" fill="#ffc247" stroke="#22262b" stroke-width="10"/>
+    <circle cx="106" cy="-4" r="15" fill="#22262b"/>
+    <use xlink:href="#half" fill="none" stroke="#22262b" stroke-width="12"/>
+  </g>
+
+  <!-- Gutter -->
+  <path stroke="#12191b" stroke-width="8" d="M512 160 V888"/>
+  </g>
+</svg>
