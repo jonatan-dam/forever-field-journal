@@ -11,6 +11,7 @@ Each beast or creature gets a page in the journal. A page starts as a dark silho
 This is a **test version**. It has no journal yet. It answers two questions about what the game lets addons do in Forever:
 
 1. **Can an addon read who your target is?** Forever's engine can hide some values from addons. `/fj probe` records what the game reports about your target and whether any of it is hidden.
+2. **Can a creature's 3D model be drawn as a black silhouette?** `/fj model` shows the same creature in five panels: normal light, two ways of turning the light off, black fog, and a fallback "?" over a dark icon. Tell the developer which panels come out black.
 
 Your results are saved in the addon's saved variables when you `/reload` or log out.
 
@@ -24,6 +25,7 @@ Your results are saved in the addon's saved variables when you `/reload` or log 
 | `/fj probe` | Records what the game reports about your target: its ID, name, creature type and family, classification and level, plus your zone, whether you are in combat or in an instance, and the time. Prints one line; values the game hides show as *hidden*. Players and their pets are skipped. |
 | `/fj probe auto` | Turns automatic probing on or off (`/fj probe auto on`, `/fj probe auto off`): each new target is recorded. |
 | `/fj probe clear` | Deletes the recorded entries. The last 200 are kept otherwise. |
+| `/fj model [NPC ID]` | Opens the silhouette test for that creature, or for the last creature you probed. Drag a model to turn them all. Which model methods the game offers is saved too. |
 
 ## License
 
