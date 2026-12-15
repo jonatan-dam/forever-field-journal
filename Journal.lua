@@ -1,5 +1,6 @@
 -- The journal window (/fj): the list of pages on the left, the selected page
--- on the right, and a tab for each journal: the account's and the character's. A locked page shows a black silhouette, the hint and the
+-- on the right, and a tab for each journal, the account's and the
+-- character's. A locked page shows a black silhouette, the hint and the
 -- note; a filled-in page shows the creature, its name, and when and where it
 -- was logged.
 --
@@ -51,6 +52,7 @@ end
 --   ready    whether it has loaded
 --   called   whether OnModelLoaded fired for it
 --   before   the display ID the frame had before asking, which may be stale
+--   loaded   the last creature each model frame has loaded
 --   tries, waited   how often it was asked for, and seconds since the last time
 --   facing   how far the player has turned it
 
@@ -87,6 +89,7 @@ local function CheckLoaded()
   local id = DisplayID(state.shown)
   if id <= 0 or not (state.called or id ~= state.before) then return end
   state.ready = true
+  state.loaded[state.shown] = state.npcID
   frame.icon:Hide()
   frame.mark:Hide()
 end
@@ -144,7 +147,8 @@ local function ShowModel(page, entry)
   state.ready, state.called, state.tries, state.facing = false, false, 0, 0
   if not model then return end
   Call(model, "ClearModel")
-  state.before = DisplayID(model)
+  -- For the same creature again, the ID it left behind is the right one.
+  state.before = state.loaded[model] == state.npcID and 0 or DisplayID(model)
   model:Show()
   Ask()
 end
@@ -207,8 +211,6 @@ local function RefreshTabs()
   for _, tab in ipairs(frame.tabs) do
     local color = tab.scope == scope and PAPER_DARK or PAPER_SHUT
     tab.paper:SetColorTexture(color[1], color[2], color[3], 1)
-    color = tab.scope == scope and INK or FADED
-    tab.label:SetTextColor(color[1], color[2], color[3])
   end
 end
 
@@ -346,7 +348,7 @@ local function CreatePage(f)
   f.mark = box:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
   f.mark:SetPoint("CENTER", f.icon, "CENTER", 0, 0)
   f.mark:SetText("?")
-  f.model = { ready = false, called = false, tries = 0, waited = 0, facing = 0 }
+  f.model = { ready = false, called = false, tries = 0, waited = 0, facing = 0, loaded = {} }
   f.lit, f.dark = CreateModel(box), CreateModel(box)
   ns.Model.EnableTurning(box, function(delta)
     f.model.facing = f.model.facing + delta

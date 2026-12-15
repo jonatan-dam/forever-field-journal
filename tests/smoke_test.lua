@@ -828,6 +828,8 @@ world.staleDisplay = true
 select("dunmorogh-leper-gnome")
 tick()
 check(dark.display == 1721 and loading(), "a stale display ID does not count")
+select("dunmorogh-rabbit")
+check(dark.shown and not journal.icon.shown, "unless it is the same creature's, as when changing tabs")
 world.staleDisplay = false
 
 select("dunmorogh-frostmane-troll")
@@ -915,7 +917,8 @@ world.noModel = false
 ---------------------------------------------------------------------------
 
 local allowed = { ForeverFieldJournalDB = true, SLASH_FIELDJOURNAL1 = true, SLASH_FIELDJOURNAL2 = true,
-  ForeverFieldJournalCharDB = true, ForeverFieldJournalModelTest = true, ForeverFieldJournalFrame = true, issecretvalue = true, issecrettable = true }
+  ForeverFieldJournalCharDB = true, ForeverFieldJournalModelTest = true, ForeverFieldJournalFrame = true,
+  issecretvalue = true, issecrettable = true }
 for key in pairs(_G) do
   if not before[key] and not allowed[key] then check(false, "unexpected global: " .. tostring(key)) end
 end
