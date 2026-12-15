@@ -891,7 +891,19 @@ ns.Journal.Select(BARRENS.first + #BARRENS.pages - 1)
 check(shownRow(BARRENS.pages[#BARRENS.pages]), "the selected page is in view")
 journal.heading:Fire("OnClick")
 check(shownRow(BARRENS) and rows[shownRow(BARRENS)].mark.shown and journal.more.shown, "so is its chapter in the contents")
+for _ = 1, 20 do journal.list:Fire("OnMouseWheel", 1) end
+local far = rows[ns.Journal.ROWS].item
+journal.more:Fire("OnClick")
+check(rows[1].item == far, "More turns the contents too")
+character:Fire("OnClick")
+check(rows[1].item == far, "changing journals keeps the place in the list")
+account:Fire("OnClick")
 journal.heading:Fire("OnClick")
+journal.close:Fire("OnClick")
+player.mapID = 1413
+slash("")
+check(shownRow(BARRENS.pages[#BARRENS.pages]) and journal.more.label.text == "To the top",
+  "a long chapter opens again where it was left")
 ns.Journal.Select(DUN_MOROGH.first + 1)
 
 -- Opening the journal in a zone with a chapter opens that chapter.

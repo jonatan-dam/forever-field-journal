@@ -1,5 +1,5 @@
 -- The journal's chapters of Eastern Kingdoms. Pages.lua says what each field is, and
--- credits Questie's database for the NPC IDs.
+-- credits Questie's database (GPL-3.0) for the NPC IDs.
 local _, ns = ...
 local Pages = ns.Pages
 
@@ -325,7 +325,7 @@ Pages.Add({
       note = "I sat down on what I took for a log, and apologised to it as I left.",
     },
     {
-      id = "tirisfalglades-ressan-the-needler", title = "Ressan the Needler", rare = true,
+      id = "tirisfalglades-ressan-the-needler", title = "Ressan the Needler", family = "Bat", rare = true,
       npcs = { 10357 }, model = 10357,
       hint = "In the trees south-west of the old capital, the rustling comes from above and it is thirsty.",
       note = "I woke lighter than I went to bed. There were two small holes in my collar.",
@@ -343,7 +343,7 @@ Pages.Add({
       note = "She danced very well. My fingers were blue until Thursday.",
     },
     {
-      id = "tirisfalglades-sriskulk", title = "Sri'skulk", rare = true,
+      id = "tirisfalglades-sriskulk", title = "Sri'skulk", family = "Spider", rare = true,
       npcs = { 10359 }, model = 10359,
       hint = "Past the eastern farms, the old towers are hung with silk, and it all belongs to one mistress.",
       note = "The thread held my weight, my pack and my dignity, in that order of difficulty.",
@@ -490,7 +490,7 @@ Pages.Add({
       id = "westfall-goretusk", title = "Goretusk", family = "Boar",
       npcs = { 157, 454, 547 }, model = 157,
       hint = "In the dry grass between the farms, something is digging up the potatoes before they are planted.",
-      note = "A cook in the hills pays well for the liver. I did not tell this one.",
+      note = "The farmer's wife pays well for the liver. I did not tell this one.",
     },
     {
       id = "westfall-coyote", title = "Coyote", family = "Wolf",
@@ -544,7 +544,7 @@ Pages.Add({
       id = "westfall-master-digger", title = "Master Digger", rare = true,
       npcs = { 1424 }, model = 1424,
       hint = "In the mine by the northern shore, all the small lights stand in a row when one goes past.",
-      note = "He showed me his hole. Then he showed me his other hole. I was there until dusk.",
+      note = "He showed me his tunnel, and then the next one, and then the next. I was there until dusk.",
     },
     {
       id = "westfall-brack", title = "Brack", rare = true,
@@ -616,7 +616,7 @@ Pages.Add({
       id = "silverpineforest-moonrage-worgen", title = "Moonrage Worgen",
       npcs = { 1769, 1770, 1779, 1782, 1892, 1893, 1896, 1924, 3529, 3533 }, model = 1924,
       hint = "In the ruined village at the centre of the pines, the doors have been broken from the inside.",
-      note = "Half a wedding suit and all of a wolf. He still had the flower.",
+      note = "Half a wedding suit, and a great deal of fur where the other half had been. He still had the flower.",
     },
     {
       id = "silverpineforest-ravenclaw-servant", title = "Ravenclaw Servant",
@@ -681,7 +681,7 @@ Pages.Add({
     {
       id = "silverpineforest-rot-hide-bruiser", title = "Rot Hide Bruiser", rare = true,
       npcs = { 1944 }, model = 1944,
-      hint = "On the same lake, a doorway has been made wider from the inside.",
+      hint = "On the island in the northern lake, a doorway has been made wider from the inside.",
       note = "He patted my head. My hat now comes down to my chin.",
     },
     {
@@ -880,7 +880,7 @@ Pages.Add({
       id = "duskwood-lord-malathrom", title = "Lord Malathrom", rare = true,
       npcs = { 503 }, model = 503,
       hint = "In the crypt on the raven's hill, the highest-born tenant has the lowest room.",
-      note = "He addressed me as my good man. My good man left by the window.",
+      note = "He addressed me as my good man. My good man left by the stairs, three at a time.",
     },
     {
       id = "duskwood-fenros", title = "Fenros", rare = true,
@@ -1065,7 +1065,7 @@ Pages.Add({
     {
       id = "wetlands-leech-widow", title = "Leech Widow", family = "Spider", rare = true,
       npcs = { 1112 }, model = 1112,
-      hint = "At the very back of the thin caverns, a lady in black is still at home.",
+      hint = "At the very back of the caverns in the southern fens, a lady in black is still at home.",
       note = "There were eleven husbands on the wall, and a space.",
     },
     {
@@ -1222,7 +1222,7 @@ Pages.Add({
       id = "arathihighlands-highland-fleshstalker", title = "Highland Fleshstalker", family = "Raptor",
       npcs = { 2560, 2561 }, model = 2561,
       hint = "Where the southern grass parts in a straight line, there is no wind.",
-      note = "I was told to stand quite still. Nobody had told them to do the same.",
+      note = "I stood quite still. So did they, and one of them was a good deal nearer each time I looked.",
     },
     {
       id = "arathihighlands-plains-creeper", title = "Plains Creeper", family = "Spider",
@@ -1559,7 +1559,7 @@ Pages.Add({
     {
       id = "badlands-digmaster-shovelphlange", title = "Digmaster Shovelphlange", rare = true,
       npcs = { 7057 }, model = 7057,
-      hint = "In the diggings under the northern hills, the best shovel belongs to the worst host.",
+      hint = "In the old tunnels under the northern hills, the best tools belong to the worst host.",
       note = "He explained the layers of the earth to me, and then offered to show me the lowest.",
     },
     {
@@ -1608,7 +1608,7 @@ Pages.Add({
       id = "swampofsorrows-sawtooth-crocolisk", title = "Sawtooth Crocolisk", family = "Crocolisk",
       npcs = { 1082, 1084, 1087 }, model = 1082,
       hint = "On the only road through the marsh, the bumps are softer than they ought to be, and they blink.",
-      note = "I counted the logs in the pond, as I have learned to. One of them was counting too.",
+      note = "I counted the logs in the pond, as I have learnt to. One of them was counting too.",
     },
     {
       id = "swampofsorrows-sorrow-spinner", title = "Sorrow Spinner", family = "Spider",
@@ -1823,7 +1823,7 @@ Pages.Add({
     {
       id = "riverglades-gulgash", title = "Gul'gash", rare = true,
       npcs = { 259758 }, model = 259758,
-      hint = "In the far north-east, the last signpost has been used as a toothpick.",
+      hint = "In the far north-east, the last signpost has been bitten off just above the distance.",
       note = "I heard its stomach before I saw the rest. The rest took some time to arrive.",
     },
   },
@@ -2000,7 +2000,7 @@ Pages.Add({
       id = "searinggorge-shleipnarr", title = "Shleipnarr", rare = true,
       npcs = { 8280 }, model = 8280,
       hint = "East of the pit, the hoofbeats are on fire.",
-      note = "It ran past me eight times, or perhaps it was only the eight legs.",
+      note = "It ran past me four times. By the third, my coat-tails were alight.",
     },
     {
       id = "searinggorge-rekktilac", title = "Rekk'tilac", family = "Spider", rare = true,
@@ -2095,7 +2095,7 @@ Pages.Add({
     {
       id = "burningsteppes-thaurissan-spy", title = "Thaurissan Spy",
       npcs = { 7036, 7037, 7038 }, model = 7036,
-      hint = "In the same ruined city, a grey man reads a newspaper that is a hundred years old.",
+      hint = "In the ruined dwarven city, a grey man reads a newspaper that is a hundred years old.",
       note = "He was following me. I let him get ahead, so that I could follow him, and we were both lost by four.",
     },
     {
@@ -2149,7 +2149,7 @@ Pages.Add({
     {
       id = "burningsteppes-volchan", title = "Volchan", rare = true,
       npcs = { 10119 }, model = 10119,
-      hint = "A giant walks among the lava streams and does not trouble to look for the bridges.",
+      hint = "Somebody very tall walks among the lava streams and does not trouble to look for the bridges.",
       note = "He stepped over me. My hat caught fire from politeness alone.",
     },
   },
@@ -2359,7 +2359,7 @@ Pages.Add({
     {
       id = "easternplaguelands-duggan-wildhammer", title = "Duggan Wildhammer", rare = true,
       npcs = { 10817 }, model = 10817,
-      hint = "South of the old crypt in the west, a dwarf is drinking to forget, and has forgotten that he died.",
+      hint = "South of the old crypt in the west, somebody drinks to forget, and has forgotten that he died.",
       note = "He told me the same joke nine times. By the last I was the only one laughing, and not from joy.",
     },
     {
@@ -2389,7 +2389,7 @@ Pages.Add({
     {
       id = "easternplaguelands-lord-darkscythe", title = "Lord Darkscythe", rare = true,
       npcs = { 10826 }, model = 10826,
-      hint = "Among the giant mushrooms, a rider cuts the stalks in practice.",
+      hint = "Among the giant mushrooms, a rider cuts down the stalks for practice.",
       note = "He swung, missed, and took the shadow off my hat.",
     },
     {
@@ -2443,7 +2443,7 @@ Pages.Add({
     {
       id = "blastedlands-redstone-basilisk", title = "Redstone Basilisk",
       npcs = { 5990, 5991 }, model = 5990,
-      hint = "Among the eastern rocks, the lizards are statues, and the statues were hunters.",
+      hint = "Among the eastern hills stand fine statues of hunters, and some of the boulders are admiring them.",
       note = "It blinked, and I could not move my toes until Friday.",
     },
     {
@@ -2455,7 +2455,7 @@ Pages.Add({
     {
       id = "blastedlands-felhound", title = "Felhound",
       npcs = { 6010, 8675, 8718 }, model = 6010,
-      hint = "Around the crater's edge, something sniffs at spells as other dogs sniff at lamp posts.",
+      hint = "Around the crater's edge, something sniffs at spells as others sniff at lamp posts.",
       note = "It licked my lucky charm, and the charm has not worked since.",
     },
     {

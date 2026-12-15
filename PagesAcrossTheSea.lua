@@ -1,5 +1,5 @@
 -- The journal's chapters of Across the Sea. Pages.lua says what each field is, and
--- credits Questie's database for the NPC IDs.
+-- credits Questie's database (GPL-3.0) for the NPC IDs.
 local _, ns = ...
 local Pages = ns.Pages
 
@@ -9,7 +9,7 @@ Pages.Add({
     {
       id = "zephrasisle-galestrider", title = "Galestrider",
       npcs = { 251661, 251707, 259175, 259818, 266860 }, model = 251661,
-      hint = "In the south-eastern meadows, the fences lean outwards, and the stable boys have all learned to run.",
+      hint = "In the south-eastern meadows, the fences lean outwards, and the stable boys have all learnt to run.",
       note = "It was faster than the wind, I was told. I was on its back, and the wind and I both fell off.",
     },
     {
@@ -64,7 +64,7 @@ Pages.Add({
       id = "zephrasisle-shriekling", title = "Shriekling",
       npcs = { 253282, 253283, 256092, 256108 }, model = 253282,
       hint = "South of the middle of the island, the glassblower has given up and become a baker.",
-      note = "The small ones shrieked because the large one did. I joined in, and I was quite good.",
+      note = "The small ones screamed because the large one did. I joined in, and I was quite good.",
     },
     {
       id = "zephrasisle-windsong-crawler", title = "Windsong Crawler", family = "Crab",
@@ -120,7 +120,7 @@ Pages.Add({
     {
       id = "zephrasisle-fernfeather", title = "Fernfeather", rare = true,
       npcs = { 256492 }, model = 256492,
-      hint = "In the far south, there is a fern with an eye in it.",
+      hint = "In the far south, one of the green plants has an eye in it.",
       note = "I had been drawing the plant for an hour when it stood up and shook itself.",
     },
     {
@@ -138,7 +138,7 @@ Pages.Add({
     {
       id = "zephrasisle-mystmane", title = "Mystmane", rare = true,
       npcs = { 259388 }, model = 259388,
-      hint = "In the eastern hills, the morning fog has a mane, and it does not burn off by noon.",
+      hint = "In the eastern hills, part of the morning fog stamps its feet, and it does not burn off by noon.",
       note = "I had put my hand out to find the way, and something breathed on it.",
     },
     {

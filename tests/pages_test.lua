@@ -51,6 +51,11 @@ for _, page in ipairs(Pages.list) do
   for word in (page.title .. " " .. (page.family or "")):lower():gmatch("%a+") do
     if #word > 2 and not PLACE_WORDS[word] then
       check(not words:find("%f[%a]" .. word), id .. ": the hint and note do not say " .. word)
+      -- Nor the word in another form: "screeched" for a Screecher.
+      local stem = word:gsub("ing$", ""):gsub("e[rd]s?$", ""):gsub("s$", "")
+      if #stem >= 5 and not PLACE_WORDS[stem] then
+        check(not words:find("%f[%a]" .. stem), id .. ": the hint and note do not say " .. stem)
+      end
     end
   end
 end

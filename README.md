@@ -40,4 +40,4 @@ Drag the minimap button to move it. `/fj minimap` hides it.
 
 GPL-3.0-or-later. See `LICENSE`.
 
-The creature IDs in `Pages.lua` were checked against, and partly taken from, the database of [Questie](https://github.com/Questie/Questie), which is licensed under GPL-3.0. Thanks to its authors. The hints and notes are written for this addon, and so is the book's artwork.
+The creature IDs in the `Pages*.lua` files were checked against, and partly taken from, the database of [Questie](https://github.com/Questie/Questie), which is licensed under GPL-3.0. Thanks to its authors. The hints and notes are written for this addon, and so is the book's artwork.

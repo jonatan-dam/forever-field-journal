@@ -1,5 +1,5 @@
 -- The journal's chapters of Kalimdor. Pages.lua says what each field is, and
--- credits Questie's database for the NPC IDs.
+-- credits Questie's database (GPL-3.0) for the NPC IDs.
 local _, ns = ...
 local Pages = ns.Pages
 
@@ -99,13 +99,13 @@ Pages.Add({
       id = "durotar-watch-commander-zalaphil", title = "Watch Commander Zalaphil", rare = true,
       npcs = { 5809 }, model = 5809,
       hint = "At the old human keep by the sea, one officer is still holding a beach that nobody wants.",
-      note = "He demanded the password. I said please, and he wrote it down as a good idea.",
+      note = "He asked me who went there. I said that I did, and he wrote it down and asked me again.",
     },
     {
       id = "durotar-geolord-mottle", title = "Geolord Mottle", rare = true,
       npcs = { 5826 }, model = 5826,
       hint = "In the thorns west of the road, an old one talks to pebbles, and they roll over.",
-      note = "He introduced me to his favourite stone. It did not care for me.",
+      note = "He asked a boulder what it thought of me. We both waited, and I am afraid that it answered.",
     },
     {
       id = "durotar-captain-flat-tusk", title = "Captain Flat Tusk", rare = true,
@@ -129,7 +129,7 @@ Pages.Add({
       id = "durotar-dustwind-eggtender", title = "Dustwind Eggtender", rare = true,
       npcs = { 276194 }, model = 276194,
       hint = "In the dry ravine, the highest nest has a nurse, and she has not slept.",
-      note = "I said that they were lovely children. She said they were lunch, and then that she had meant me.",
+      note = "I said that they were lovely children. She said that they were hungry children, and looked at me.",
     },
     {
       id = "durotar-shalma", title = "Shal'ma", rare = true,
@@ -206,7 +206,7 @@ Pages.Add({
     {
       id = "mulgore-mazzranache", title = "Mazzranache", family = "Tallstrider", rare = true,
       npcs = { 3068 }, model = 3068,
-      hint = "In the middle of the plain, there is one bird that the hunters describe with both hands.",
+      hint = "In the middle of the plain, there is one thief that the hunters describe with both hands.",
       note = "It had a spoon, two bracelets and a doorknob inside it. I know because it rattled.",
     },
     {
@@ -338,7 +338,7 @@ Pages.Add({
     {
       id = "teldrassil-fury-shelda", title = "Fury Shelda", rare = true,
       npcs = { 14431 }, model = 14431,
-      hint = "In the north-western branches, one nest is built from the bones of a smaller opinion.",
+      hint = "In the north-western branches, one nest is built from what is left of the neighbours.",
       note = "She threw a stone at me, then the nest, and then a sister.",
     },
     {
@@ -420,10 +420,10 @@ Pages.Add({
       note = "It had a bracelet in its nest. It had also, I regret to say, the wrist.",
     },
     {
-      id = "thebarrens-thunderhawk", title = "Thunderhawk",
+      id = "thebarrens-thunderhawk", title = "Thunderhawk", family = "Wind Serpent",
       npcs = { 3247, 3249, 3424 }, model = 3247,
-      hint = "Over the southern plain, a small storm circles with its feet tucked up.",
-      note = "It landed on my flagpole. The pole was iron, and I was holding it.",
+      hint = "Over the southern plain, a small storm circles, and now and then it looks down.",
+      note = "It coiled itself around my flagpole. The pole was iron, and I was holding it.",
     },
     {
       id = "thebarrens-stormhide", title = "Stormhide",
@@ -474,9 +474,9 @@ Pages.Add({
       note = "My hat floated off my head and stayed there until it had gone.",
     },
     {
-      id = "thebarrens-washte-pawne", title = "Washte Pawne",
+      id = "thebarrens-washte-pawne", title = "Washte Pawne", family = "Wind Serpent",
       npcs = { 3472 }, model = 3472,
-      hint = "Over the far south a single great bird turns, and the herds lie down beneath it.",
+      hint = "Over the far south, one great pair of wings turns slowly, and the herds lie down beneath it.",
       note = "It sang one note. Every dog in the country has been quiet since.",
     },
     {
@@ -630,7 +630,7 @@ Pages.Add({
       note = "My ink pot has a ring in it for every step.",
     },
     {
-      id = "thebarrens-azzere-the-skyblade", title = "Azzere the Skyblade", rare = true,
+      id = "thebarrens-azzere-the-skyblade", title = "Azzere the Skyblade", family = "Wind Serpent", rare = true,
       npcs = { 5834 }, model = 5834,
       hint = "Far to the south of the crossroads, the air has a glow in it at noon, and a pair of wings.",
       note = "She flew past like a spark from a grindstone, and my sleeve is still smoking.",
@@ -644,14 +644,14 @@ Pages.Add({
     {
       id = "thebarrens-heggin-stonewhisker", title = "Heggin Stonewhisker", rare = true,
       npcs = { 5847 }, model = 5847,
-      hint = "At the diggings in the far south, somebody short is guarding something long, and it is loaded.",
+      hint = "At the diggings in the far south, somebody short stands guard over a great many barrels.",
       note = "He showed me his powder store by the light of his pipe.",
     },
     {
       id = "thebarrens-digger-flameforge", title = "Digger Flameforge", rare = true,
       npcs = { 5849 }, model = 5849,
-      hint = "At the diggings in the far south, the beard is singed, and the hole gets deeper.",
-      note = "He had found something wonderful down there. He would not stop digging long enough to say what.",
+      hint = "In the pit in the far south, the beard is singed, and the hole gets deeper.",
+      note = "He had found something wonderful down there. He would not stop shovelling long enough to say what.",
     },
     {
       id = "thebarrens-malgin-barleybrew", title = "Malgin Barleybrew", rare = true,
@@ -663,7 +663,7 @@ Pages.Add({
       id = "thebarrens-captain-gerogg-hammertoe", title = "Captain Gerogg Hammertoe", rare = true,
       npcs = { 5851 }, model = 5851,
       hint = "At the keep by the diggings in the far south, the boots are polished, and the temper is not.",
-      note = "He asked whose side I was on and did not like the word margin.",
+      note = "He had me stand to attention for an hour. I believe that he then forgot what it was for.",
     },
     {
       id = "thebarrens-hagg-taurenbane", title = "Hagg Taurenbane", rare = true,
@@ -704,7 +704,7 @@ Pages.Add({
     {
       id = "darkshore-foreststrider", title = "Foreststrider", family = "Tallstrider",
       npcs = { 2321, 2322, 2323 }, model = 2322,
-      hint = "Between the dripping pines, a pair of legs goes by, and some time after that, the bird.",
+      hint = "Between the dripping pines, a pair of legs goes by, and some time after that, the rest of it.",
       note = "It followed me for my biscuits. I had none by noon, and it took that personally.",
     },
     {
@@ -717,7 +717,7 @@ Pages.Add({
       id = "darkshore-darkshore-thresher", title = "Darkshore Thresher",
       npcs = { 2185, 2187 }, model = 2185,
       hint = "Off the ruined piers, the fishermen pull in their legs before they pull in their nets.",
-      note = "A long neck, a small head, and all of my sandwiches.",
+      note = "A head came into my boat, ate all of my sandwiches, and left. I never did see the rest of it.",
     },
     {
       id = "darkshore-greymist-murloc", title = "Greymist Murloc",
@@ -861,7 +861,7 @@ Pages.Add({
       id = "ashenvale-withered-ancient", title = "Withered Ancient",
       npcs = { 3834, 3919 }, model = 3919,
       hint = "Near the old shrine in the middle, an oak has been talking to itself, and the acorns have left.",
-      note = "It told me the same spring nine times, and cried at the end of each.",
+      note = "It began to tell me about its youth. I came back a week later, and it had got as far as the acorn.",
     },
     {
       id = "ashenvale-saltspittle-murloc", title = "Saltspittle Murloc",
@@ -884,7 +884,7 @@ Pages.Add({
     {
       id = "ashenvale-befouled-water-elemental", title = "Befouled Water Elemental",
       npcs = { 3917 }, model = 3917,
-      hint = "In the lake with the little island, a wave has been standing up to see who poisoned it.",
+      hint = "In the lake with the little island, something has come to the surface to ask who poisoned it.",
       note = "It was the colour of old tea and in the mood of it as well.",
     },
     {
@@ -897,7 +897,7 @@ Pages.Add({
       id = "ashenvale-felguard", title = "Felguard",
       npcs = { 3772, 6115 }, model = 6115,
       hint = "In the south-east, the trees are ash, the ash is warm, and somebody is marching on it.",
-      note = "He asked me for my papers. I gave him chapter two, and he has asked me to leave it with him.",
+      note = "He asked what I was doing there. I said research, and he wrote it down as trespassing.",
     },
     {
       id = "ashenvale-mannoroc-lasher", title = "Mannoroc Lasher",
@@ -927,12 +927,12 @@ Pages.Add({
       id = "ashenvale-mist-howler", title = "Mist Howler", family = "Wolf", rare = true,
       npcs = { 10644 }, model = 10644,
       hint = "In the hills at the north-western edge, the fog has a throat.",
-      note = "I lost sight of my guide, then my mule, and then my hand. Only the howl was clear.",
+      note = "I lost sight of my guide, then my mule, and then my hand. Only the voice stayed clear.",
     },
     {
       id = "ashenvale-darkslayer-mordenthal", title = "Darkslayer Mordenthal", rare = true,
       npcs = { 3736 }, model = 3736,
-      hint = "In the far south-east, an elf has turned his back on the trees, and the trees on him.",
+      hint = "In the far south-east, somebody has turned his back on the trees, and the trees on him.",
       note = "He spoke softly. The softer he spoke, the more I wished that he would shout.",
     },
     {
@@ -1010,7 +1010,7 @@ Pages.Add({
     {
       id = "stonetalonmountains-cliff-stormer", title = "Cliff Stormer",
       npcs = { 4008, 4009 }, model = 4008,
-      hint = "On the narrow path up from the plains, a lizard with sparks in its teeth has the right of way.",
+      hint = "On the narrow path up from the plains, something with sparks in its teeth has the right of way.",
       note = "We met on a ledge as wide as a plank. I am now a better climber than I was.",
     },
     {
@@ -1173,7 +1173,7 @@ Pages.Add({
       id = "thousandneedles-screeching-harpy", title = "Screeching Harpy",
       npcs = { 4100, 4101, 4104, 217669 }, model = 4100,
       hint = "In the western canyon the ledges are covered in feathers, shells and shoes.",
-      note = "She screeched for so long that she had to sit down. I passed her my flask.",
+      note = "She shouted for so long that she had to sit down. I passed her my flask.",
     },
     {
       id = "thousandneedles-boiling-elemental", title = "Boiling Elemental",
@@ -1337,7 +1337,7 @@ Pages.Add({
       id = "desolace-maraudine-centaur", title = "Maraudine Centaur",
       npcs = { 4654, 4655, 4656, 4657, 4658, 4659, 6069, 6070, 11685 }, model = 4655,
       hint = "In the western valley, the sacred caves are guarded by those with the least patience for pilgrims.",
-      note = "They said that I could go in. They did not say that I could have my legs along.",
+      note = "They said that I could go in. They did not say that my legs could come with me.",
     },
     {
       id = "desolace-undead-ravager", title = "Undead Ravager",
@@ -1379,7 +1379,7 @@ Pages.Add({
       id = "desolace-giggler", title = "Giggler", family = "Hyena", rare = true,
       npcs = { 14228 }, model = 14228,
       hint = "In the east of the waste, there is someone who cannot keep a straight face at a funeral.",
-      note = "I had hidden behind a rock, and it was the giggling that gave us both away. Mine, I mean.",
+      note = "I had hidden behind a rock, and it was the laughing that gave us both away. Mine, I mean.",
     },
     {
       id = "desolace-accursed-slitherblade", title = "Accursed Slitherblade", rare = true,
@@ -1481,7 +1481,7 @@ Pages.Add({
       id = "dustwallowmarsh-firemane-scalebane", title = "Firemane Scalebane",
       npcs = { 4323, 4324, 4328, 4329, 4331, 4334 }, model = 4328,
       hint = "In the burnt south, the rocks steam when it rains, and something has laid its eggs among them.",
-      note = "The guard was half dragon, and I regret to say that it was not the half that can be reasoned with.",
+      note = "The guard was very large and breathed smoke, and I regret to say that he had not been smoking.",
     },
     {
       id = "dustwallowmarsh-strashaz-naga", title = "Strashaz Naga",
@@ -1499,7 +1499,7 @@ Pages.Add({
       id = "dustwallowmarsh-burgle-eye", title = "Burgle Eye", rare = true,
       npcs = { 14230 }, model = 14230,
       hint = "On the north-eastern coast, one of the bubblers keeps watch with whatever he has left.",
-      note = "He winked at me. I have since been told that it was a blink.",
+      note = "He saluted the wrong way, at a gull. I was able to finish the sketch and most of a sandwich.",
     },
     {
       id = "dustwallowmarsh-dart", title = "Dart", family = "Raptor", rare = true,
@@ -1517,10 +1517,10 @@ Pages.Add({
       id = "dustwallowmarsh-darkmist-widow", title = "Darkmist Widow", family = "Spider", rare = true,
       npcs = { 4380 }, model = 4380,
       hint = "In the hollow by the western hills, there is a lady who has buried them all, after a fashion.",
-      note = "She had hung up her late husbands by the door. I wiped my feet.",
+      note = "She offered me the best chair. It was very soft, and I could not get up from it.",
     },
     {
-      id = "dustwallowmarsh-hayoc", title = "Hayoc", rare = true,
+      id = "dustwallowmarsh-hayoc", title = "Hayoc", family = "Wind Serpent", rare = true,
       npcs = { 14234 }, model = 14234,
       hint = "In the southern mire the frogs all stop at once, and it would be wise for you to do so too.",
       note = "It was asleep, I had thought. It had thought so too, until I sharpened my pencil.",
@@ -1646,7 +1646,7 @@ Pages.Add({
       note = "It laughed at my hat and turned it into a better one, with a bird in it.",
     },
     {
-      id = "feralas-vale-screecher", title = "Vale Screecher",
+      id = "feralas-vale-screecher", title = "Vale Screecher", family = "Wind Serpent",
       npcs = { 5307, 5308, 272401 }, model = 5307,
       hint = "In the green dusk above the road, a shape hangs on the air and says only one thing, very loudly.",
       note = "It screamed at me. I screamed at it. My mule, the only one with any sense, left.",
@@ -1739,7 +1739,7 @@ Pages.Add({
       id = "feralas-bloodroar-the-stalker", title = "Bloodroar the Stalker", rare = true,
       npcs = { 5346 }, model = 5346,
       hint = "Outside the southern cave, look for a red pawprint. It is not the colour of the paw.",
-      note = "He roared so that I could smell what he had eaten. It had been a Tuesday sort of man.",
+      note = "He bellowed so that I could smell what he had eaten. It had been a man who smoked a pipe.",
     },
     {
       id = "feralas-antilus-the-soarer", title = "Antilus the Soarer", rare = true,
@@ -1748,7 +1748,7 @@ Pages.Add({
       note = "I had looked down for one moment, to write that it was quite harmless at such a height.",
     },
     {
-      id = "feralas-arash-ethis", title = "Arash-ethis", rare = true,
+      id = "feralas-arash-ethis", title = "Arash-ethis", family = "Wind Serpent", rare = true,
       npcs = { 5349 }, model = 5349,
       hint = "On the isle in the north, the pools are still, and the birds drink from the far side only.",
       note = "I was assured by the keeper that nothing lived there. He had said it from up a tree.",
@@ -1868,7 +1868,7 @@ Pages.Add({
       note = "He raised his staff, and I lost my footing, my bearings and my eyebrows, again.",
     },
     {
-      id = "tanaris-greater-firebird", title = "Greater Firebird", rare = true,
+      id = "tanaris-greater-firebird", title = "Greater Firebird", family = "Carrion Bird", rare = true,
       npcs = { 8207 }, model = 8207,
       hint = "In the middle of the northern desert there is a nest in which the eggs are already cooked.",
       note = "I had wondered for some time why the sunset was coming closer.",
@@ -2074,7 +2074,7 @@ Pages.Add({
     {
       id = "azshara-scalebeard", title = "Scalebeard", family = "Turtle", rare = true,
       npcs = { 13896, 244188 }, model = 13896,
-      hint = "In the cave by the middle of the bay, the oldest of them all has treasure under him and a beard of weed.",
+      hint = "In the cave by the middle of the bay, the oldest of them all sleeps on his treasure under a coat of weed.",
       note = "He opened one eye. It took him so long that I had finished the portrait.",
     },
     {
@@ -2158,7 +2158,7 @@ Pages.Add({
     {
       id = "felwood-tainted-rat", title = "Tainted Rat",
       npcs = { 10016 }, model = 10016,
-      hint = "All through the sick wood, something small with too many teeth is doing very well.",
+      hint = "All through the sick wood, the crumbs are gone by morning, and lately so are the plates.",
       note = "It sat up and begged. I threw it a crumb, and it threw back the trap.",
     },
     {
@@ -2170,7 +2170,7 @@ Pages.Add({
     {
       id = "felwood-mongress", title = "Mongress", rare = true,
       npcs = { 14344 }, model = 14344,
-      hint = "In the south, something pads along the road with its nose to the ground, and it smells magic.",
+      hint = "In the south, something pads along the road with its nose to the ground, looking for coins.",
       note = "It ate my lucky coin and then looked at me with eyes like two lucky coins.",
     },
     {
