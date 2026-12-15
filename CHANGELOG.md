@@ -2,9 +2,12 @@
 
 ## 0.2.0
 
-- The journal is here. Type `/fj` to open it.
-- The first 11 pages, all in Dun Morogh. Each starts as a black silhouette with a hint and a note; target the creature, alive, to fill it in.
-- Two tabs: one journal for the whole account, and one for each character.
+- The journal is here: an open book. Type `/fj` to open it.
+- The first two chapters: Dun Morogh and Loch Modan, with 18 pages each, rare creatures included. Each page starts as a black silhouette with a hint and a note; target the creature, alive, to fill it in.
+- A contents page lists the zones. The journal opens at the zone you are in.
+- Two journals: one for the whole account, and one for each character.
+- Drag a creature to turn it, and scroll over it to zoom in and out.
+- A minimap button opens the journal. Drag it to move it; `/fj minimap` hides it.
 
 ## 0.1.0
 

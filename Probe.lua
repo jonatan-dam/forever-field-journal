@@ -45,8 +45,8 @@ local function Read(fn, ...)
 end
 Probe.Read = Read
 
--- The name of a map, from C_Map.GetMapInfo(mapID).name.
-local function MapName(mapID)
+-- A field of a map, from C_Map.GetMapInfo(mapID): "name" or "parentMapID".
+local function MapField(mapID, field)
   if type(mapID) ~= "number" then return nil end
   local getInfo = C_Map and C_Map.GetMapInfo
   if type(getInfo) ~= "function" then return MISSING end
@@ -58,10 +58,11 @@ local function MapName(mapID)
     local checked, secret = pcall(issecrettable, info)
     if not checked or secret then return SECRET end
   end
-  local read, name = pcall(function() return info.name end)
+  local read, value = pcall(function() return info[field] end)
   if not read then return ERROR end
-  return Clean(name)
+  return Clean(value)
 end
+Probe.MapField = MapField
 
 ---------------------------------------------------------------------------
 -- One probe
@@ -113,7 +114,7 @@ function Probe.Capture(how)
   e.level = Read(UnitLevel, "target")
   e.identitySecret = Read(C_Secrets and C_Secrets.ShouldUnitIdentityBeSecret, "target")
   e.mapID = Read(C_Map and C_Map.GetBestMapForUnit, "player")
-  e.mapName = MapName(e.mapID)
+  e.mapName = MapField(e.mapID, "name")
   e.zoneText = Read(GetRealZoneText)
   e.inCombat = Read(UnitAffectingCombat, "player")
   e.inInstance, e.instanceType = Read(IsInInstance)

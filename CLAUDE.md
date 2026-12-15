@@ -2,7 +2,7 @@
 
 A World of Warcraft: Forever addon (client 1.60.x, interface `16001`, game type `camelot`). It is a bestiary: each beast or creature has a page that starts as a dark silhouette with a cryptic hint about where it lives and a short in-world diary note, and fills in (3D model, time logged, zone) when the player targets the creature. One page can cover several NPC IDs that share a look. The user-facing description is in `README.md`.
 
-The first version of the journal has 11 pages, all in Dun Morogh. `Probe.lua` and `Model.lua` are from the test addon before it, and stay as tools for the *Open questions*.
+The journal has two chapters, Dun Morogh and Loch Modan, with 18 pages each: the common creatures, then the rare ones. `Probe.lua` and `Model.lua` are from the test addon before it, and stay as tools for the *Open questions*.
 
 **Content rule:** never use "Pokémon", "PokéDex" or Blizzard artwork in names, text or the logo, and ship no game art in the addon. The journal's own wording and art only. Referring to the client's own textures by path at runtime (the TOC's `IconTexture`, creature-family icons in `Model.lua`) ships no art; keep doing that only where the user asked for it.
 
@@ -12,8 +12,9 @@ The first version of the journal has 11 pages, all in Dun Morogh. `Probe.lua` an
 npm ci --ignore-scripts   once per checkout: installs fengari (Lua in Node) for the tests,
                           exactly as locked, running no package scripts
 npm test                  GUID, pages and smoke tests (must pass before any merge); tools/run-lua.js
-                          gives tests the TOC's file list as TOC_FILES, because fengari cannot read files
+                          gives tests file lists such as TOC_FILES, because fengari cannot read files
 npm run check             syntax check of every .lua file
+node tools/render-book.js redraws the book's art in Textures/ (add a .png path for a preview)
 ```
 
 `npm audit` reports a `tmp` advisory through fengari 0.1.4. It is a development dependency only (the tests never use temporary files) and is shared with Downrank Forever; the version is pinned on purpose.
@@ -45,17 +46,20 @@ npm run check             syntax check of every .lua file
 
 ## Layout
 
-- The repository root is the addon folder. TOC load order: `GUID.lua`, `Core.lua`, `Pages.lua`, `Probe.lua`, `Model.lua`, `Log.lua`, `Journal.lua`. A new Lua file needs a TOC line, and the game only sees it after a full client restart.
-- `Core.lua` holds the saved settings, the chat helpers (`ns.Print`, `ns.Quote`, `ns.IsPlainText`, `ns.Readable`, `ns.ReportError`), the event hub and the slash commands.
+- The repository root is the addon folder. TOC load order: `GUID.lua`, `Core.lua`, `Pages.lua`, `Probe.lua`, `Model.lua`, `Log.lua`, `Journal.lua`, `MinimapButton.lua`. A new Lua file needs a TOC line, and the game only sees it after a full client restart.
+- `Core.lua` holds the saved settings, the chat helpers (`ns.Print`, `ns.Quote`, `ns.IsPlainText`, `ns.Readable`, `ns.ReportError`, `ns.Try`), the event hub and the slash commands.
   - Files after `Core.lua` add `/fj` subcommands with `ns.AddCommand(name, usage, run)`; `run(rest)` runs under `pcall`.
   - They react to events through `ns.OnEvent(event, handler[, unit, unit])`, not frames of their own. Core's own handling runs first, and every handler runs under `pcall`: an error is reported once and does not stop the others. The first call for an event decides its units, so unit handlers check the unit they get.
 - `GUID.lua` is pure: no WoW API calls, so the tests can run it outside the game. Keep it that way. It only ever sees GUIDs that are already known not to be secret.
 - `Probe.lua` (`/fj probe`): reads the target under `pcall`, stores each value or `"SECRET"`, `"ERROR"`, `"MISSING"` in `ForeverFieldJournalDB.probe` (at most 200, newest last). Players and their pets are skipped (`UnitPlayerControlled`, the GUID's kind, then `UnitIsPlayer`). When none of those can tell, the entry is kept but a readable name is stored as `"WITHHELD"`. `Probe.IsMarker` tells these markers from real values.
 - `Model.lua` (`/fj model`): the silhouette test window. It saves the model methods found and each call's result in `ForeverFieldJournalDB.model`.
 - `Model.lua` also holds what the journal shares with the test window: `Model.Call`, `Model.Darken` (the silhouette), `Model.FamilyIcon` and `Model.EnableTurning`.
-- `Pages.lua` is pure data, tested by `tests/pages_test.lua`: which NPC IDs share a page, and its title, hint and note. A page's `id` is the key of the player's saved progress: never change or reuse one. The hint and note show while the page is locked, so they never name the creature.
+- `Pages.lua` is pure data, tested by `tests/pages_test.lua`: the chapters (one for each zone, with its `mapID`; chapters of a continent stand together), which NPC IDs share a page, and its title, hint and note (at most 120 characters each, to fit the page). Rare creatures (`rare = true`) come last in their chapter and stand under a *Rare* heading. A creature found in several zones has one page, in the chapter where players usually meet it first. A page's `id` is the key of the player's saved progress: never change or reuse one (`tests/pages_test.lua` lists them all: add new pages there). The hint and note show while the page is locked, so they never name the creature.
 - `Log.lua`: targeting a living creature that has a page (not a corpse: `UnitIsDead`) saves `pages[page id] = { npcID, time, name, zone }`, once in each of two journals, or scopes: `"account"` (`ForeverFieldJournalDB`) and `"character"` (`ForeverFieldJournalCharDB`). `Log.Entry(scope, page)` returns a checked copy, or nil while the page is locked there; read saved pages only through it.
-- `Journal.lua` (`/fj`): the window. It uses two models, `dark` (silhouettes only) and `lit` (never darkened), because restoring a model's light is untested. The silhouette is darkened again on every frame, and is never shown if that fails. A model counts as loaded when `OnModelLoaded` fired or its display ID is new, and the ID is above 0; until then the "?" icon shows and `SetCreature` is tried again, as ForeverDungeonJournal does.
+- `Journal.lua` (`/fj`): the window, an open book. The left page lists a chapter's pages, or on the contents page the chapters. It opens at a page filled in while it was closed, else at the chapter of the player's zone, else where it was left. The user chose the look: the silhouettes large and black straight on the paper, the game's own font, no ornaments.
+- The window uses two models, `dark` (silhouettes only) and `lit` (never darkened), because restoring a model's light is untested. The silhouette is darkened again on every frame, and is never shown if that fails. A model counts as loaded when `OnModelLoaded` fired or its display ID is new, and the ID is above 0; until then the "?" icon shows and `SetCreature` is tried again, as ForeverDungeonJournal does.
+- `MinimapButton.lua`: a hand-made button, as most Forever-only addons have; no library. `/fj minimap` hides it.
+- `Textures/` holds the journal's own images (BLP2, DXT5, sides a power of two), shipped with the addon. `tools/render-book.js` draws them from noise; change them only there. The book is drawn for the window's 800×560, so the two sizes must match. A new or changed image needs a full client restart.
 - `art/` holds the CurseForge logo: `logo.svg` is the source, `logo.png` (1024×1024) is rendered from it. Re-render the PNG after changing the SVG.
 - `art/`, `tests/`, `tools/`, `CLAUDE.md`, `RELEASING.md`, `package.json`, `package-lock.json` and `node_modules/` are development files. `.pkgmeta` keeps them out of the release zip (and the packager always leaves out dot-files such as `.github/` and `.claude/`). Add new development files there too.
 - The TOC's `## Version: @project-version@` is filled in by the packager from the release tag; in this folder it shows as is. `## X-Curse-Project-ID` is the addon's CurseForge project; the packager uploads releases there (`RELEASING.md`).
@@ -63,7 +67,7 @@ npm run check             syntax check of every .lua file
 
 ## Code rules
 
-- Every addon file starts with `local _, ns = ...` (Core uses the addon name: `local ADDON, ns = ...`). The only globals are `ForeverFieldJournalDB` (account), `ForeverFieldJournalCharDB` (character), `SLASH_FIELDJOURNAL1/2`, the `SlashCmdList.FIELDJOURNAL` entry, and the named frames `ForeverFieldJournalFrame` (the journal) and `ForeverFieldJournalModelTest` (the `/fj model` window), named so Esc closes them. The smoke test fails on any other new global.
+- Every addon file starts with `local _, ns = ...` (Core and Journal use the addon name: `local ADDON, ns = ...`). The only globals are `ForeverFieldJournalDB` (account), `ForeverFieldJournalCharDB` (character), `SLASH_FIELDJOURNAL1/2`, the `SlashCmdList.FIELDJOURNAL` entry, the named frames `ForeverFieldJournalFrame` (the journal) and `ForeverFieldJournalModelTest` (the `/fj model` window), named so Esc closes them, and `ForeverFieldJournalMinimapButton`, named so button collectors find it. The smoke test fails on any other new global.
 - `ForeverFieldJournalCharDB` (per character, `ns.charDb`) holds the character's own pages. Everything else is in the account's `ns.db`.
 - WoW runs Lua 5.1 and the tests run Lua 5.3 (fengari), so use the common subset. No `goto`, `//`, bit operators or `utf8`. `%d` only with whole numbers: use `math.floor`.
 - Guard anything the client might lack: nil checks, `pcall` around optional API calls, `SafeRegister` for events that may not exist.
@@ -107,7 +111,7 @@ The user's in-game test on 2026-12-15 answered the two questions the test addon 
 
 Still unknown:
 
-- Whether the client has models for creatures the player has not met yet, and whether the creatures that share a page look alike (the pages were grouped by name).
+- Whether the creatures that share a page look alike (the pages were grouped by name).
 - Whether identity is readable in instances, and for elites, rares and bosses. ShadowedUnitFrames (a Forever addon) checks `issecretvalue(UnitGUID(unit))` before `SetUnit`, with the comment "Unit identity is classified", so some units may be hidden. Keep every secret check, and let a hidden target simply log nothing.
 
 Confirmed in Forever addons by the API scout (2026-12-15), before any in-game test here:
@@ -160,3 +164,10 @@ Confirmed in Forever addons by the API scout (2026-12-15), before any in-game te
   - The older positional form fails: `Usage: self:SetLight(enabled, light)`.
   - The fog calls returned ok, but the user did not report that panel as black. Use `SetLight`.
   - `PlayerModel` has every method in `Model.METHODS`, and `OnModelLoaded` fired for all four models.
+- The journal, checked in game by the user (2026-12-15, Dun Morogh): the silhouettes of all 11 pages were fully black, eyes included. Corpses log nothing, living creatures fill in both journals, and both survive a `/reload`.
+- Zoom, from installed addons (not yet confirmed in game here): `SetPortraitZoom` takes 0 (the whole creature) to 1 (its face); AtlasLootClassic changes it by 0.1 on the mouse wheel. `SetCamDistanceScale` above 1 moves the camera away.
+- Rares, not yet tested here: SilverDragon finds them in Forever from `UnitGUID` of the target, the mouseover and nameplates, skipping secret GUIDs. This addon reads only the target. Its saved variables on this machine hold 16 rares seen (they do not say how each was found), so their identity is probably readable in the open world.
+- The databases installed for Forever still hold creatures of Season of Discovery, which may not exist in Forever. Jorul (208812, a bear in Dun Morogh) has no page for that reason. Kackle (210107) comes from there too, but has detailed Forever spawn points in QuestieDB.
+- Zone maps have the classic IDs: Dun Morogh 1426 (measured), Loch Modan 1432 and Ironforge 1455 (from OpenMap, not yet confirmed in game here). `C_Map.GetMapInfo(id).parentMapID` leads to the map around one (ForeverDungeonJournal, DungeonMaster).
+- Images: Forever addons load `.tga`, `.png` and `.blp` files from their own folders, with or without the extension, up to 1024×1024. This addon's BLP files have the same header as OpenMap's, but have not been seen in game yet.
+- The addon compartment: Forever addons have the TOC fields for it, but nothing shows that the client displays it. Not used here.

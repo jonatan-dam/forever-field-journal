@@ -5,7 +5,11 @@ local ADDON, ns = ...
 
 local DEFAULTS = {
   probeAuto = false, -- /fj probe auto: probe each new target
+  minimapHidden = false, -- /fj minimap
+  minimapAngle = 200, -- where the minimap button sits, in degrees
 }
+
+ns.DEFAULTS = DEFAULTS
 
 -- Saved lists that must be tables; anything else is dropped at load. The
 -- first are the account's, the second the character's.
@@ -68,6 +72,12 @@ function ns.ReportError(err)
   if handler then pcall(handler, message) end
 end
 
+-- Calls fn(...) and reports its error, if any.
+function ns.Try(fn, ...)
+  local ok, err = pcall(fn, ...)
+  if not ok then ns.ReportError(err) end
+end
+
 ---------------------------------------------------------------------------
 -- Slash commands
 ---------------------------------------------------------------------------
@@ -102,13 +112,11 @@ SlashCmdList.FIELDJOURNAL = function(msg)
   local cmd, rest = msg:match("^(%S*)%s*(.-)$")
   cmd = cmd:lower()
   if cmd == "" then
-    local ok, err = pcall(ns.Journal.Toggle)
-    if not ok then ns.ReportError(err) end
+    ns.Try(ns.Journal.Toggle)
   elseif cmd == "help" then
     PrintHelp()
   elseif commands[cmd] then
-    local ok, err = pcall(commands[cmd], rest)
-    if not ok then ns.ReportError(err) end
+    ns.Try(commands[cmd], rest)
   else
     ns.Print("unknown command " .. ns.Quote(cmd) .. ".")
     PrintHelp()

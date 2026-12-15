@@ -15,3 +15,4 @@ Probe.lua
 Model.lua
 Log.lua
 Journal.lua
+MinimapButton.lua
