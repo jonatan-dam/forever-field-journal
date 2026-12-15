@@ -4,9 +4,9 @@ Releases are built by GitHub Actions (`.github/workflows/release.yml`) with the 
 
 ## One-time setup
 
-These need your accounts, so only you can do them. The repository exists only on this computer so far.
+These need your accounts, so only you can do them. Steps 1 and 4 are done: the repository is on GitHub, and the project ID is in the TOC.
 
-1. **Create the GitHub repository and push.** Create an empty repository on GitHub (no README, license or `.gitignore`: they are already here), private or public. Then, in this folder:
+1. **Create the GitHub repository and push** (done). Create an empty repository on GitHub (no README, license or `.gitignore`: they are already here), private or public. Then, in this folder:
    ```
    git remote add origin https://github.com/<you>/forever-field-journal.git
    git push -u origin main
@@ -21,9 +21,9 @@ These need your accounts, so only you can do them. The repository exists only on
    - description: the README's *What it will be* and *What this version does* work;
    - logo: upload `art/logo.png` (1024×1024, drawn for this addon; `art/logo.svg` is the source). If you replace it, use a PNG of at least 400×400 px and **your own artwork**. No game icons, no Blizzard art, and nothing that looks like another franchise's creature catalogue;
    - a category that fits, such as Map & Minimap or Miscellaneous.
-4. **Put the project ID in the TOC.** The project page shows it under *About Project*. Add this line to `ForeverFieldJournal.toc`, next to `## Version`, then commit it:
+4. **Put the project ID in the TOC** (done). The project page shows it under *About Project*. It is this line in `ForeverFieldJournal.toc`, next to `## Version`:
    ```
-   ## X-Curse-Project-ID: 123456
+   ## X-Curse-Project-ID: 1877703
    ```
 5. **Create a CurseForge API token** in your CurseForge account settings, under *API Tokens*.
 6. **Store the token on GitHub, in an environment named `release`.** The release job runs in that environment (`environment: release` in `release.yml`), so only version tags can read the token:
