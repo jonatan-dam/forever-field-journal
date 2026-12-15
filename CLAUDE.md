@@ -2,7 +2,7 @@
 
 A World of Warcraft: Forever addon (client 1.60.x, interface `16001`, game type `camelot`). It will be a bestiary: each beast or creature has a page that starts as a dark silhouette with a cryptic hint about where it lives and a short in-world diary note, and fills in (3D model, time logged, zone) when the player targets the creature. One page can cover several NPC IDs that share a look. The user-facing description is in `README.md`.
 
-**Right now it is a test addon.** `Probe.lua` and `Model.lua` answer two open questions in game (see *Open questions*). The journal UI and its content come later.
+**Right now it is a test addon.** `Probe.lua` and `Model.lua` asked two questions in game; both have answers now (see *Open questions*). The journal UI and its content come later.
 
 **Content rule:** never use "Pokémon", "PokéDex" or Blizzard artwork in names, text or the logo, and ship no game art in the addon. The journal's own wording and art only. Referring to the client's own textures by path at runtime (the TOC's `IconTexture`, creature-family icons in `Model.lua`) ships no art; keep doing that only where the user asked for it.
 
@@ -94,14 +94,16 @@ npm run check             syntax check of every .lua file
 - The addon is **GPL-3.0-or-later** (`LICENSE`, and `## X-License` in the TOC).
 - Later versions may take creature spawn locations from Questie's database (GPL-3.0) to write the hints. Data derived from it must keep GPL attribution: name Questie and its license in the generated file's header and in the README, and keep the addon GPL-compatible. No Questie data is in the addon yet.
 
-## Open questions (answered by the user's in-game test)
+## Open questions
 
-Until the user has run the test addon in game, treat both as unknown:
+The user's in-game test on 2026-12-15 answered the two questions the test addon was made for. The measurements are under *Found with Forever Field Journal*.
 
-1. **Can the addon read a targeted creature's identity?** Whether `UnitGUID("target")` (and so the NPC ID), `UnitName`, `UnitCreatureType`, `UnitCreatureFamily`, `UnitClassification` and `UnitLevel` are readable or secret, out of combat, in combat and in instances. ShadowedUnitFrames (a Forever addon) checks `issecretvalue(UnitGUID(unit))` before `SetUnit`, with the comment "Unit identity is classified", and uses `C_Secrets.ShouldUnitIdentityBeSecret(unit)`; the probe records that too. If the GUID is secret, the journal needs another way to tell creatures apart.
-2. **Can a 3D creature model be drawn as a black silhouette?** No installed Forever addon calls `SetLight`, `GetLight`, `SetFogColor`, `SetFogNear` or `SetFogFar`, in either `SetLight` form. `/fj model` tries them; the fallback is a "?" over a dark icon.
+1. **Can the addon read a targeted creature's identity?** Yes, for normal creatures in the open world, in and out of combat. So the journal can key its pages on NPC IDs.
+2. **Can a 3D creature model be drawn as a black silhouette?** Yes, with the table form of `SetLight`. The "?" over a dark icon is the fallback for when a model cannot be shown; the user likes it.
 
-After the test, the `probe-analyst` reads the saved results. Record what was learned in the section below, with the date and the character's level, as Downrank Forever does.
+Still unknown:
+
+- Whether identity is readable in instances, and for elites, rares and bosses. ShadowedUnitFrames (a Forever addon) checks `issecretvalue(UnitGUID(unit))` before `SetUnit`, with the comment "Unit identity is classified", so some units may be hidden. Keep every secret check, and let a hidden target simply log nothing.
 
 Confirmed in Forever addons by the API scout (2026-12-15), before any in-game test here:
 
@@ -145,4 +147,11 @@ Confirmed in Forever addons by the API scout (2026-12-15), before any in-game te
 ### Found with Forever Field Journal
 
 - `/fj probe` and `/fj model` save to `WTF\Account\<account>\SavedVariables\ForeverFieldJournal.lua` on `/reload` or logout. The account folder name is private: never print it or send it anywhere.
-- Nothing measured in game yet (see *Open questions*).
+- Target identity, measured with `/fj probe auto` (2026-12-15, Dun Morogh, character level not recorded): 23 probes of 18 NPC IDs, all normal creatures, 20 out of combat and 3 in combat, none in an instance.
+  - The GUID, NPC ID, name, creature type, classification, level, map and zone were readable every time. `C_Secrets.ShouldUnitIdentityBeSecret("target")` was false every time.
+  - `UnitCreatureFamily` was nil for 14 of the 23, so code must accept a creature without a family.
+- Silhouette, measured with `/fj model` (2026-12-15, NPC 1125):
+  - `model:SetLight(true, light)` with both intensities 0 and both colors black returned ok, and the user saw a black silhouette. `DARKEN.lightTable` in `Model.lua` has the exact table. It is called after `SetCreature` and again in `OnModelLoaded`; whether both are needed is untested.
+  - The older positional form fails: `Usage: self:SetLight(enabled, light)`.
+  - The fog calls returned ok, but the user did not report that panel as black. Use `SetLight`.
+  - `PlayerModel` has every method in `Model.METHODS`, and `OnModelLoaded` fired for all four models.
