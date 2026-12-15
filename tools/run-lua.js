@@ -52,6 +52,7 @@ function exitCodeOf(L) {
 // lists as globals instead:
 //   TOC_FILES       the .lua lines of the root's .toc file, in load order
 //   ROOT_LUA_FILES  every .lua file in the root, sorted
+//   TEXTURE_FILES   every file in Textures/, sorted
 function tocFiles() {
   const tocs = fs.readdirSync(root).filter((name) => name.endsWith('.toc'));
   if (tocs.length !== 1) throw new Error(`expected one .toc file in the root, found ${tocs.length}`);
@@ -81,6 +82,7 @@ for (const file of files) {
     lauxlib.luaL_dostring(L, to_luastring(EXIT_SHIM));
     setStringList(L, 'TOC_FILES', tocFiles());
     setStringList(L, 'ROOT_LUA_FILES', fs.readdirSync(root).filter((name) => name.endsWith('.lua')).sort());
+    setStringList(L, 'TEXTURE_FILES', fs.readdirSync(path.join(root, 'Textures')).sort());
     status = lauxlib.luaL_dofile(L, to_luastring(file));
   }
 

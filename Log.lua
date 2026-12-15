@@ -44,13 +44,14 @@ function Log.Entry(scope, page)
   }
 end
 
--- How many pages are filled in in a journal, and how many there are.
-function Log.Count(scope)
-  local filled = 0
-  for _, page in ipairs(ns.Pages.list) do
+-- How many pages are filled in in a journal, and how many there are: in a
+-- chapter, or without one in the whole journal.
+function Log.Count(scope, chapter)
+  local pages, filled = chapter and chapter.pages or ns.Pages.list, 0
+  for _, page in ipairs(pages) do
     if Log.Entry(scope, page) then filled = filled + 1 end
   end
-  return filled, #ns.Pages.list
+  return filled, #pages
 end
 
 -- The page of the targeted creature, and its NPC ID; nil for anything else. A
@@ -95,8 +96,8 @@ ns.OnEvent("PLAYER_TARGET_CHANGED", function()
   local page, new = Log.Target()
   if not page then return end
   local scope = new.account and "account" or "character"
-  local filled, total = Log.Count(scope)
-  ns.Print(("%s: %s (%d of %d). Type /fj to read it."):format(
-    new.account and "new page" or "new page for this character", page.title, filled, total))
+  local filled, total = Log.Count(scope, page.chapter)
+  ns.Print(("%s: %s (%s, %d of %d). Type /fj to read it."):format(
+    new.account and "new page" or "new page for this character", page.title, page.chapter.title, filled, total))
   ns.Journal.OnNewPage(page, new)
 end)

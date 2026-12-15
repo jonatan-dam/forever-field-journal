@@ -24,9 +24,10 @@ local creatures = {}
 for _, page in ipairs(Pages.list) do
   local id = tostring(page.id)
   check(plain(page.id) and page.id:find("^[a-z][a-z%-]+$"), id .. ": the ID is lowercase words")
-  for _, field in ipairs({ "title", "zone", "hint", "note" }) do
+  for _, field in ipairs({ "title", "hint", "note" }) do
     check(plain(page[field]), id .. ": " .. field .. " is plain text")
   end
+  check(#page.hint <= 120 and #page.note <= 120, id .. ": the hint and note fit on the page")
   check(page.family == nil or plain(page.family), id .. ": family is plain text or absent")
   check(Pages.byID[page.id] == page, id .. ": found by its ID")
 
@@ -50,6 +51,28 @@ for _, page in ipairs(Pages.list) do
     end
   end
 end
+
+-- Chapters: one for each zone, chapters of a continent together, and every
+-- page knowing its place.
+local index, continents, last = 0, {}, nil
+for _, chapter in ipairs(Pages.chapters) do
+  local title = tostring(chapter.title)
+  check(plain(chapter.title) and plain(chapter.continent), title .. ": title and continent are plain text")
+  check(type(chapter.mapID) == "number" and Pages.byMap[chapter.mapID] == chapter, title .. ": found by its map")
+  check(#chapter.pages > 0 and chapter.first == index + 1, title .. ": has pages, and knows the first")
+  if chapter.continent ~= last then
+    last = chapter.continent
+    check(not continents[last], last .. " is one group on the contents page")
+    continents[last] = true
+  end
+  local prefix = title:lower():gsub("[^a-z]", "")
+  for _, page in ipairs(chapter.pages) do
+    index = index + 1
+    check(page.chapter == chapter and page.index == index and Pages.list[index] == page, page.id .. ": knows its place")
+    check(page.id:sub(1, #prefix + 1) == prefix .. "-", page.id .. ": named after its chapter")
+  end
+end
+check(index == #Pages.list, "every page is in a chapter")
 
 print(failures == 0 and ("pages test passed (%d checks)"):format(checks) or (failures .. " pages failures"))
 os.exit(failures == 0 and 0 or 1)

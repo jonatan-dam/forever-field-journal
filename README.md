@@ -6,12 +6,15 @@ A field journal of the beasts and creatures of World of Warcraft: Forever (clien
 
 Each beast or creature has a page in the journal. A page starts as a dark silhouette, with a cryptic hint about where the creature lives and a short note from the journal's author. Target the creature, alive, and the page fills in: its 3D model, its name, when you logged it, and the zone where you found it. Creatures of the same kind, such as a Small Crag Boar and an Elder Crag Boar, share one page.
 
-Click the book on the minimap's edge, or type `/fj`, to open the journal. Drag a creature to turn it and scroll over it to zoom, silhouettes too. Scroll the list or use *Previous* and *Next* to turn the pages.
+Click the book on the minimap's edge, or type `/fj`, to open the journal. Drag a creature to turn it and scroll over it to zoom, silhouettes too. *Previous* and *Next* turn the pages.
+
+Each zone is a chapter. Click the zone's name, or *Contents*, to see every chapter and how much of it you have filled in, and click a zone to go there. The journal opens at the zone you are in, if it has a chapter, or at a page you filled in while it was closed.
 
 Drag the minimap button to move it. `/fj minimap` hides it.
 
-- **Pages so far:** 11, all in Dun Morogh. More zones come later.
-- **Two journals, one tab each:** *Account* has every page any of your characters has filled in. *This character* has only the pages this character has filled in, with its own times and places.
+- **Chapters so far:** Dun Morogh (11 pages) and Loch Modan (10 pages). More zones come later.
+- **Creatures found in several zones** have one page, in the chapter where you usually meet them first. Meeting one anywhere fills it in.
+- **Two journals:** *Account* has every page any of your characters has filled in. *This character* has only the pages this character has filled in, with its own times and places.
 - **Corpses do not count.** You have to meet a creature alive.
 - **Creatures you met before installing the addon** are not filled in. Target one again.
 - If a creature's model cannot be shown, its page has an icon instead.
@@ -35,4 +38,4 @@ Drag the minimap button to move it. `/fj minimap` hides it.
 
 GPL-3.0-or-later. See `LICENSE`.
 
-The creature IDs in `Pages.lua` were checked against, and partly taken from, the database of [Questie](https://github.com/Questie/Questie), which is licensed under GPL-3.0. Thanks to its authors. The hints and notes are written for this addon.
+The creature IDs in `Pages.lua` were checked against, and partly taken from, the database of [Questie](https://github.com/Questie/Questie), which is licensed under GPL-3.0. Thanks to its authors. The hints and notes are written for this addon, and so is the book's artwork.

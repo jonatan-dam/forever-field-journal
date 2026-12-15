@@ -1,23 +1,26 @@
--- The journal window (/fj): the list of pages on the left, the selected page
--- on the right, and a tab for each journal, the account's and the
--- character's. A locked page shows a black silhouette, the hint and the
--- note; a filled-in page shows the creature, its name, and when and where it
--- was logged.
+-- The journal window (/fj): an open book. The left page lists the creatures
+-- of a chapter (a zone), or on the contents page the chapters; the right page
+-- is the selected creature's. The words at the top left choose the account's
+-- journal or the character's. A locked page shows a black silhouette, the
+-- hint and the note; a filled-in page shows the creature, its name, and when
+-- and where it was logged.
 --
 -- Display only: plain frames and PlayerModels, nothing secure, nothing that
 -- touches action bars. Every model call runs under pcall.
-local _, ns = ...
+local ADDON, ns = ...
 
 local Journal = {}
 ns.Journal = Journal
 
 local FRAME_NAME = "ForeverFieldJournalFrame"
-local WIDTH, HEIGHT = 700, 500
-local LIST_W, ROW_H, TAB_H = 210, 24, 22
-local TOP, BOTTOM, SIDE = 44, 48, 18
-local MODEL_W, MODEL_H = 260, 210
-local TEXT_W = WIDTH - 2 * SIDE - LIST_W - 10 - 40
-local ROWS = math.floor((HEIGHT - TOP - BOTTOM) / ROW_H)
+-- The book's art is drawn for this size by tools/render-book.js: the left
+-- page's text runs from LEFT_X, the right page's from RIGHT_X.
+local WIDTH, HEIGHT = 800, 560
+local LEFT_X, LEFT_W, RIGHT_X, RIGHT_W = 66, 300, 424, 308
+local LIST_TOP, ROW_H, ROWS = 128, 27, 12
+local INDENT = 8 -- from a row's edge to its text
+local MODEL_TOP, MODEL_H = 104, 226
+local ART = "Interface\\AddOns\\" .. ADDON .. "\\Textures\\"
 Journal.ROWS = ROWS
 
 -- The client may not have the model of a creature the player has not met yet,
@@ -28,13 +31,16 @@ local RETRY_SECONDS, MAX_TRIES = 2.5, 5
 local ZOOM_IN, ZOOM_OUT = 10, -5
 
 local INK, FADED = { 0.22, 0.13, 0.06 }, { 0.45, 0.34, 0.22 }
-local PAPER, PAPER_DARK, PAPER_SHUT = { 0.87, 0.79, 0.62 }, { 0.78, 0.69, 0.51 }, { 0.58, 0.50, 0.36 }
+local BRASS = { 0.78, 0.60, 0.36 } -- the close button, on the leather
 
 local Call = ns.Model.Call
 local frame
 local scope = "account" -- the journal on show, one of Log.SCOPES
-local selected = 1 -- index in Pages.list
-local offset = 0   -- rows scrolled past
+local selected = 1     -- the page on show, as its index in Pages.list
+local contents = false -- whether the left page is the contents page
+local offset = 0       -- rows of the left page scrolled past
+local lastRead = {}    -- chapter -> index of the page last read in it
+local newPage = false  -- a page was filled in while the window was closed
 
 local function PageTurn()
   if type(PlaySound) ~= "function" then return end
@@ -188,25 +194,69 @@ local function LoggedLine(entry)
   return #parts > 0 and "Logged " .. table.concat(parts, ", ") or "Logged"
 end
 
-local function RefreshList()
-  local list = ns.Pages.list
-  offset = math.max(0, math.min(offset, #list - ROWS))
-  for i, row in ipairs(frame.rows) do
-    local index = offset + i
-    local page = list[index]
-    if page then
-      local found = ns.Log.Entry(scope, page) ~= nil
-      row.index = index
-      row.label:SetText(("%d.  %s"):format(index, found and page.title or "???"))
-      local color = found and INK or FADED
-      row.label:SetTextColor(color[1], color[2], color[3])
-      if index == selected then row.mark:Show() else row.mark:Hide() end
-      row:Show()
-    else
-      row:Hide()
+-- What the contents page lists: each chapter under its continent's heading, a
+-- plain string. Made once: the chapters never change.
+local contentsItems
+local function ContentsItems()
+  if contentsItems then return contentsItems end
+  contentsItems = {}
+  local continent
+  for _, chapter in ipairs(ns.Pages.chapters) do
+    if chapter.continent ~= continent then
+      continent = chapter.continent
+      contentsItems[#contentsItems + 1] = continent
     end
+    contentsItems[#contentsItems + 1] = chapter
   end
-  frame.count:SetText(("Pages filled in: %d of %d"):format(ns.Log.Count(scope)))
+  return contentsItems
+end
+
+-- What the left page lists: pages, or on the contents page headings and chapters.
+local function Items()
+  if contents then return ContentsItems() end
+  return ns.Pages.list[selected].chapter.pages
+end
+
+local function SetColor(text, color) text:SetTextColor(color[1], color[2], color[3]) end
+
+local function OfTotal(chapter) return ("%d of %d"):format(ns.Log.Count(scope, chapter)) end
+
+local function FillRow(row, item)
+  local heading = type(item) == "string"
+  local page = ns.Pages.list[selected]
+  row.item = item
+  row.number:SetText("")
+  row.count:SetText("")
+  SetColor(row.label, INK)
+  if heading then
+    row.label:SetText(item)
+    SetColor(row.label, FADED)
+  elseif contents then
+    row.label:SetText(item.title)
+    row.count:SetText(OfTotal(item))
+  else
+    local found = ns.Log.Entry(scope, item) ~= nil
+    row.number:SetText(tostring(item.index - item.chapter.first + 1))
+    row.label:SetText(found and item.title or "???")
+    if not found then SetColor(row.label, FADED) end
+  end
+  -- Names stand after the number; on the contents page there is none.
+  row.label:SetPoint("LEFT", INDENT + (contents and (heading and 0 or 12) or 30), 0)
+  row:EnableMouse(not heading)
+  if item == page or item == page.chapter then row.mark:Show() else row.mark:Hide() end
+  row:Show()
+end
+
+local function RefreshList()
+  local items, chapter = Items(), ns.Pages.list[selected].chapter
+  offset = math.max(0, math.min(offset, #items - ROWS))
+  for i, row in ipairs(frame.rows) do
+    local item = items[offset + i]
+    if item then FillRow(row, item) else row:Hide() end
+  end
+  frame.heading:SetLabel(contents and "Contents" or chapter.title)
+  frame.contents:SetLabel(contents and "Back" or "Contents")
+  frame.count:SetText(OfTotal(not contents and chapter or nil))
 end
 
 local function RefreshPage()
@@ -221,16 +271,17 @@ local function RefreshPage()
     frame.logged:SetText(scope == "account" and "Not yet met. Target one alive to fill in this page."
       or "Not yet met by this character. Target one alive.")
   end
-  frame.zone:SetText(page.zone)
+  frame.zone:SetText(page.chapter.title)
   frame.hint:SetText(page.hint)
-  frame.note:SetText('"' .. page.note .. '"')
+  frame.note:SetText(page.note)
   ShowModel(page, entry)
 end
 
 local function RefreshTabs()
   for _, tab in ipairs(frame.tabs) do
-    local color = tab.scope == scope and PAPER_DARK or PAPER_SHUT
-    tab.paper:SetColorTexture(color[1], color[2], color[3], 1)
+    tab.open = tab.scope == scope
+    SetColor(tab.label, tab.open and INK or FADED)
+    if tab.open then tab.line:Show() else tab.line:Hide() end
   end
 end
 
@@ -240,21 +291,66 @@ local function Refresh()
   RefreshPage()
 end
 
--- Selects a page by its place in the list, and scrolls the list to it.
-function Journal.Select(index)
-  selected = math.max(1, math.min(index, #ns.Pages.list))
-  if selected <= offset then
-    offset = selected - 1
-  elseif selected > offset + ROWS then
-    offset = selected - ROWS
+-- Scrolls the list to the selected page, or on the contents page its chapter.
+local function ScrollToSelected()
+  local page = ns.Pages.list[selected]
+  for i, item in ipairs(Items()) do
+    if item == page or item == page.chapter then
+      offset = math.max(i - ROWS, math.min(offset, i - 1))
+      return
+    end
   end
+end
+
+-- Goes to a page without showing it yet.
+local function GoTo(index)
+  selected = math.max(1, math.min(index, #ns.Pages.list))
+  contents = false
+  lastRead[ns.Pages.list[selected].chapter] = selected
+  ScrollToSelected()
+end
+
+-- Turns to a page by its place in the journal, and shows its chapter.
+function Journal.Select(index)
+  GoTo(index)
   if frame and frame:IsShown() then Refresh() end
+end
+
+-- Opens a chapter where it was left, or at its first page.
+local function GoToChapter(chapter) GoTo(lastRead[chapter] or chapter.first) end
+
+-- Turns the left page to the contents, or back to the chapter.
+function Journal.ShowContents(show)
+  contents = show
+  ScrollToSelected()
+  if frame and frame:IsShown() then RefreshList() end
 end
 
 -- Shows the account's journal or the character's, at the same page.
 function Journal.ShowTab(newScope)
   scope = newScope
   if frame and frame:IsShown() then Refresh() end
+end
+
+-- The chapter of the zone the player is in, or nil. A cave or a town may have
+-- a map of its own, so the maps around it are looked at as well.
+local function PlayerChapter()
+  local mapID = ns.Probe.Read(C_Map and C_Map.GetBestMapForUnit, "player")
+  for _ = 1, 5 do
+    if type(mapID) ~= "number" then return nil end
+    if ns.Pages.byMap[mapID] then return ns.Pages.byMap[mapID] end
+    mapID = ns.Probe.MapField(mapID, "parentMapID")
+  end
+end
+
+-- The journal opens at the page filled in since it was last open, or at the
+-- chapter of the zone the player is in, or else where it was left.
+local function OnOpen()
+  local chapter = not newPage and PlayerChapter()
+  newPage, contents = false, false
+  if chapter and chapter ~= ns.Pages.list[selected].chapter then GoToChapter(chapter) end
+  ScrollToSelected()
+  Refresh()
 end
 
 ---------------------------------------------------------------------------
@@ -265,78 +361,116 @@ end
 -- without their bright color and shadow.
 local function Ink(parent, font, color)
   local text = parent:CreateFontString(nil, "OVERLAY", font)
-  text:SetTextColor(color[1], color[2], color[3])
+  SetColor(text, color)
   text:SetShadowColor(0, 0, 0, 0)
   return text
 end
 
-local function Paper(parent, color)
-  local paper = CreateFrame("Frame", nil, parent)
-  local texture = paper:CreateTexture(nil, "BACKGROUND")
-  texture:SetAllPoints(paper)
-  texture:SetColorTexture(color[1], color[2], color[3], 1)
-  return paper
+-- One of the journal's own images, a white one in the color and strength given.
+local function Art(parent, layer, name, color, alpha)
+  local texture = parent:CreateTexture(nil, layer)
+  texture:SetTexture(ART .. name)
+  if color then texture:SetVertexColor(color[1], color[2], color[3], alpha) end
+  return texture
+end
+
+-- A thin line that fades out at both ends.
+local function Rule(parent, x, y, width)
+  local line = Art(parent, "ARTWORK", "Fade", INK, 0.6)
+  line:SetSize(width, 1)
+  line:SetPoint("TOPLEFT", x, -y)
+end
+
+-- Words on the page that can be clicked. They darken under the cursor.
+local function WordButton(parent, font, text, onClick)
+  local button = CreateFrame("Button", nil, parent)
+  button.label = Ink(button, font, FADED)
+  button.label:SetPoint("CENTER", 0, 0)
+  function button:SetLabel(label)
+    self.label:SetText(label)
+    self:SetSize((self.label:GetStringWidth() or 60) + 8, 22)
+  end
+  button:SetLabel(text)
+  button:SetScript("OnEnter", function(self) SetColor(self.label, INK) end)
+  button:SetScript("OnLeave", function(self) SetColor(self.label, self.open and INK or FADED) end)
+  button:SetScript("OnClick", function(self)
+    PageTurn()
+    onClick(self)
+  end)
+  return button
+end
+
+local function OnRowClick(self)
+  PageTurn()
+  if contents then
+    GoToChapter(self.item)
+    Refresh()
+  else
+    Journal.Select(self.item.index)
+  end
 end
 
 local function CreateRow(parent, i)
   local row = CreateFrame("Button", nil, parent)
-  row:SetSize(LIST_W, ROW_H)
+  row:SetSize(LEFT_W, ROW_H)
   row:SetPoint("TOPLEFT", 0, -(i - 1) * ROW_H)
-  row.mark = row:CreateTexture(nil, "ARTWORK")
+  row.mark = Art(row, "BACKGROUND", "Fade", INK, 0.2)
   row.mark:SetAllPoints(row)
-  row.mark:SetColorTexture(0.45, 0.27, 0.12, 0.28)
-  local hover = row:CreateTexture(nil, "HIGHLIGHT")
-  hover:SetAllPoints(row)
-  hover:SetColorTexture(0.45, 0.27, 0.12, 0.15)
+  Art(row, "HIGHLIGHT", "Fade", INK, 0.1):SetAllPoints(row)
+  row.number = Ink(row, "GameFontNormal", FADED)
+  row.number:SetPoint("LEFT", INDENT, 0)
+  row.count = Ink(row, "GameFontNormalSmall", FADED)
+  row.count:SetPoint("RIGHT", -INDENT, 0)
   row.label = Ink(row, "GameFontNormal", INK)
-  row.label:SetPoint("LEFT", 10, 0)
-  row.label:SetPoint("RIGHT", -6, 0)
-  row.label:SetJustifyH("LEFT")
-  row:SetScript("OnClick", function(self)
-    PageTurn()
-    Journal.Select(self.index)
-  end)
+  row:SetScript("OnClick", OnRowClick)
   return row
 end
 
--- The tabs stand on the list: the open one has the list's color.
 local TABS = { { scope = "account", text = "Account" }, { scope = "character", text = "This character" } }
 
 local function CreateTabs(f)
-  local gap = 2
-  local width = (LIST_W - gap * (#TABS - 1)) / #TABS
   f.tabs = {}
   for i, info in ipairs(TABS) do
-    local tab = CreateFrame("Button", nil, f)
-    tab:SetSize(width, TAB_H)
-    tab:SetPoint("BOTTOMLEFT", f, "TOPLEFT", SIDE + (i - 1) * (width + gap), -TOP)
+    local tab = WordButton(f, "GameFontNormal", info.text, function(self) Journal.ShowTab(self.scope) end)
+    if i == 1 then
+      tab:SetPoint("TOPLEFT", LEFT_X + INDENT - 4, -54)
+    else
+      tab:SetPoint("LEFT", f.tabs[i - 1], "RIGHT", 12, 0)
+    end
     tab.scope = info.scope
-    tab.paper = tab:CreateTexture(nil, "BACKGROUND")
-    tab.paper:SetAllPoints(tab)
-    tab.label = Ink(tab, "GameFontNormalSmall", INK)
-    tab.label:SetPoint("CENTER", 0, 0)
-    tab.label:SetText(info.text)
-    tab:SetScript("OnClick", function(self)
-      PageTurn()
-      Journal.ShowTab(self.scope)
-    end)
+    tab.line = tab:CreateTexture(nil, "ARTWORK")
+    tab.line:SetColorTexture(INK[1], INK[2], INK[3], 1)
+    tab.line:SetPoint("TOPLEFT", tab.label, "BOTTOMLEFT", 0, -2)
+    tab.line:SetPoint("TOPRIGHT", tab.label, "BOTTOMRIGHT", 0, -2)
+    tab.line:SetHeight(1)
     f.tabs[i] = tab
   end
 end
 
-local function CreateList(f)
-  local pane = Paper(f, PAPER_DARK)
-  pane:SetPoint("TOPLEFT", SIDE, -TOP)
-  pane:SetPoint("BOTTOMLEFT", SIDE, BOTTOM)
-  pane:SetWidth(LIST_W)
+local function CreateLeftPage(f)
+  CreateTabs(f)
+  local function Turn() Journal.ShowContents(not contents) end
+  f.contents = WordButton(f, "GameFontNormalSmall", "Contents", Turn)
+  f.contents:SetPoint("TOPRIGHT", f, "TOPLEFT", LEFT_X + LEFT_W - INDENT + 4, -54)
+  f.heading = WordButton(f, "GameFontNormalHuge", "", Turn)
+  f.heading.open = true -- always in full ink
+  SetColor(f.heading.label, INK)
+  f.heading:SetPoint("LEFT", f, "TOPLEFT", LEFT_X + INDENT - 4, -107)
+  f.count = Ink(f, "GameFontNormalSmall", FADED)
+  f.count:SetPoint("RIGHT", f, "TOPLEFT", LEFT_X + LEFT_W - INDENT, -108)
+  Rule(f, LEFT_X, LIST_TOP - 4, LEFT_W)
+
+  local list = CreateFrame("Frame", nil, f)
+  list:SetPoint("TOPLEFT", LEFT_X, -LIST_TOP)
+  list:SetSize(LEFT_W, ROWS * ROW_H)
   f.rows = {}
-  for i = 1, ROWS do f.rows[i] = CreateRow(pane, i) end
-  pane:EnableMouseWheel(true)
-  pane:SetScript("OnMouseWheel", function(_, delta)
+  for i = 1, ROWS do f.rows[i] = CreateRow(list, i) end
+  list:EnableMouseWheel(true)
+  list:SetScript("OnMouseWheel", function(_, delta)
     offset = offset - delta * 3
     RefreshList()
   end)
-  f.list = pane
+  f.list = list
 end
 
 local function CreateModel(parent)
@@ -348,20 +482,11 @@ local function CreateModel(parent)
   return model
 end
 
-local function CreatePage(f)
-  local pane = Paper(f, PAPER)
-  pane:SetPoint("TOPLEFT", SIDE + LIST_W + 10, -TOP)
-  pane:SetPoint("BOTTOMRIGHT", -SIDE, BOTTOM)
-
-  f.pageTitle = Ink(pane, "GameFontNormalHuge", INK)
-  f.pageTitle:SetPoint("TOP", 0, -14)
-  f.zone = Ink(pane, "GameFontNormalSmall", FADED)
-  f.zone:SetPoint("TOP", 0, -40)
-
-  local box = CreateFrame("Frame", nil, pane)
+local function CreateModelBox(f)
+  local box = CreateFrame("Frame", nil, f)
+  box:SetSize(RIGHT_W, MODEL_H)
+  box:SetPoint("TOPLEFT", RIGHT_X, -MODEL_TOP)
   f.box = box
-  box:SetSize(MODEL_W, MODEL_H)
-  box:SetPoint("TOP", 0, -56)
   f.icon = box:CreateTexture(nil, "ARTWORK")
   f.icon:SetSize(96, 96)
   f.icon:SetPoint("CENTER", 0, 0)
@@ -379,35 +504,45 @@ local function CreatePage(f)
     f.model.zoom = math.max(ZOOM_OUT, math.min(ZOOM_IN, f.model.zoom + delta))
     Pose()
   end)
-  local help = Ink(pane, "GameFontNormalSmall", FADED)
-  help:SetPoint("BOTTOM", 0, 8)
-  help:SetText("Drag the creature to turn it, scroll to zoom.")
+  -- How to handle the creature, only while the cursor is on it.
+  f.help = Ink(f, "GameFontNormalSmall", FADED)
+  f.help:SetPoint("LEFT", f, "TOPLEFT", RIGHT_X + INDENT, -489)
+  f.help:SetText("Drag to turn it, scroll to zoom.")
+  f.help:Hide()
+  box:SetScript("OnEnter", function() f.help:Show() end)
+  box:SetScript("OnLeave", function() f.help:Hide() end)
+end
 
-  f.kind = Ink(pane, "GameFontNormalSmall", FADED)
-  f.kind:SetPoint("TOP", box, "BOTTOM", 0, -4)
-  f.logged = Ink(pane, "GameFontNormal", INK)
-  f.logged:SetPoint("TOP", box, "BOTTOM", 0, -20)
-  f.hint = Ink(pane, "GameFontNormal", INK)
-  f.hint:SetPoint("TOP", f.logged, "BOTTOM", 0, -12)
-  f.hint:SetWidth(TEXT_W)
-  f.note = Ink(pane, "GameFontNormal", FADED)
+local function CreateRightPage(f)
+  -- Text centered on the page, its top y below the window's.
+  local function Line(font, color, y)
+    local text = Ink(f, font, color)
+    text:SetPoint("TOP", f, "TOPLEFT", RIGHT_X + RIGHT_W / 2, -y)
+    return text
+  end
+  f.zone = Line("GameFontNormalSmall", FADED, 59)
+  f.pageTitle = Line("GameFontNormalHuge", INK, 76)
+  CreateModelBox(f)
+  f.kind = Line("GameFontNormalSmall", FADED, 332)
+  f.logged = Line("GameFontNormal", FADED, 346)
+  Rule(f, RIGHT_X, 367, RIGHT_W)
+  f.hint = Line("GameFontNormal", INK, 377)
+  f.hint:SetWidth(RIGHT_W)
+  f.note = Ink(f, "GameFontNormal", FADED)
   f.note:SetPoint("TOP", f.hint, "BOTTOM", 0, -10)
-  f.note:SetWidth(TEXT_W)
+  f.note:SetWidth(RIGHT_W)
 end
 
 local function CreateWindow()
-  local f = CreateFrame("Frame", FRAME_NAME, UIParent, "BackdropTemplate")
+  local f = CreateFrame("Frame", FRAME_NAME, UIParent)
   f:SetSize(WIDTH, HEIGHT)
   f:SetPoint("CENTER")
   f:SetFrameStrata("HIGH")
   f:SetToplevel(true)
-  if f.SetBackdrop then
-    f:SetBackdrop({
-      bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-      edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-      tile = true, tileSize = 32, edgeSize = 32,
-      insets = { left = 11, right = 12, top = 12, bottom = 11 },
-    })
+  for i, name in ipairs({ "BookLeft", "BookRight" }) do
+    local half = Art(f, "BACKGROUND", name)
+    half:SetSize(WIDTH / 2, HEIGHT)
+    half:SetPoint("TOPLEFT", (i - 1) * WIDTH / 2, 0)
   end
   f:EnableMouse(true)
   f:SetMovable(true)
@@ -417,38 +552,36 @@ local function CreateWindow()
   f:SetScript("OnDragStop", f.StopMovingOrSizing)
   f:Hide()
 
-  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-  close:SetPoint("TOPRIGHT", -6, -6)
-  local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-  title:SetPoint("TOP", 0, -18)
-  title:SetText("Forever Field Journal")
+  f.close = CreateFrame("Button", nil, f)
+  f.close:SetSize(24, 24)
+  f.close:SetPoint("CENTER", f, "TOPRIGHT", -28, -22)
+  local cross = Art(f.close, "ARTWORK", "Close", BRASS, 0.9)
+  cross:SetSize(16, 16)
+  cross:SetPoint("CENTER", 0, 0)
+  local bright = Art(f.close, "HIGHLIGHT", "Close", { 1, 0.9, 0.7 }, 1)
+  bright:SetSize(16, 16)
+  bright:SetPoint("CENTER", 0, 0)
+  f.close:SetScript("OnClick", function() f:Hide() end)
 
-  CreateTabs(f)
-  CreateList(f)
-  CreatePage(f)
+  CreateLeftPage(f)
+  CreateRightPage(f)
 
-  f.count = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  f.count:SetPoint("BOTTOMLEFT", SIDE + 6, 24)
-  local function Turn(label, x, step)
-    local button = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    button:SetSize(90, 22)
-    button:SetPoint("BOTTOMRIGHT", x, 18)
-    button:SetText(label)
-    button:SetScript("OnClick", function()
-      PageTurn()
-      -- Past the last page comes the first, and the other way round.
+  -- Past the last page comes the first, and the other way round.
+  local function Turn(label, step)
+    return WordButton(f, "GameFontNormal", label, function()
       Journal.Select((selected - 1 + step) % #ns.Pages.list + 1)
     end)
-    return button
   end
-  f.next = Turn("Next", -SIDE, 1)
-  f.previous = Turn("Previous", -SIDE - 94, -1)
+  f.previous = Turn("Previous", -1)
+  f.previous:SetPoint("LEFT", f, "TOPLEFT", LEFT_X + INDENT - 4, -489)
+  f.next = Turn("Next", 1)
+  f.next:SetPoint("RIGHT", f, "TOPLEFT", RIGHT_X + RIGHT_W - INDENT + 4, -489)
 
   f:SetScript("OnUpdate", function(_, elapsed)
     UpdateModel(elapsed)
   end)
   -- A hidden model may drop its creature, so the page is filled on each show.
-  f:SetScript("OnShow", function() ns.Try(Refresh) end)
+  f:SetScript("OnShow", function() ns.Try(OnOpen) end)
   -- Last, so a window that failed halfway is not listed twice when the next
   -- /fj makes it again.
   tinsert(UISpecialFrames, FRAME_NAME)
@@ -466,7 +599,6 @@ end
 function Journal.OnNewPage(page, new)
   PageTurn()
   if not new[scope] then scope = new.account and "account" or "character" end
-  for index, other in ipairs(ns.Pages.list) do
-    if other == page then return Journal.Select(index) end
-  end
+  newPage = not (frame and frame:IsShown())
+  Journal.Select(page.index)
 end

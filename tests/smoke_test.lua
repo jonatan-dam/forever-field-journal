@@ -50,11 +50,11 @@ local modelMissing = {}
 -- in the addon fails here as it would in game.
 local NO_OP = {}
 for _, name in ipairs({
-  "SetSize", "SetFrameStrata", "SetToplevel", "SetBackdrop", "SetBackdropColor", "EnableMouse", "SetMovable",
+  "SetSize", "SetFrameStrata", "SetToplevel", "SetBackdrop", "SetBackdropColor", "SetMovable",
   "SetClampedToScreen", "RegisterForDrag", "StartMoving", "StopMovingOrSizing", "ClearAllPoints",
   "SetJustifyH", "SetVertexColor", "SetWidth", "SetAllPoints", "SetTextColor", "SetShadowColor", "SetColorTexture",
   "EnableMouseWheel", "SetFrameLevel", "SetHighlightTexture",
-  "SetFixedFrameStrata", "SetFixedFrameLevel",
+  "SetFixedFrameStrata", "SetFixedFrameLevel", "SetHeight",
 }) do NO_OP[name] = function() end end
 
 -- What a PlayerModel offers here beyond the Mock methods: every method the
@@ -70,6 +70,7 @@ local MODEL_METHODS = { SetCreature = true, GetDisplayInfo = true, ClearModel = 
   SetPortraitZoom = true, SetCamDistanceScale = true }
 
 local world
+local artUsed = {} -- the addon's own images asked for
 local Mock = {}
 Mock.__index = function(self, key)
   local isModel = rawget(self, "kind") == "PlayerModel"
@@ -111,6 +112,8 @@ function Mock:SetText(text)
   self.text = text
 end
 function Mock:GetText() return self.text end
+function Mock:GetStringWidth() return 6 * #self.text end
+function Mock:EnableMouse(on) self.mouse = on end
 local ANCHORS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true, RIGHT = true,
   BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true }
 function Mock:SetPoint(point, relativeTo, relativePoint, x, y)
@@ -122,6 +125,7 @@ function Mock:CreateFontString() return NewObject("FontString") end
 function Mock:CreateTexture() return NewObject("Texture") end
 function Mock:SetTexture(path)
   assert(type(path) == "string", "SetTexture needs a path")
+  if path:find("^Interface\\AddOns\\") then artUsed[path] = true end
   self.texture = path
 end
 function Mock:RegisterEvent(event)
@@ -228,7 +232,8 @@ local function wolf()
     creatureType = "Beast", family = "Wolf", classification = "normal", level = 3,
   }
 end
-local player = { combat = false, inInstance = false, instanceType = "none", mapID = 1429, mapName = "Elwynn Forest" }
+local player = { combat = false, inInstance = false, instanceType = "none", mapID = 1429, mapName = "Elwynn Forest",
+  parents = {} }
 target = wolf()
 
 function UnitExists(unit) return unit == "target" and target.exists or nil end
@@ -252,7 +257,7 @@ C_Map = {
   GetMapInfo = function(id)
     assert(type(id) == "number", "GetMapInfo needs a number")
     if player.secretMapInfo then return player.secretMapInfo end
-    return { mapID = id, name = player.mapName }
+    return { mapID = id, name = player.mapName, parentMapID = player.parents[id] }
   end,
 }
 C_Secrets = { ShouldUnitIdentityBeSecret = function() return false end }
@@ -640,6 +645,8 @@ world.noModel = false
 
 local BOAR, SPOTTED = "dunmorogh-crag-boar", "dunmorogh-snow-leopard"
 local TOTAL = #ns.Pages.list
+local DUN_MOROGH, LOCH_MODAN = ns.Pages.byMap[1426], ns.Pages.byMap[1432]
+local IN_DUN_MOROGH = #DUN_MOROGH.pages
 local function boar(npcID, name)
   return {
     exists = true, controlled = false, guid = ("Creature-0-4372-0-21-%d-00003A5E2F"):format(npcID or 1125),
@@ -683,7 +690,7 @@ fire("PLAYER_TARGET_CHANGED")
 local page = ns.db.pages and ns.db.pages[BOAR]
 check(page and page.npcID == 708 and page.time == 5000 and page.name == "Small Crag Boar" and page.zone == "Dun Morogh",
   "a creature with a page is logged with its ID, time, name and zone")
-check(logged("new page: Crag Boar %(1 of " .. TOTAL .. "%)", m) and sounds == 1, "a new page is announced, got " .. since(m))
+check(logged("new page: Crag Boar %(Dun Morogh, 1 of " .. IN_DUN_MOROGH .. "%)", m) and sounds == 1, "a new page is announced, got " .. since(m))
 
 local mine = ns.charDb.pages and ns.charDb.pages[BOAR]
 check(mine and mine ~= page and mine.npcID == 708 and mine.time == 5000, "the character's journal has it too")
@@ -705,7 +712,7 @@ target.dead = false
 fire("PLAYER_TARGET_CHANGED")
 check(countsAre(1, 1) and ns.charDb.pages[BOAR].npcID == 1125 and ns.charDb.pages[BOAR].time == 6000
   and ns.db.pages[BOAR] == page and page.npcID == 708, "it logs its own first meeting")
-check(logged("new page for this character: Crag Boar %(1 of " .. TOTAL .. "%)", m), "and says so, got " .. since(m))
+check(logged("new page for this character: Crag Boar %(Dun Morogh, 1 of " .. IN_DUN_MOROGH .. "%)", m), "and says so, got " .. since(m))
 ns.charDb = firstCharacter
 ns.Journal.ShowTab("account")
 
@@ -735,7 +742,7 @@ local journal = _G.ForeverFieldJournalFrame
 check(journal and journal.shown and #output == m - 1, "/fj opens the journal")
 check(journal.pageTitle.text == "Snow Leopard", "it opens at the newest page, got " .. tostring(journal.pageTitle.text))
 check(journal.logged.text == "Logged", "a page with no known time or zone, got " .. tostring(journal.logged.text))
-check(journal.count.text == "Pages filled in: 2 of " .. TOTAL, "the count, got " .. tostring(journal.count.text))
+check(journal.count.text == "2 of " .. IN_DUN_MOROGH, "the chapter's count, got " .. tostring(journal.count.text))
 
 -- A filled-in page shows the creature that was met, in normal light.
 local boarRow = select(BOAR)
@@ -772,12 +779,13 @@ ns.charDb.pages["dunmorogh-wendigo"] = nil
 character:Fire("OnClick")
 check(journal.pageTitle.text == "???" and journal.dark.shown and not journal.lit.shown,
   "the character's tab shows the page locked")
+check(character.line.shown and not account.line.shown, "the open journal's name is underlined")
 check(journal.logged.text:find("by this character") and journal.rows[wendigo].label.text:find("???", 1, true),
   "and its row, got " .. journal.logged.text)
-check(journal.count.text == "Pages filled in: 2 of " .. TOTAL, "with the character's count, got " .. journal.count.text)
+check(journal.count.text == "2 of " .. IN_DUN_MOROGH, "with the character's count, got " .. journal.count.text)
 account:Fire("OnClick")
 check(journal.pageTitle.text == "Wendigo" and journal.lit.shown and not journal.dark.shown
-  and journal.count.text == "Pages filled in: 3 of " .. TOTAL, "the account's tab shows it filled in")
+  and journal.count.text == "3 of " .. IN_DUN_MOROGH, "the account's tab shows it filled in")
 select(BOAR)
 fire("PLAYER_TARGET_CHANGED")
 check(journal.pageTitle.text == "Wendigo" and journal.logged.text == "Logged DATE6000, Dun Morogh"
@@ -791,14 +799,92 @@ check(journal.logged.text:find("DATE6000"), "each tab has its own first meeting"
 -- Turning pages goes round, and dragging turns the model.
 ns.Journal.Select(1)
 journal.previous:Fire("OnClick")
-check(journal.rows[TOTAL].mark.shown, "previous from the first page is the last")
+local lastRow = #LOCH_MODAN.pages
+check(journal.heading.label.text == "Loch Modan" and journal.rows[lastRow].mark.shown,
+  "previous from the first page is the last page of the last chapter")
 journal.next:Fire("OnClick")
-check(journal.rows[1].mark.shown and not journal.rows[TOTAL].mark.shown, "next from the last page is the first")
+check(journal.heading.label.text == "Dun Morogh" and journal.rows[1].mark.shown and not journal.rows[2].mark.shown,
+  "next from the last page is the first")
+ns.Journal.Select(IN_DUN_MOROGH)
+journal.next:Fire("OnClick")
+check(journal.heading.label.text == "Loch Modan" and journal.zone.text == "Loch Modan" and journal.rows[1].mark.shown
+  and journal.rows[1].number.text == "1", "next from a chapter's last page opens the next chapter")
+check(journal.count.text == "0 of " .. #LOCH_MODAN.pages, "with its own count, got " .. journal.count.text)
+ns.Journal.Select(1)
 journal.rows[2]:Fire("OnClick")
 check(journal.rows[2].mark.shown, "a click on a row selects it")
-check(not journal.rows[TOTAL + 1] or not journal.rows[TOTAL + 1].shown, "rows past the last page are hidden")
+check(not journal.rows[IN_DUN_MOROGH + 1].shown, "rows past the chapter's last page are hidden")
 journal.list:Fire("OnMouseWheel", -1)
-check(journal.rows[1].index == 1, "a list that fits does not scroll")
+check(journal.rows[1].item.index == 1, "a list that fits does not scroll")
+
+-- The contents page: chapters under their continent, each with its count.
+local rows = journal.rows
+journal.heading:Fire("OnClick")
+check(journal.heading.label.text == "Contents" and journal.count.text == "3 of " .. TOTAL,
+  "the zone's name opens the contents, got " .. journal.heading.label.text .. ", " .. journal.count.text)
+check(rows[1].label.text == "Eastern Kingdoms" and not rows[1].mouse and not rows[1].mark.shown, "a heading is no button")
+check(rows[2].label.text == "Dun Morogh" and rows[2].count.text == "3 of " .. IN_DUN_MOROGH and rows[2].mark.shown
+  and rows[2].mouse, "the chapter being read is marked")
+check(rows[3].label.text == "Loch Modan" and rows[3].count.text == "0 of " .. #LOCH_MODAN.pages
+  and not rows[3].mark.shown and not rows[4].shown, "the other chapter")
+check(rows[2].number.text == "" and journal.pageTitle.text ~= "", "the right page stays as it was")
+character:Fire("OnClick")
+check(journal.heading.label.text == "Contents", "changing journals keeps the contents open")
+account:Fire("OnClick")
+rows[3]:Fire("OnClick")
+check(journal.heading.label.text == "Loch Modan" and journal.contents.label.text == "Contents" and rows[1].mark.shown
+  and rows[1].mouse and rows[1].count.text == "" and journal.hint.text == LOCH_MODAN.pages[1].hint,
+  "a click on a chapter opens its first page")
+rows[4]:Fire("OnClick")
+journal.contents:Fire("OnClick")
+check(journal.contents.label.text == "Back" and rows[3].mark.shown, "the word Contents opens it too")
+journal.contents:Fire("OnClick")
+check(journal.heading.label.text == "Loch Modan" and rows[4].mark.shown, "and Back returns to the page")
+journal.contents:Fire("OnClick")
+rows[2]:Fire("OnClick")
+check(journal.heading.label.text == "Dun Morogh" and rows[2].mark.shown, "a chapter opens where it was left")
+
+-- Opening the journal in a zone with a chapter opens that chapter.
+local function reopen(mapID)
+  player.mapID = mapID
+  if journal.shown then journal.close:Fire("OnClick") end
+  slash("")
+  return journal.heading.label.text
+end
+check(reopen(1432) == "Loch Modan" and rows[4].mark.shown, "in Loch Modan it opens there, where it was left")
+check(reopen(1429) == "Loch Modan", "in a zone without pages it opens where it was left")
+player.parents = { [9001] = 9000, [9000] = 1426 }
+check(reopen(9001) == "Dun Morogh", "a cave's map leads to its zone")
+player.parents = { [9001] = 9001 }
+check(reopen(9001) == "Dun Morogh", "a map without a chapter around it changes nothing")
+player.parents = {}
+check(reopen(HIDDEN) == "Dun Morogh" and reopen(nil) == "Dun Morogh", "nor does a hidden map or none")
+journal.heading:Fire("OnClick")
+check(reopen(1426) == "Dun Morogh", "it never opens at the contents")
+local realMap = C_Map
+C_Map = nil
+check(reopen(1432) == "Dun Morogh", "a client without maps opens where it was left")
+C_Map = realMap
+
+-- A page filled in while the journal is closed is the one it opens at, even
+-- when it stands in another zone's chapter: a bear met in Loch Modan.
+journal.close:Fire("OnClick")
+check(not journal.shown, "the cross closes the journal")
+player.mapID, target = 1432, boar(1188, "Grizzled Black Bear")
+fire("PLAYER_TARGET_CHANGED")
+slash("")
+check(journal.pageTitle.text == "Black Bear" and journal.kind.text == "First met: Grizzled Black Bear"
+  and journal.heading.label.text == "Dun Morogh", "a new page comes before the zone, got " .. journal.pageTitle.text)
+check(reopen(1432) == "Loch Modan", "but only once")
+ns.db.pages["dunmorogh-black-bear"], ns.charDb.pages["dunmorogh-black-bear"] = nil, nil
+player.mapID = 1429
+
+-- The help line shows only while the cursor is on the creature.
+check(not journal.help.shown, "no help line at first")
+journal.box:Fire("OnEnter")
+check(journal.help.shown, "pointing at the creature shows how to turn it")
+journal.box:Fire("OnLeave")
+check(not journal.help.shown, "and only then")
 
 -- A locked model that cannot be darkened is never shown: it would give the
 -- creature away.
@@ -952,25 +1038,40 @@ slash("")
 world.noModel = true
 local many = {}
 for i = 1, 40 do
-  many[i] = { id = "page-" .. i, title = "Title " .. i, zone = "Zone", npcs = { i }, model = i, hint = "h", note = "n" }
+  many[i] = { id = "page-" .. i, title = "Title " .. i, npcs = { i }, model = i, hint = "h", note = "n", index = i }
 end
-local ns3 = setmetatable({ Pages = { list = many, byNpc = {}, byID = {} } }, { __index = ns })
+local zone = { title = "Zone", continent = "Continent", mapID = 1, first = 1, pages = many }
+for _, p in ipairs(many) do p.chapter = zone end
+local ns3 = setmetatable({ Pages = { list = many, chapters = { zone }, byNpc = {}, byID = {}, byMap = {} } },
+  { __index = ns })
 assert(loadfile("Log.lua"))(ADDON, setmetatable({ OnEvent = function() end }, {
   __index = ns3, __newindex = function(_, key, value) rawset(ns3, key, value) end }))
 assert(loadfile("Journal.lua"))(ADDON, ns3)
 ns3.Journal.Toggle()
 local long = _G.ForeverFieldJournalFrame
 check(long ~= journal and long.shown and long.icon.shown and long.mark.shown, "without PlayerModel the ? icon shows")
-check(long.rows[1].index == 1 and long.rows[ns.Journal.ROWS].shown, "every row is used")
+check(long.rows[1].item.index == 1 and long.rows[ns.Journal.ROWS].shown, "every row is used")
 long.list:Fire("OnMouseWheel", -1)
-check(long.rows[1].index == 4, "the wheel scrolls the list")
+check(long.rows[1].item.index == 4, "the wheel scrolls the list")
 long.list:Fire("OnMouseWheel", -100)
-check(long.rows[ns.Journal.ROWS].index == 40, "the list stops at its end")
+check(long.rows[ns.Journal.ROWS].item.index == 40, "the list stops at its end")
 ns3.Journal.Select(1)
-check(long.rows[1].index == 1 and long.rows[1].mark.shown, "selecting a page scrolls to it")
+check(long.rows[1].item.index == 1 and long.rows[1].mark.shown, "selecting a page scrolls to it")
 long.previous:Fire("OnClick")
-check(long.rows[ns.Journal.ROWS].index == 40 and long.rows[ns.Journal.ROWS].mark.shown, "also at the other end")
+check(long.rows[ns.Journal.ROWS].item.index == 40 and long.rows[ns.Journal.ROWS].mark.shown, "also at the other end")
 world.noModel = false
+
+-- Every image the journal asks for is in the Textures folder. The game shows
+-- a missing one as a green square.
+local images, shipped = 0, {}
+for _, name in ipairs(TEXTURE_FILES or {}) do shipped[name] = true end
+for path in pairs(artUsed) do
+  images = images + 1
+  local name = path:match("^Interface\\AddOns\\ForeverFieldJournal\\Textures\\(%w+)$")
+  check(name, "an image outside the addon's folder: " .. path)
+  check(not TEXTURE_FILES or shipped[tostring(name) .. ".blp"], "a missing image: " .. path)
+end
+check(images == 4, "the journal uses its four images, got " .. images)
 
 ---------------------------------------------------------------------------
 -- The minimap button
