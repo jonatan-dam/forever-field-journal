@@ -136,10 +136,20 @@ function Mock:SetCreature(id)
   assert(type(id) == "number" and id >= 1 and id == math.floor(id), "SetCreature needs an NPC ID")
   self.creature = id
   self.asked = (self.asked or 0) + 1
-  if not world.slowModel then self:Fire("OnModelLoaded") end
+  if not world.slowModel then self:Load() end
 end
-function Mock:GetDisplayInfo() return self.creature and 1234 or 0 end
-function Mock:ClearModel() self.creature = nil end
+-- The client has the model: it gets its display ID, loses its light (a load
+-- may reset it) and announces it, unless `silent`.
+function Mock:Load(silent)
+  self.display, self.light = 1000 + self.creature, nil
+  if not silent then self:Fire("OnModelLoaded") end
+end
+function Mock:GetDisplayInfo() return self.display or 0 end
+-- The display ID stays if world.staleDisplay is set.
+function Mock:ClearModel()
+  self.creature = nil
+  if not world.staleDisplay then self.display = nil end
+end
 function Mock:SetLight(enabled, light, ...)
   assert(type(enabled) == "boolean", "SetLight: enabled must be a boolean")
   if type(light) ~= "table" then error("Usage: self:SetLight(enabled, light)") end
@@ -176,18 +186,6 @@ function time() return clock end
 function date(format, t)
   assert(type(format) == "string" and type(t) == "number", "date needs a format and a time")
   return "DATE" .. t
-end
--- Timers run when a test says so.
-local timers = {}
-C_Timer = { After = function(seconds, fn)
-  assert(type(seconds) == "number" and type(fn) == "function", "C_Timer.After needs seconds and a function")
-  timers[#timers + 1] = fn
-end }
-local function runTimers()
-  local due = timers
-  timers = {}
-  for _, fn in ipairs(due) do fn() end
-  return #due
 end
 local sounds = 0
 SOUNDKIT = { IG_ABILITY_PAGE_TURN = 836 }
@@ -558,7 +556,7 @@ check(report.panels.lightPositional.calls.SetLight[1] == "error", "the positiona
 check(panels[1].model.light == nil, "the normal panel keeps its light")
 local fogModel = panels[4].model
 check(fogModel.fog and fogModel.fog[1] == 0 and fogModel.fogNear == 0 and fogModel.fogFar < 1, "black fog close in")
-check(report.panels.normal.loaded == true and report.panels.normal.displayID == 1234, "model load and display ID saved")
+check(report.panels.normal.loaded == true and report.panels.normal.displayID == 1299, "model load and display ID saved")
 check(panels[2].status.text:find("SetLight: |cff40ff40present"), "panel says the method is present")
 check(panels[5].icon.texture == "Interface\\Icons\\Ability_Hunter_Pet_Wolf", "the fallback shows the family icon")
 check(logged("Methods missing: none", m), "chat says no method is missing")
@@ -736,33 +734,90 @@ check(not journal.lit.shown and journal.icon.shown and not journal.mark.shown, "
 modelMissing = {}
 
 -- A model that is slow to load: the icon shows, and the client is asked again.
-world.slowModel, timers = true, {}
+local dark, lit = journal.dark, journal.lit
+local function tick(seconds) journal:Fire("OnUpdate", seconds or 0.02) end
+local function loading() return journal.icon.shown and journal.mark.shown and dark.shown end
+world.slowModel = true
 select("dunmorogh-rabbit")
-local dark = journal.dark
 local asked = dark.asked
-check(journal.icon.shown and journal.mark.shown and dark.shown, "the ? icon shows while the model loads")
-check(runTimers() == 1 and dark.asked == asked + 1, "the client is asked again")
-dark.light = nil
+check(loading(), "the ? icon shows while the model loads")
+tick(1)
+check(dark.asked == asked, "the client is not asked again at once")
+tick(2)
+check(dark.asked == asked + 1 and loading(), "after a while it is")
 dark:Fire("OnModelLoaded")
-check(dark.light and not journal.icon.shown and not journal.mark.shown, "once loaded it is darkened and the icon goes")
-runTimers()
-check(dark.asked == asked + 1 and #timers == 0, "a loaded model is not asked for again")
+check(loading(), "a load without a model does not count")
+dark:Load()
+check(dark.light and dark.shown and not journal.icon.shown and not journal.mark.shown,
+  "once loaded it is darkened and the icon goes")
+tick(10)
+check(dark.asked == asked + 1, "a loaded model is not asked for again")
+
+-- A load the client does not announce is noticed, and never stays lit.
 select("dunmorogh-leper-gnome")
+dark:Load(true)
+check(dark.light == nil and loading(), "an unannounced load")
+tick()
+check(dark.light and not journal.icon.shown and not journal.mark.shown, "is darkened and counts on the next frame")
+dark.light = nil
+tick()
+check(dark.light ~= nil, "a loaded silhouette is kept dark too")
+
+-- From one locked page to another: the first one's late load, or the display
+-- ID it left behind, is not taken for the second one's model.
+select("dunmorogh-wendigo")
+select("dunmorogh-rabbit")
+dark:Fire("OnModelLoaded")
+check(loading(), "a late load of the page before does not count")
+dark:Load()
+world.staleDisplay = true
+select("dunmorogh-leper-gnome")
+tick()
+check(dark.display == 1721 and loading(), "a stale display ID does not count")
+world.staleDisplay = false
+
+select("dunmorogh-frostmane-troll")
 asked = dark.asked
-for _ = 1, 20 do runTimers() end
+for _ = 1, 20 do tick(3) end
 check(dark.asked == asked + 4, "five tries at most, got " .. dark.asked - asked + 1)
+dark:Load(true)
+tick()
+check(dark.light and not journal.icon.shown, "a load after the last try still counts")
+
 select("dunmorogh-rabbit")
 select(BOAR)
 asked = dark.asked
-runTimers()
+tick(3)
 check(dark.asked == asked, "a page turned away from is not asked for")
 dark:Fire("OnModelLoaded")
-check(journal.icon.shown, "a late load of another page's model changes nothing")
-slash("")
-asked = journal.lit.asked
-runTimers()
-check(not journal.shown and journal.lit.asked == asked and #timers == 0, "/fj closes the journal, and a closed one asks nothing")
+check(journal.icon.shown and lit.light == nil, "a late load of another page's model changes nothing")
 world.slowModel = false
+
+-- A load that fails to darken hides the model, even if it worked before.
+select("dunmorogh-rabbit")
+modelMissing = { SetLight = true }
+tick()
+check(not dark.shown and loading() == false and journal.icon.shown and journal.mark.shown, "it can be hidden later on too")
+modelMissing = {}
+dark:Load()
+tick()
+check(not dark.shown and journal.icon.shown, "and stays hidden")
+
+-- Dragging turns the model; another page starts facing front again.
+select("dunmorogh-rabbit")
+cursorX = 0
+journal.box:Fire("OnMouseDown")
+cursorX = 50
+journal.box:Fire("OnUpdate")
+journal.box:Fire("OnMouseUp")
+check(dark.facing == 1, "dragging turns the model")
+dark.facing = 0
+dark:Load()
+check(dark.facing == 1, "a load keeps the facing")
+select(BOAR)
+check(lit.facing == 0, "the next page faces front")
+slash("")
+check(not journal.shown, "/fj closes the journal")
 
 -- Damaged saved pages: a wrong entry is locked, wrong fields are left out.
 ns.db.pages = {

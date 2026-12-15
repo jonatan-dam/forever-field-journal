@@ -85,16 +85,19 @@ local function Point(x, y, z)
 end
 
 -- Turns a model into a black silhouette: the way that works in Forever.
--- Returns what Call returns. The journal uses it too.
+-- Returns what Call returns. The journal uses it too, on every frame, so the
+-- light is made once.
+local noLight
 function Model.Darken(model)
-  return Call(model, "SetLight", true, {
+  noLight = noLight or {
     omnidirectional = false,
     point = Point(0, 0, -1),
     ambientIntensity = 0,
     ambientColor = Black(),
     diffuseIntensity = 0,
     diffuseColor = Black(),
-  })
+  }
+  return Call(model, "SetLight", true, noLight)
 end
 
 -- The ways to darken a model. Each returns the calls it made and their results.

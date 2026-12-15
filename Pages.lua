@@ -70,7 +70,7 @@ Pages.list = {
     id = "dunmorogh-rockjaw-trogg", title = "Rockjaw Trogg", zone = "Dun Morogh",
     npcs = { 707, 724, 1115, 1116, 1117, 1118, 1718 }, model = 707,
     hint = "Wherever dwarves have dug, something has dug back. Try the first valley, or the eastern quarry.",
-    note = "I offered it a biscuit. It offered me a rock. By its own lights, I believe that was generous.",
+    note = "I offered it a biscuit. It offered me a stone. By its own lights, I believe that was generous.",
   },
   {
     id = "dunmorogh-frostmane-troll", title = "Frostmane Troll", zone = "Dun Morogh",

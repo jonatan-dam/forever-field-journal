@@ -5,6 +5,8 @@ local ns = {}
 assert(loadfile("Pages.lua"))("ForeverFieldJournal", ns)
 local Pages = ns.Pages
 
+local PLACE_WORDS = { snow = true, winter = true, ice = true, black = true }
+
 local failures, checks = 0, 0
 local function check(cond, msg)
   checks = checks + 1
@@ -39,11 +41,14 @@ for _, page in ipairs(Pages.list) do
   end
   check(hasModel, id .. ": the silhouette is one of its creatures")
 
-  -- The hint and note show while the page is locked. Words that only place
-  -- the creature ("winter", "snow") may be used; the last word is its kind.
-  local kind = page.title:lower():match("(%a+)$")
+  -- The hint and note show while the page is locked, so they use no word of
+  -- the title or family, except those that only describe the place.
   local words = (page.hint .. " " .. page.note):lower()
-  check(not words:find("%f[%a]" .. kind), id .. ": the hint and note do not say " .. kind)
+  for word in (page.title .. " " .. (page.family or "")):lower():gmatch("%a+") do
+    if not PLACE_WORDS[word] then
+      check(not words:find("%f[%a]" .. word), id .. ": the hint and note do not say " .. word)
+    end
+  end
 end
 
 print(failures == 0 and ("pages test passed (%d checks)"):format(checks) or (failures .. " pages failures"))

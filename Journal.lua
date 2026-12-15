@@ -43,51 +43,91 @@ end
 -- Two models, because nothing is known about giving a model its normal light
 -- back: `dark` only ever shows silhouettes, `lit` is never darkened. The "?"
 -- icon lies behind them and shows until a model has loaded.
+--
+-- frame.model is the state of the model on show:
+--   shown    the model frame in use; nil without one, or once given up on
+--   npcID    the creature asked for
+--   ready    whether it has loaded
+--   called   whether OnModelLoaded fired for it
+--   before   the display ID the frame had before asking, which may be stale
+--   tries, waited   how often it was asked for, and seconds since the last time
+--   facing   how far the player has turned it
 
-local function GiveUp(model)
-  model:Hide()
-  frame.model.ready, frame.model.shown = true, nil -- no more tries, and a late load is ignored
+local function GiveUp()
+  local state = frame.model
+  if state.shown == frame.dark then frame.mark:Show() end
+  state.shown:Hide()
+  state.shown = nil
   frame.icon:Show()
-  if model == frame.dark then frame.mark:Show() end
 end
 
--- Darkens the silhouette model. False if that failed: it must not be shown
--- then, as it would give the creature away.
-local function KeepDark(model)
+-- Darkens the model if it is the silhouette. False if that failed: it must
+-- not be shown then, as it would give the creature away.
+local function KeepDark()
+  local model = frame.model.shown
   if model ~= frame.dark or ns.Model.Darken(model) == "ok" then return true end
-  GiveUp(model)
+  GiveUp()
   return false
 end
 
-local function OnModelLoaded(model)
-  if model ~= frame.model.shown then return end
-  -- The light may be reset when the model loads.
-  if not KeepDark(model) then return end
-  frame.model.ready = true
+-- The model's display ID, or 0 while it has none.
+local function DisplayID(model)
+  local ok, id = pcall(model.GetDisplayInfo, model)
+  if ok and ns.Readable(id) and type(id) == "number" then return id end
+  return 0
+end
+
+-- OnModelLoaded alone is not trusted: other Forever addons look at the
+-- display ID too. Without the callback the ID must also be a new one, because
+-- a cleared model may still report its last.
+local function CheckLoaded()
+  local state = frame.model
+  if state.ready or not state.shown then return end
+  local id = DisplayID(state.shown)
+  if id <= 0 or not (state.called or id ~= state.before) then return end
+  state.ready = true
   frame.icon:Hide()
   frame.mark:Hide()
 end
 
--- Asks for the creature's model, and again later while it has not loaded.
--- `request` tells a newer page's model from this one.
-local function Load(model, npcID, request, try)
-  if not KeepDark(model) then return end
-  if Call(model, "SetCreature", npcID) ~= "ok" then return GiveUp(model) end
-  if not KeepDark(model) then return end
-  Call(model, "SetFacing", frame.model.facing)
-  if frame.model.ready or try >= MAX_TRIES or not (C_Timer and C_Timer.After) then return end
-  C_Timer.After(RETRY_SECONDS, function()
-    if frame.model.request == request and not frame.model.ready and frame:IsShown() then
-      Load(model, npcID, request, try + 1)
-    end
-  end)
+local function OnModelLoaded(model)
+  local state = frame.model
+  if model ~= state.shown or not KeepDark() then return end -- loading may reset the light
+  Call(model, "SetFacing", state.facing)
+  state.called = true
+  CheckLoaded()
+end
+
+-- Asks the client for the creature. The model may load at once, or later.
+local function Ask()
+  local state = frame.model
+  local model = state.shown
+  state.tries, state.waited = state.tries + 1, 0
+  if not KeepDark() then return end
+  if Call(model, "SetCreature", state.npcID) ~= "ok" then
+    if state.shown then GiveUp() end
+    return
+  end
+  if not state.shown or not KeepDark() then return end
+  Call(model, "SetFacing", state.facing)
+  CheckLoaded()
+end
+
+-- Runs each frame while the window is open. The silhouette is darkened every
+-- time, so a load the client does not announce cannot light it up.
+local function UpdateModel(elapsed)
+  local state = frame.model
+  if not state.shown or not KeepDark() then return end
+  CheckLoaded()
+  if state.ready or state.tries >= MAX_TRIES then return end
+  state.waited = state.waited + elapsed
+  if state.waited >= RETRY_SECONDS then Ask() end
 end
 
 local function ShowModel(page, entry)
   local state = frame.model
   local model, other = frame.lit, frame.dark
   if not entry then model, other = other, model end
-  state.request, state.ready, state.shown = state.request + 1, false, model
 
   frame.icon:SetTexture(ns.Model.FamilyIcon(page.family))
   local shade = entry and 1 or 0.2
@@ -99,10 +139,13 @@ local function ShowModel(page, entry)
     Call(other, "ClearModel")
     other:Hide()
   end
+  state.shown, state.npcID = model, entry and entry.npcID or page.model
+  state.ready, state.called, state.tries, state.facing = false, false, 0, 0
   if not model then return end
   Call(model, "ClearModel")
+  state.before = DisplayID(model)
   model:Show()
-  Load(model, entry and entry.npcID or page.model, state.request, 1)
+  Ask()
 end
 
 ---------------------------------------------------------------------------
@@ -251,6 +294,7 @@ local function CreatePage(f)
   f.zone:SetPoint("TOP", 0, -40)
 
   local box = CreateFrame("Frame", nil, pane)
+  f.box = box
   box:SetSize(MODEL_W, MODEL_H)
   box:SetPoint("TOP", 0, -56)
   f.icon = box:CreateTexture(nil, "ARTWORK")
@@ -259,7 +303,7 @@ local function CreatePage(f)
   f.mark = box:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
   f.mark:SetPoint("CENTER", f.icon, "CENTER", 0, 0)
   f.mark:SetText("?")
-  f.model = { request = 0, ready = false, facing = 0 }
+  f.model = { ready = false, called = false, tries = 0, waited = 0, facing = 0 }
   f.lit, f.dark = CreateModel(box), CreateModel(box)
   ns.Model.EnableTurning(box, function(delta)
     f.model.facing = f.model.facing + delta
@@ -326,6 +370,9 @@ local function CreateWindow()
   f.next = Turn("Next", -SIDE, 1)
   f.previous = Turn("Previous", -SIDE - 94, -1)
 
+  f:SetScript("OnUpdate", function(_, elapsed)
+    UpdateModel(elapsed)
+  end)
   -- A hidden model may drop its creature, so the page is filled on each show.
   f:SetScript("OnShow", function()
     local ok, err = pcall(Refresh)
