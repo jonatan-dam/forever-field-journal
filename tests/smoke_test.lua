@@ -1214,6 +1214,17 @@ slash("")
 check(ns.Log.Count("account") == 1 and journal.pageTitle.text == "Crag Boar", "a damaged entry still opens its page")
 check(journal.lit.creature == ns.Pages.byID[BOAR].model and journal.kind.text == "" and journal.logged.text == "Logged",
   "its wrong fields are left out")
+
+-- A creature that has moved to another page since it was met: its old page stays
+-- filled in, but does not put the creature's name under another one's model.
+local OLD, NEW = "wetlands-highland-spider", "wetlands-fen-creeper"
+ns.db.pages[OLD] = { npcID = 260808, name = "Highland Horror", time = 6600, zone = "Wetlands" }
+select(OLD)
+check(journal.pageTitle.text == "Highland Spider" and journal.lit.creature == ns.Pages.byID[OLD].model
+  and journal.kind.text == "", "a moved creature's name leaves its old page")
+check(journal.logged.text:find("Wetlands", 1, true), "which stays filled in, with its zone")
+check(not ns.Log.Entry("account", ns.Pages.byID[NEW]), "and its new page is still to be found")
+ns.db.pages[OLD] = nil
 slash("")
 
 -- More pages than rows, and a client without PlayerModel: a second copy of
