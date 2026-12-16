@@ -54,15 +54,22 @@ function Log.Count(scope, chapter)
   return filled, #pages
 end
 
--- The page of the targeted creature, and its NPC ID; nil for anything else. A
--- tamed creature has a Pet GUID, so a hunter's pet does not count. Neither
--- does a corpse: the creature has to be met alive.
-local function TargetPage()
-  local guid = Read(UnitGUID, "target")
-  if IsMarker(guid) then return nil end
+-- The page of the creature with a GUID that is not hidden, and its NPC ID; nil
+-- for anything else. A tamed creature has a Pet GUID, so a hunter's pet does
+-- not count.
+function Log.PageOf(guid)
   local kind, npcID = ns.GUID.Parse(guid)
   if kind ~= "Creature" and kind ~= "Vehicle" then return nil end
   local page = ns.Pages.byNpc[npcID]
+  if page then return page, npcID end
+end
+
+-- The same for the target. A corpse does not count: the creature has to be
+-- met alive.
+local function TargetPage()
+  local guid = Read(UnitGUID, "target")
+  if IsMarker(guid) then return nil end
+  local page, npcID = Log.PageOf(guid)
   if not page or Read(UnitIsDead, "target") == true then return nil end
   return page, npcID
 end
@@ -100,4 +107,7 @@ ns.OnEvent("PLAYER_TARGET_CHANGED", function()
   ns.Print(("%s: %s (%s, %d of %d). Type /fj to read it."):format(
     new.account and "new page" or "new page for this character", page.title, page.chapter.title, filled, total))
   ns.Journal.OnNewPage(page, new)
+  ns.Tooltip.OnNewPage(page)
+  -- The open journal turns to the page itself.
+  if not ns.Journal.IsOpen() then ns.Notice.Show(page, new, filled, total) end
 end)

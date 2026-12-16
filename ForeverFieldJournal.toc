@@ -18,4 +18,6 @@ Probe.lua
 Model.lua
 Log.lua
 Journal.lua
+Notice.lua
+Tooltip.lua
 MinimapButton.lua

@@ -1,0 +1,88 @@
+-- The notice: a slip of paper that shows for a few seconds when a page is
+-- filled in while the journal is closed, with the creature's name and how much of the chapter is done.
+-- /fj notice turns it off or on again; the line in chat stays either way.
+--
+-- Display only: a plain frame that takes no clicks, so it is never in the way
+-- in a fight. Nothing secure, nothing that touches action bars.
+local ADDON, ns = ...
+
+local Notice = {}
+ns.Notice = Notice
+
+-- The slip is drawn for this size by tools/render-book.js.
+local WIDTH, HEIGHT = 340, 85
+local TOP = -150 -- from the top of the screen, below the game's own messages
+local TEXT_W = 290
+local FADE_IN, STAY, FADE_OUT = 0.25, 4, 1 -- in seconds
+local INK, FADED = { 0.22, 0.13, 0.06 }, { 0.45, 0.34, 0.22 } -- as in the journal
+
+local frame
+
+-- How strong the notice is, so many seconds after it came: nil once it is over.
+local function Strength(seconds)
+  if seconds < FADE_IN then return seconds / FADE_IN end
+  local left = FADE_IN + STAY + FADE_OUT - seconds
+  if left <= 0 then return nil end
+  return math.min(1, left / FADE_OUT)
+end
+
+local function OnUpdate(self, elapsed)
+  self.seconds = self.seconds + elapsed
+  local strength = Strength(self.seconds)
+  if strength then self:SetAlpha(strength) else self:Hide() end
+end
+
+local function Create()
+  local f = CreateFrame("Frame", nil, UIParent)
+  f:SetSize(WIDTH, HEIGHT)
+  f:SetPoint("TOP", UIParent, "TOP", 0, TOP)
+  f:SetFrameStrata("HIGH")
+  f:EnableMouse(false)
+  f:Hide()
+  local paper = f:CreateTexture(nil, "BACKGROUND")
+  paper:SetAllPoints()
+  paper:SetTexture("Interface\\AddOns\\" .. ADDON .. "\\Textures\\Slip")
+
+  local function Line(font, color, y)
+    local text = f:CreateFontString(nil, "OVERLAY", font)
+    text:SetPoint("TOP", 0, -y)
+    text:SetWidth(TEXT_W)
+    text:SetWordWrap(false)
+    text:SetTextColor(color[1], color[2], color[3])
+    text:SetShadowColor(0, 0, 0, 0)
+    return text
+  end
+  f.kind = Line("GameFontNormalSmall", FADED, 16)
+  f.title = Line("GameFontNormalLarge", INK, 30)
+  f.count = Line("GameFontNormalSmall", FADED, 52)
+  f:SetScript("OnUpdate", OnUpdate)
+  return f
+end
+
+-- Shows that a page was filled in. `new` says in which journals, as
+-- Log.Target gives it; `filled` of `total` is the count of its chapter. A
+-- notice still on show is replaced.
+function Notice.Show(page, new, filled, total)
+  if ns.db.noticeHidden then return end
+  frame = frame or Create()
+  local kind = page.rare and "New page, a rare one" or "New page"
+  if not new.account then kind = "New page for this character" end
+  frame.kind:SetText(kind)
+  frame.title:SetText(page.title)
+  frame.count:SetText(("%s, %d of %d"):format(page.chapter.title, filled, total))
+  frame.seconds = 0
+  frame:SetAlpha(0)
+  frame:Show()
+end
+
+-- Puts the notice away, as when the journal is opened to read the page.
+function Notice.Hide()
+  if frame then frame:Hide() end
+end
+
+ns.AddCommand("notice", "/fj notice - turn the notice for a new page off or on", function()
+  ns.db.noticeHidden = not ns.db.noticeHidden
+  if ns.db.noticeHidden then Notice.Hide() end
+  ns.Print(ns.db.noticeHidden and "no notice for new pages, only a line in chat. /fj notice turns it on again."
+    or "new pages show a notice.")
+end)

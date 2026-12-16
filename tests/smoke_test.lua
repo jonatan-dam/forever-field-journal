@@ -113,6 +113,10 @@ function Mock:SetText(text)
   self.text = text
 end
 function Mock:GetText() return self.text end
+function Mock:SetAlpha(alpha)
+  assert(type(alpha) == "number" and alpha >= 0 and alpha <= 1, "SetAlpha needs 0 to 1")
+  self.alpha = alpha
+end
 function Mock:GetStringWidth() return 6 * #self.text end
 function Mock:EnableMouse(on) self.mouse = on end
 local ANCHORS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true, RIGHT = true,
@@ -226,7 +230,25 @@ function GameTooltip:SetOwner(owner, anchor)
   assert(owner and anchor == "ANCHOR_LEFT")
   self.lines = {}
 end
-function GameTooltip:AddLine(text) self.lines[#self.lines + 1] = text end
+function GameTooltip:AddLine(text, r, g, b)
+  assert(type(text) == "string" and r and g and b, "AddLine needs a text and a color")
+  self.lines[#self.lines + 1] = text
+  _G["GameTooltipTextLeft" .. #self.lines]:SetText(text)
+end
+function GameTooltip:NumLines() return #self.lines end
+for i = 1, 8 do NewObject("FontString", "GameTooltipTextLeft" .. i) end
+function GameTooltip:HookScript(event, fn)
+  assert(event == "OnTooltipCleared", "unknown tooltip script " .. event)
+  self.cleared = fn
+end
+function GameTooltip:IsForbidden() return self.forbidden or false end
+function GameTooltip:GetUnit() return self.unitName, self.unit end
+Enum = { TooltipDataType = { Unit = 2 } }
+local tooltipCalls = {}
+TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn)
+  assert(kind == 2, "the tooltip line is for units")
+  tooltipCalls[#tooltipCalls + 1] = fn
+end }
 function GameTooltip:Show() self.shown = true end
 function GameTooltip:Hide() self.shown = false end
 
@@ -247,7 +269,12 @@ function UnitExists(unit) return unit == "target" and target.exists or nil end
 function UnitIsDead(unit) assert(unit == "target") return target.dead or false end
 function UnitPlayerControlled() return target.controlled end
 function UnitIsPlayer() return target.isPlayer end
-function UnitGUID(unit) assert(unit == "target") return target.guid end
+local mouseoverGUID
+function UnitGUID(unit)
+  if unit == "mouseover" then return mouseoverGUID end
+  assert(unit == "target")
+  return target.guid
+end
 function UnitName() return target.name end
 function UnitCreatureType() return target.creatureType end
 function UnitCreatureFamily()
@@ -294,7 +321,8 @@ for _, file in ipairs(rootFiles or {}) do
   assert(position[file], file .. " is not in the toc")
 end
 local ORDER = { "GUID.lua", "Core.lua", "Pages.lua", "PagesEasternKingdoms.lua", "PagesKalimdor.lua",
-  "PagesAcrossTheSea.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua", "MinimapButton.lua" }
+  "PagesAcrossTheSea.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua", "Notice.lua", "Tooltip.lua",
+  "MinimapButton.lua" }
 for i, file in ipairs(ORDER) do
   assert(position[file], "the toc lacks " .. file)
   assert(i == 1 or position[ORDER[i - 1]] < position[file], "toc load order: " .. file)
@@ -708,6 +736,24 @@ check(page and page.npcID == 708 and page.time == 5000 and page.name == "Small C
   "a creature with a page is logged with its ID, time, name and zone")
 check(logged("new page: Crag Boar %(Dun Morogh, 1 of " .. IN_DUN_MOROGH .. "%)", m) and sounds == 1, "a new page is announced, got " .. since(m))
 
+-- The notice: it comes, stays a while and goes by itself.
+local notice
+for _, f in ipairs(frames) do
+  if f.kind and type(f.kind) == "table" and f.count and f.title then notice = f end
+end
+check(notice and notice.shown and notice.mouse == false, "a new page shows a notice that takes no clicks")
+check(notice.title.text == "Crag Boar" and notice.kind.text == "New page"
+  and notice.count.text == "Dun Morogh, 1 of " .. IN_DUN_MOROGH, "with its name and the count, got " .. notice.count.text)
+check(notice.alpha == 0, "it starts unseen")
+notice:Fire("OnUpdate", 0.125)
+check(notice.alpha == 0.5, "fades in")
+notice:Fire("OnUpdate", 2)
+check(notice.alpha == 1 and notice.shown, "stays")
+notice:Fire("OnUpdate", 2.625)
+check(math.abs(notice.alpha - 0.5) < 0.001, "fades out, got " .. notice.alpha)
+notice:Fire("OnUpdate", 1)
+check(not notice.shown, "and is gone")
+
 local mine = ns.charDb.pages and ns.charDb.pages[BOAR]
 check(mine and mine ~= page and mine.npcID == 708 and mine.time == 5000, "the character's journal has it too")
 
@@ -729,6 +775,17 @@ fire("PLAYER_TARGET_CHANGED")
 check(countsAre(1, 1) and ns.charDb.pages[BOAR].npcID == 1125 and ns.charDb.pages[BOAR].time == 6000
   and ns.db.pages[BOAR] == page and page.npcID == 708, "it logs its own first meeting")
 check(logged("new page for this character: Crag Boar %(Dun Morogh, 1 of " .. IN_DUN_MOROGH .. "%)", m), "and says so, got " .. since(m))
+check(notice.shown and notice.alpha == 0 and notice.kind.text == "New page for this character", "so does the notice")
+m = slash("notice")
+check(ns.db.noticeHidden == true and not notice.shown and logged("no notice", m), "/fj notice hides it")
+ns.Notice.Show(ns.Pages.byID[BOAR], { account = true }, 1, 2)
+check(not notice.shown, "and keeps it away")
+m = slash("notice")
+check(ns.db.noticeHidden == false and logged("show a notice", m), "/fj notice turns it on again")
+ns.Notice.Show(ns.Pages.byID["elwynnforest-mother-fang"], { account = true }, 1, 2)
+check(notice.shown and notice.kind.text == "New page, a rare one", "a rare page says so")
+notice:Fire("OnUpdate", 60)
+check(not notice.shown, "a long wait between frames ends it too")
 ns.charDb = firstCharacter
 ns.Journal.ShowTab("account")
 
@@ -753,8 +810,10 @@ local function select(id)
   end
 end
 check(_G.ForeverFieldJournalFrame == nil, "the window is not made before it is needed")
+check(notice.shown, "the last new page's notice is still up")
 m = slash("")
 local journal = _G.ForeverFieldJournalFrame
+check(not notice.shown, "opening the journal puts the notice away")
 check(journal and journal.shown and #output == m - 1, "/fj opens the journal")
 check(journal.pageTitle.text == "Snow Leopard", "it opens at the newest page, got " .. tostring(journal.pageTitle.text))
 check(journal.logged.text == "Logged", "a page with no known time or zone, got " .. tostring(journal.logged.text))
@@ -787,6 +846,7 @@ target = boar(1135, "Wendigo")
 fire("PLAYER_TARGET_CHANGED")
 check(journal.pageTitle.text == "Wendigo" and journal.kind.text == "" and journal.lit.creature == 1135,
   "the open journal turns to the new page")
+check(not notice.shown, "and no notice covers it")
 
 -- The two tabs: a page the account has and this character has not.
 local character, account = journal.tabs[1], journal.tabs[2]
@@ -1197,7 +1257,7 @@ for path in pairs(artUsed) do
   check(name, "an image outside the addon's folder: " .. path)
   check(not TEXTURE_FILES or shipped[tostring(name) .. ".blp"], "a missing image: " .. path)
 end
-check(images == 4, "the journal uses its four images, got " .. images)
+check(images == 5, "the journal and the notice use their five images, got " .. images)
 
 ---------------------------------------------------------------------------
 -- The minimap button
@@ -1257,6 +1317,104 @@ for _, bad in ipairs({ -5, 360, 0 / 0, 1 / 0 }) do
   ns.db.minimapAngle = bad
   ns.MinimapButton.Update()
   check(ns.db.minimapAngle == 200, "a damaged angle is reset: " .. tostring(bad))
+end
+
+---------------------------------------------------------------------------
+-- The tooltip line
+---------------------------------------------------------------------------
+
+-- What the line says on the tooltip of a creature, or nil without one.
+local function tip(data)
+  GameTooltip.lines = {}
+  if GameTooltip.cleared then GameTooltip.cleared() end
+  for _, fn in ipairs(tooltipCalls) do fn(GameTooltip, data) end
+  check(#GameTooltip.lines <= 1, "the line is there once")
+  return GameTooltip.lines[1]
+end
+local function guidOf(npcID, kind) return ("%s-0-4372-0-21-%d-00003A5E2F"):format(kind or "Creature", npcID) end
+check(#tooltipCalls > 0 and GameTooltip.cleared, "the line is set up at login")
+do
+  local accountPages, characterPages = ns.db.pages, ns.charDb.pages
+  local output0, filled = #output, { [BOAR] = { npcID = 1125 } }
+  ns.db.pages, ns.charDb.pages = nil, nil
+  local RABBIT = "dunmorogh-rabbit"
+  local text = tip({ guid = guidOf(721) })
+  check(text == "Not in your field journal yet", "a creature not met yet, got " .. tostring(text))
+  check(ns.db.pages == nil and ns.charDb.pages == nil and #output == output0, "pointing at it fills in nothing")
+  ns.db.pages = filled
+  check(tip({ guid = guidOf(1125) }) == "Not in this character's field journal yet", "met by another character")
+  ns.charDb.pages = filled
+  check(tip({ guid = guidOf(708) }) == "In your field journal", "met, as one of its kind")
+  check(tip({ guid = guidOf(721) }) == "Not in your field journal yet" and not ns.Log.Entry("account", ns.Pages.byID[RABBIT]),
+    "another creature is not")
+
+  -- Without a line: no page, not a creature, or hidden.
+  for name, data in pairs({ ["a creature without a page"] = { guid = guidOf(299) }, ["a pet"] = { guid = guidOf(1125, "Pet") },
+    ["a player"] = { guid = "Player-970-0002FD64" }, ["a bad GUID"] = { guid = 5 }, ["a hidden GUID"] = { guid = HIDDEN },
+    ["no unit"] = {} }) do
+    check(tip(data) == nil, "no line for " .. name)
+  end
+  check(tip(HIDDEN) == nil, "no line for hidden data")
+  local realCheck = issecrettable
+  issecrettable = function() return true end
+  check(tip({ guid = guidOf(1125) }) == nil, "no line when the data's fields are hidden")
+  issecrettable = realCheck
+
+  -- Data without a GUID: the tooltip's unit is asked.
+  GameTooltip.unitName, GameTooltip.unit, mouseoverGUID = "Crag Boar", "mouseover", guidOf(1125)
+  check(tip({}) == "In your field journal", "the unit's GUID will do")
+  mouseoverGUID = HIDDEN
+  check(tip({}) == nil, "unless it is hidden")
+  GameTooltip.unit = HIDDEN
+  check(tip({}) == nil, "or the unit is")
+  GameTooltip.unitName, GameTooltip.unit = nil, nil
+
+  -- Built again without being cleared; another tooltip; a forbidden one.
+  tip({ guid = guidOf(1125) })
+  tooltipCalls[1](GameTooltip, { guid = guidOf(1125) })
+  check(#GameTooltip.lines == 1, "a tooltip built again has no second line")
+  GameTooltip.cleared()
+  local other = { AddLine = function() error("not this one") end }
+  tooltipCalls[1](other, { guid = guidOf(1125) })
+  GameTooltip.forbidden = true
+  check(tip({ guid = guidOf(1125) }) == nil, "a forbidden tooltip is left alone")
+  GameTooltip.forbidden = nil
+
+  -- The creature is clicked while its tooltip is up: the line is put right.
+  ns.db.pages, ns.charDb.pages = nil, nil
+  local label = _G.GameTooltipTextLeft1
+  tip({ guid = guidOf(1125) })
+  target = boar()
+  fire("PLAYER_TARGET_CHANGED")
+  check(label.text == "In your field journal", "a filled page puts the tooltip right, got " .. label.text)
+  ns.db.pages, ns.charDb.pages = nil, nil
+  tip({ guid = guidOf(721) })
+  fire("PLAYER_TARGET_CHANGED")
+  check(label.text == "Not in your field journal yet", "but not another creature's")
+  ns.db.pages, ns.charDb.pages = nil, nil
+  tip({ guid = guidOf(1125) })
+  label.text = "Level 5 Beast"
+  fire("PLAYER_TARGET_CHANGED")
+  check(label.text == "Level 5 Beast", "nor a line that has become something else")
+  ns.db.pages, ns.charDb.pages = nil, nil
+  tip({ guid = guidOf(1125) })
+  label.text = HIDDEN
+  fire("PLAYER_TARGET_CHANGED")
+  check(rawequal(label.text, HIDDEN), "nor a hidden one")
+  label.text = ""
+
+  -- A new page while the notice is fading starts it again.
+  notice:Fire("OnUpdate", 5)
+  ns.Notice.Show(ns.Pages.byID[RABBIT], { account = true }, 2, 3)
+  check(notice.alpha == 0 and notice.title.text == "Rabbit", "a new notice replaces the last")
+  ns.Notice.Hide()
+  ns.db.pages, ns.charDb.pages = filled, filled
+
+  m = slash("tooltip")
+  check(ns.db.tooltipHidden == true and logged("no line", m) and tip({ guid = guidOf(1125) }) == nil, "/fj tooltip turns it off")
+  m = slash("tooltip")
+  check(ns.db.tooltipHidden == false and tip({ guid = guidOf(1125) }) ~= nil, "and on again")
+  ns.db.pages, ns.charDb.pages = accountPages, characterPages
 end
 
 ---------------------------------------------------------------------------
