@@ -115,7 +115,7 @@ The user's in-game test on 2026-12-15 answered the two questions the test addon 
 
 Still unknown:
 
-- Whether identity is readable in instances, and for elites, rares and bosses. ShadowedUnitFrames (a Forever addon) checks `issecretvalue(UnitGUID(unit))` before `SetUnit`, with the comment "Unit identity is classified", so some units may be hidden. Keep every secret check, and let a hidden target simply log nothing.
+- Whether identity is readable in instances, and for rares, hostile elites and bosses. ShadowedUnitFrames (a Forever addon) checks `issecretvalue(UnitGUID(unit))` before `SetUnit`, with the comment "Unit identity is classified", so some units may be hidden. Keep every secret check, and let a hidden target simply log nothing.
 
 Confirmed in Forever addons by the API scout (2026-12-15), before any in-game test here:
 
@@ -162,7 +162,7 @@ Confirmed in Forever addons by the API scout (2026-12-15), before any in-game te
 - Target identity, measured with `/fj probe auto` (2026-12-15, Dun Morogh, character level not recorded): 23 probes of 18 NPC IDs, all normal creatures, 20 out of combat and 3 in combat, none in an instance.
   - The GUID, NPC ID, name, creature type, classification, level, map and zone were readable every time. `C_Secrets.ShouldUnitIdentityBeSecret("target")` was false every time.
   - `UnitCreatureFamily` was nil for 14 of the 23, so code must accept a creature without a family.
-- More of the same with `/fj probe auto` (2026-12-16): 110 probes in Dun Morogh (29 in combat) and 16 in Riverglades (4 in combat, levels 36 to 40), all normal creatures outside instances. Nothing was hidden, and two characters on the account kept separate journals. Rares, elites and instances are still untested.
+- More of the same with `/fj probe auto` (2026-12-16): 110 probes in Dun Morogh (29 in combat), then 59 in Riverglades, Teldrassil, Hillsbrad Foothills, Alterac Mountains, Western Plaguelands and Arathi Highlands, all outside instances. Nothing was hidden, in combat or out, nor for two elites (friendly townspeople). Three characters, one of them new, kept separate journals, and the account had all their pages. A glowing creature (2762) filled in its page, two corpses in Arathi did not, and no hunter's pet was recorded or filled one in. Rares, hostile elites and instances are still untested.
 - Silhouette, measured with `/fj model` (2026-12-15, NPC 1125):
   - `model:SetLight(true, light)` with both intensities 0 and both colors black returned ok, and the user saw a black silhouette. `Model.Darken` in `Model.lua` has the exact table. It is called after `SetCreature` and again in `OnModelLoaded`; whether both are needed is untested.
   - The older positional form fails: `Usage: self:SetLight(enabled, light)`.
