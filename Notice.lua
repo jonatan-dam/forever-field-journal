@@ -1,5 +1,5 @@
 -- The notice: a slip of paper that shows for a few seconds when a page is
--- filled in, with the creature's name and how much of the chapter is done.
+-- filled in while the journal is closed, with the creature's name and how much of the chapter is done.
 -- /fj notice turns it off or on again; the line in chat stays either way.
 --
 -- Display only: a plain frame that takes no clicks, so it is never in the way

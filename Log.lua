@@ -107,6 +107,7 @@ ns.OnEvent("PLAYER_TARGET_CHANGED", function()
   ns.Print(("%s: %s (%s, %d of %d). Type /fj to read it."):format(
     new.account and "new page" or "new page for this character", page.title, page.chapter.title, filled, total))
   ns.Journal.OnNewPage(page, new)
+  ns.Tooltip.OnNewPage(page)
   -- The open journal turns to the page itself.
   if not ns.Journal.IsOpen() then ns.Notice.Show(page, new, filled, total) end
 end)

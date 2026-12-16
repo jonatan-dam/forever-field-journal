@@ -233,7 +233,10 @@ end
 function GameTooltip:AddLine(text, r, g, b)
   assert(type(text) == "string" and r and g and b, "AddLine needs a text and a color")
   self.lines[#self.lines + 1] = text
+  _G["GameTooltipTextLeft" .. #self.lines]:SetText(text)
 end
+function GameTooltip:NumLines() return #self.lines end
+for i = 1, 8 do NewObject("FontString", "GameTooltipTextLeft" .. i) end
 function GameTooltip:HookScript(event, fn)
   assert(event == "OnTooltipCleared", "unknown tooltip script " .. event)
   self.cleared = fn
@@ -1376,6 +1379,36 @@ do
   GameTooltip.forbidden = true
   check(tip({ guid = guidOf(1125) }) == nil, "a forbidden tooltip is left alone")
   GameTooltip.forbidden = nil
+
+  -- The creature is clicked while its tooltip is up: the line is put right.
+  ns.db.pages, ns.charDb.pages = nil, nil
+  local label = _G.GameTooltipTextLeft1
+  tip({ guid = guidOf(1125) })
+  target = boar()
+  fire("PLAYER_TARGET_CHANGED")
+  check(label.text == "In your field journal", "a filled page puts the tooltip right, got " .. label.text)
+  ns.db.pages, ns.charDb.pages = nil, nil
+  tip({ guid = guidOf(721) })
+  fire("PLAYER_TARGET_CHANGED")
+  check(label.text == "Not in your field journal yet", "but not another creature's")
+  ns.db.pages, ns.charDb.pages = nil, nil
+  tip({ guid = guidOf(1125) })
+  label.text = "Level 5 Beast"
+  fire("PLAYER_TARGET_CHANGED")
+  check(label.text == "Level 5 Beast", "nor a line that has become something else")
+  ns.db.pages, ns.charDb.pages = nil, nil
+  tip({ guid = guidOf(1125) })
+  label.text = HIDDEN
+  fire("PLAYER_TARGET_CHANGED")
+  check(rawequal(label.text, HIDDEN), "nor a hidden one")
+  label.text = ""
+
+  -- A new page while the notice is fading starts it again.
+  notice:Fire("OnUpdate", 5)
+  ns.Notice.Show(ns.Pages.byID[RABBIT], { account = true }, 2, 3)
+  check(notice.alpha == 0 and notice.title.text == "Rabbit", "a new notice replaces the last")
+  ns.Notice.Hide()
+  ns.db.pages, ns.charDb.pages = filled, filled
 
   m = slash("tooltip")
   check(ns.db.tooltipHidden == true and logged("no line", m) and tip({ guid = guidOf(1125) }) == nil, "/fj tooltip turns it off")

@@ -16,6 +16,8 @@ local DONE, MISSING = { 0.62, 0.55, 0.42 }, { 0.96, 0.80, 0.48 }
 -- Whether the tooltip on show has the line: the game can build a tooltip again
 -- without clearing it first.
 local marked = false
+-- The line itself, as { page, text, label }: label is the game's font string.
+local line
 
 -- What the line says for a page, and its color.
 function Tooltip.Text(page)
@@ -53,14 +55,29 @@ local function AddLine(tooltip, data)
   local text, color = Tooltip.Text(page)
   tooltip:AddLine(text, color[1], color[2], color[3])
   marked = true
+  local count = Read(tooltip.NumLines, tooltip)
+  local label = type(count) == "number" and _G["GameTooltipTextLeft" .. count]
+  line = label and { page = page, text = text, label = label } or nil
 end
 
--- After the other addons have had their turn, so the line comes last. It
--- cannot be taken back, so AddLine looks at the setting itself.
+-- A page was filled in just now. The creature was most likely clicked, so its
+-- tooltip is still up: the line is put right. Only while the font string still
+-- holds the line, because the game may have built the tooltip again.
+function Tooltip.OnNewPage(page)
+  if not marked or not line or line.page ~= page then return end
+  if Read(line.label.GetText, line.label) ~= line.text then return end
+  local text, color = Tooltip.Text(page)
+  line.label:SetText(text)
+  line.label:SetTextColor(color[1], color[2], color[3])
+  line.text = text
+end
+
+-- After the addons that register while they load, so the line comes below
+-- theirs. It cannot be taken back, so AddLine looks at the setting itself.
 ns.OnEvent("PLAYER_LOGIN", function()
   local kind = Enum and Enum.TooltipDataType and Enum.TooltipDataType.Unit
   if not GameTooltip or not kind or not TooltipDataProcessor or not TooltipDataProcessor.AddTooltipPostCall then return end
-  GameTooltip:HookScript("OnTooltipCleared", function() marked = false end)
+  GameTooltip:HookScript("OnTooltipCleared", function() marked, line = false, nil end)
   TooltipDataProcessor.AddTooltipPostCall(kind, function(...) ns.Try(AddLine, ...) end)
 end)
 
