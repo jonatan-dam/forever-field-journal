@@ -29,17 +29,18 @@ local function Text(value)
 end
 
 -- A copy of what a journal holds for a page, each field checked, or nil while
--- the page is locked there. npcID is always one of the page's creatures.
+-- the page is locked there. npcID is always one of the page's creatures: if the
+-- one that was met has moved to another page, it and its name are left out.
 function Log.Entry(scope, page)
   local pages = Store(scope).pages
   local saved = pages and pages[page.id]
   if type(saved) ~= "table" then return nil end
-  local npcID = saved.npcID
-  if type(npcID) ~= "number" or ns.Pages.byNpc[npcID] ~= page then npcID = page.model end
+  local npcID, name = saved.npcID, Text(saved.name)
+  if type(npcID) ~= "number" or ns.Pages.byNpc[npcID] ~= page then npcID, name = page.model, nil end
   return {
     npcID = npcID,
     time = type(saved.time) == "number" and saved.time or nil,
-    name = Text(saved.name),
+    name = name,
     zone = Text(saved.zone),
   }
 end

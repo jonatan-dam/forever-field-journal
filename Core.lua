@@ -15,7 +15,7 @@ ns.DEFAULTS = DEFAULTS
 
 -- Saved lists that must be tables; anything else is dropped at load. The
 -- first are the account's, the second the character's.
-local SAVED_TABLES = { "probe", "model", "pages" }
+local SAVED_TABLES = { "probe", "model", "check", "pages" }
 local CHAR_SAVED_TABLES = { "pages" }
 
 ---------------------------------------------------------------------------

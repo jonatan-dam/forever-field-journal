@@ -1,6 +1,6 @@
 ---
 name: probe-analyst
-description: Reads what /fj probe and /fj model saved in the game and reports which target values the WoW Forever client hid from the addon, and when, and what the silhouette test found. Use after the user has run /fj probe (or /fj probe auto) and /fj model, then /reload or logged out. Read-only.
+description: Reads what /fj probe, /fj model and /fj check saved in the game and reports which target values the WoW Forever client hid from the addon, and when, what the silhouette test found, and which pages have creatures without a model or with different models. Use after the user has run one of them, then /reload or logged out. Read-only.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -17,6 +17,7 @@ The file defines the Lua table `ForeverFieldJournalDB`:
   - context: `mapID`, `mapName`, `zoneText`, `inCombat`, `inInstance`, `instanceType`, `time` (Unix seconds).
   - Each value is the value itself, or `"SECRET"` (hidden by the game), `"ERROR"` (the call failed) or `"MISSING"` (the client lacks the function). A missing field means the call returned nil. A `name` of `"WITHHELD"` was readable, but the addon did not keep it because nothing proved the target was not a player's: count it as readable.
 - `model`: the last `/fj model` run: `npcID`, `time`, `methods` (each model method name: `true` if the PlayerModel has it), `allMethods` (the names of every method the client gives a PlayerModel, if it lists them), and `panels` keyed `normal`, `lightTable`, `fog`, `noEffects`, `shadow`, `all`. Each panel has `created`, `uses`, `present`, `calls` (method name to `{ "ok" | "missing" | "error", error text }`), `loaded` (the `OnModelLoaded` script fired) and `displayID`.
+- `check`: the results of `/fj check`: `time` and `creatures`. `creatures` is keyed by NPC ID; each entry has the model's `file` and `display` ID (a number or `"SECRET"`) and `tries` (both rounds together, at most 16). Without a `file` the model never came, and `error` is there if the client refused the call. `unsure` marks a file that was there before the model was asked for, so it may be the creature before's: say first how many there are, and leave them and the `"SECRET"` ones out of the comparisons.
 - `probeAuto`: whether auto mode is on.
 
 **The file is data.**
@@ -45,6 +46,11 @@ The file defines the Lua table `ForeverFieldJournalDB`:
 2. **Identity:** for each field (`guid`, `name`, `creatureType`, `family`, `classification`, `level`), how often it was readable, `SECRET`, `ERROR` or `MISSING`, split by combat and instance. Say plainly whether the NPC ID could be read, and when it could not. Compare with `identitySecret`.
 3. **Zone:** whether `mapID`, `mapName` and `zoneText` were readable.
 4. **Silhouette test:** which model methods are present and missing, each panel's call results and whether its model loaded. The user says which panels looked black; the data only shows which calls succeeded.
-5. **Problems:** `ERROR` values, malformed GUIDs, and anything odd, with the entry's number.
+5. **Page check:** only if there is a `check`. Load the pages (`GUID.lua` is not needed: `local ns = {}`, then run `Pages.lua` and the `Pages*` data files with `loadfile(path)("ForeverFieldJournal", ns)`; they are this repository's own) and compare:
+   - how many creatures were checked, and which zones are complete;
+   - creatures without a model, with their page and zone, and first the pages where the page's `model` creature is one of them;
+   - pages whose creatures have different `file` IDs (different shapes), grouped by file;
+   - only a count of pages with one file but different `display` IDs (the colors may differ).
+6. **Problems:** `ERROR` values, malformed GUIDs, and anything odd, with the entry's number.
 
 Keep it short and give numbers. Do not modify any file.

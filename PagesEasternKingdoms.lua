@@ -1052,7 +1052,7 @@ Pages.Add({
     },
     {
       id = "wetlands-fen-creeper", title = "Fen Creeper",
-      npcs = { 1039, 1040, 1041 }, model = 1040,
+      npcs = { 1039, 1040, 1041, 260808 }, model = 1040,
       hint = "In the drowned meadows, a heap of weeds is sometimes only waiting for company.",
       note = "It had a bird's nest on one shoulder, and was walking very carefully on that side.",
     },
@@ -1076,7 +1076,7 @@ Pages.Add({
     },
     {
       id = "wetlands-highland-spider", title = "Highland Spider", family = "Spider",
-      npcs = { 260803, 260804, 260808 }, model = 260803,
+      npcs = { 260803, 260804 }, model = 260803,
       hint = "Up on the heather in the middle of the fens, mind the hollows. They have been lined.",
       note = "I fell asleep on the heather and woke up in a hammock. I had not brought a hammock.",
     },
@@ -1696,13 +1696,13 @@ Pages.Add({
     },
     {
       id = "swampofsorrows-swampwalker", title = "Swampwalker",
-      npcs = { 764, 765, 766, 950, 1081 }, model = 764,
+      npcs = { 764, 765, 766, 1081 }, model = 764,
       hint = "Where the water is deepest, the trees have started to leave.",
       note = "It picked a leech from my ear with one twig. I thanked it, and it put the leech back.",
     },
     {
       id = "swampofsorrows-marsh-murloc", title = "Marsh Murloc",
-      npcs = { 747, 750, 751, 752 }, model = 747,
+      npcs = { 747, 750, 751, 752, 950 }, model = 747,
       hint = "On the southern beach, the huts are dry, the owners are not, and the cook is looking at you.",
       note = "Their oracle looked into a shell for me. He laughed, and passed the shell around.",
     },
@@ -1768,13 +1768,13 @@ Pages.Add({
     },
     {
       id = "riverglades-coyote-prowler", title = "Coyote Prowler", family = "Wolf",
-      npcs = { 259263, 259267 }, model = 259263,
+      npcs = { 259263, 259267, 268831 }, model = 259263,
       hint = "On the southern plain, the evening has a chorus, and the chorus has been near the hen house.",
       note = "It trotted beside the cart all day, looking like a dog that has read the will.",
     },
     {
       id = "riverglades-wildplains-huntress", title = "Wildplains Huntress", family = "Cat",
-      npcs = { 259054, 259055, 268831 }, model = 259055,
+      npcs = { 259054, 259055 }, model = 259055,
       hint = "Where the plain is widest, the tall grass is watching the short grass.",
       note = "He did the sleeping and she did the rest. I felt for a moment that I was back at the university.",
     },

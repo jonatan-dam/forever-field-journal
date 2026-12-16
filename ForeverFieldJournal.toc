@@ -20,4 +20,5 @@ Log.lua
 Journal.lua
 Notice.lua
 Tooltip.lua
+Check.lua
 MinimapButton.lua
