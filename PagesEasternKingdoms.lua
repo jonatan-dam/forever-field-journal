@@ -2442,9 +2442,15 @@ Pages.Add({
     },
     {
       id = "easternplaguelands-blighted-horror", title = "Blighted Horror",
-      npcs = { 8519, 8520, 8521, 8522, 8606, 8607 }, model = 8521,
+      npcs = { 8519, 8520, 8521, 8522 }, model = 8521,
       hint = "In the hollow of the fungus, the mud has been given a name and a purpose.",
       note = "It sagged towards me with something like affection.",
+    },
+    {
+      id = "easternplaguelands-living-decay", title = "Living Decay",
+      npcs = { 8606, 8607 }, model = 8606,
+      hint = "At the bottom of both great scars, whatever ran downhill has settled into a pool, and then got up again.",
+      note = "I dropped my pencil in it. It has been trying to write ever since, and I am sorry to say that it rhymes.",
     },
     {
       id = "easternplaguelands-mossflayer-troll", title = "Mossflayer Troll",

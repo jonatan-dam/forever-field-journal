@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0-beta3
+
+- Four new pages, 907 in all, for creatures that stood on the page of another kind: the Living Decay, the Deviate Coiler, the Deviate Lurker and the Bristleback Snortsnout. Pages you have filled in stay filled in; meet one of these creatures again to fill in its new page.
+
 ## 0.2.0-beta2
 
 - A slip of paper at the top of the screen shows when a page fills in while the journal is closed. `/fj notice` turns it off.
