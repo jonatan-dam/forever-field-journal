@@ -469,9 +469,21 @@ Pages.Add({
     },
     {
       id = "thebarrens-deviate-creeper", title = "Deviate Creeper",
-      npcs = { 3630, 3631, 3632, 3633, 3634, 3641 }, model = 3632,
+      npcs = { 3632, 3633, 3634 }, model = 3632,
       hint = "Above the cave of sighs, the mist smells of sleep, and what comes out of it is the wrong colour.",
       note = "I drew it as it was, and the printer has sent the plate back twice.",
+    },
+    {
+      id = "thebarrens-deviate-coiler", title = "Deviate Coiler", family = "Wind Serpent",
+      npcs = { 3630, 3631 }, model = 3630,
+      hint = "By the cave of sighs, a rope hangs in the mist, with nobody holding up either end.",
+      note = "I reached up to untie it. It had not been tied, and it did not care to be handled.",
+    },
+    {
+      id = "thebarrens-deviate-lurker", title = "Deviate Lurker",
+      npcs = { 3641 }, model = 3641,
+      hint = "In the pool above the cave of sighs, the water is keeping very still, and I advise you to do the same.",
+      note = "I skimmed a stone across, and counted three skips and a gulp.",
     },
     {
       id = "thebarrens-lakotamani", title = "Lakota'mani",
@@ -1637,9 +1649,15 @@ Pages.Add({
   pages = {
     {
       id = "shendralas-bristleback-nomad", title = "Bristleback Nomad",
-      npcs = { 253524, 253525, 253526, 253529, 263718 }, model = 253524,
+      npcs = { 253524, 253525, 253526, 263718 }, model = 253524,
       hint = "In the east of the valley, the thorns have been planted only lately, and the huts are still damp.",
       note = "They had walked all the way from the plains. I said that I had too, and we compared our feet.",
+    },
+    {
+      id = "shendralas-bristleback-snortsnout", title = "Bristleback Snortsnout", family = "Boar",
+      npcs = { 253529 }, model = 253529,
+      hint = "Among the new huts in the north-east, every scrap has been tidied away by somebody who does not use a broom.",
+      note = "They keep it as we keep dogs. It was sent to fetch me, and came back with only the trousers.",
     },
     {
       id = "shendralas-malevolent-marigold", title = "Malevolent Marigold",
