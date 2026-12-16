@@ -474,7 +474,7 @@ Pages.Add({
       note = "I drew it as it was, and the printer has sent the plate back twice.",
     },
     {
-      id = "thebarrens-deviate-coiler", title = "Deviate Coiler",
+      id = "thebarrens-deviate-coiler", title = "Deviate Coiler", family = "Wind Serpent",
       npcs = { 3630, 3631 }, model = 3630,
       hint = "By the cave of sighs, a rope hangs in the mist, with nobody holding up either end.",
       note = "I reached up to untie it. It had not been tied, and it did not care to be handled.",
@@ -1654,7 +1654,7 @@ Pages.Add({
       note = "They had walked all the way from the plains. I said that I had too, and we compared our feet.",
     },
     {
-      id = "shendralas-bristleback-snortsnout", title = "Bristleback Snortsnout",
+      id = "shendralas-bristleback-snortsnout", title = "Bristleback Snortsnout", family = "Boar",
       npcs = { 253529 }, model = 253529,
       hint = "Among the new huts in the north-east, every scrap has been tidied away by somebody who does not use a broom.",
       note = "They keep it as we keep dogs. It was sent to fetch me, and came back with only the trousers.",
