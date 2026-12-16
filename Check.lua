@@ -24,13 +24,18 @@ local MODEL_SIZE = 4
 -- Seconds from a model's arrival to reading it. It also keeps the questions to
 -- the server to some 30 a second.
 local SETTLE = 0.25
--- A creature that does not come is asked for again this often, and once more
--- after all the others, when the server has had time to answer.
-local RETRY_SECONDS, MAX_TRIES = 0.5, 8
+-- A creature that does not come is asked for again this often. After so many
+-- tries it goes to the end of the queue for a second round, which starts no
+-- sooner than REST_SECONDS later, so the server has time to answer.
+local RETRY_SECONDS, MAX_TRIES, REST_SECONDS = 0.5, 8, 5
 
 local Call = ns.Model.Call
 local frame
-local run -- the check going on: { name, chapters, queue, next, total, finished }
+local unavailable -- the client cannot make a model that can be checked
+-- The check going on: { name, chapters, queue, next, total, finished, clock }.
+-- clock is the seconds since it began. A job in the queue is { npcID }, and in
+-- its second round also the `tries` it has had and when it may start (`after`).
+local run
 
 -- A whole number the model reports, 0 for none, or "SECRET" if it is hidden.
 local function ReadID(model, method)
@@ -40,26 +45,26 @@ local function ReadID(model, method)
   return type(id) == "number" and id or 0
 end
 
--- The saved results: { time, creatures = { [npcID] = entry }, uncleared }.
+-- The saved results: { time, creatures = { [npcID] = entry } }.
 -- An entry has the model's `file` and `display` and how many `tries` it took;
 -- without a file the model never came, and `error` says why if the client did.
--- `uncleared` counts the times a model kept its file when it was cleared: the
--- results cannot be trusted then.
+-- `unsure` marks a file that was already there when the model was cleared: it
+-- may be the creature before's.
 local function Results()
   local saved = ns.db.check
   if type(saved) ~= "table" or type(saved.creatures) ~= "table" then
-    saved = { creatures = {}, uncleared = 0 }
+    saved = { creatures = {} }
     ns.db.check = saved
   end
-  if type(saved.uncleared) ~= "number" then saved.uncleared = 0 end
   return saved
 end
 
 -- How the pages of some chapters came out: creatures checked, creatures
--- without a model, and pages whose creatures have different model files.
+-- without a model, pages whose creatures have different model files, and
+-- creatures whose file is hidden or unsure, which prove nothing either way.
 function Check.Summary(chapters)
   local creatures = Results().creatures
-  local checked, missing, mixed = 0, 0, 0
+  local checked, missing, mixed, unclear = 0, 0, 0, 0
   for _, chapter in ipairs(chapters) do
     for _, page in ipairs(chapter.pages) do
       local first, differ
@@ -69,6 +74,8 @@ function Check.Summary(chapters)
           checked = checked + 1
           if not entry.file then
             missing = missing + 1
+          elseif entry.unsure or entry.file == "SECRET" then
+            unclear = unclear + 1
           elseif not first then
             first = entry.file
           elseif entry.file ~= first then
@@ -79,7 +86,7 @@ function Check.Summary(chapters)
       if differ then mixed = mixed + 1 end
     end
   end
-  return checked, missing, mixed
+  return checked, missing, mixed, unclear
 end
 
 ---------------------------------------------------------------------------
@@ -92,26 +99,24 @@ local function Ask(slot)
   if result ~= "ok" then slot.error = err or result end
 end
 
--- Gives the slot the next creature in the queue, if there is one.
+-- Gives the slot the next creature in the queue, if one may start.
 local function Start(slot)
   local job = run.queue[run.next]
+  if job and job.after and run.clock < job.after then job = nil end
   slot.job = job
   if not job then return end
   run.next = run.next + 1
   slot.tries, slot.settling, slot.error = 0, nil, nil
   Call(slot.model, "ClearModel")
-  if ReadID(slot.model, "GetModelFileID") ~= 0 then
-    local results = Results()
-    results.uncleared = results.uncleared + 1
-  end
+  slot.left = ReadID(slot.model, "GetModelFileID") -- should be 0
   Ask(slot)
 end
 
 local function Finish(slot, entry)
   local job = slot.job
-  entry.tries = slot.tries
-  if not entry.file and not job.again then
-    run.queue[#run.queue + 1] = { npcID = job.npcID, again = true }
+  entry.tries = (job.tries or 0) + slot.tries
+  if not entry.file and not job.after then
+    run.queue[#run.queue + 1] = { npcID = job.npcID, tries = entry.tries, after = run.clock + REST_SECONDS }
   else
     Results().creatures[job.npcID] = entry
     run.finished = run.finished + 1
@@ -120,12 +125,13 @@ local function Finish(slot, entry)
 end
 
 local function Step(slot, elapsed)
-  if not slot.job then return Start(slot) end -- another slot may have put one back
+  if not slot.job then return Start(slot) end -- the second round may have begun
   local file = ReadID(slot.model, "GetModelFileID")
   if file ~= 0 then
     slot.settling = (slot.settling or 0) + elapsed
     if slot.settling >= SETTLE then
-      Finish(slot, { file = file, display = ReadID(slot.model, "GetDisplayInfo") })
+      local unsure = file ~= "SECRET" and file == slot.left or nil
+      Finish(slot, { file = file, display = ReadID(slot.model, "GetDisplayInfo"), unsure = unsure })
     end
     return
   end
@@ -149,12 +155,13 @@ local function Stop()
 end
 
 local function Report(name, chapters)
-  local checked, missing, mixed = Check.Summary(chapters)
-  ns.Print(("%s: %d creatures checked, %d without a model, %d pages with different models. /reload saves it.")
-    :format(name, checked, missing, mixed))
+  local checked, missing, mixed, unclear = Check.Summary(chapters)
+  ns.Print(("%s: %d creatures checked, %d without a model, %d pages with different models%s. /reload saves it.")
+    :format(name, checked, missing, mixed, unclear > 0 and (", %d unclear"):format(unclear) or ""))
 end
 
 local function Update(elapsed)
+  run.clock = run.clock + elapsed
   for _, slot in ipairs(frame.slots) do Step(slot, elapsed) end
   frame.text:SetText(("Checking %s: %d of %d creatures"):format(run.name, run.finished, run.total))
   if run.finished < run.total then return end
@@ -206,6 +213,7 @@ local function Create()
     local ok, err = pcall(Update, elapsed)
     if ok then return end
     Stop()
+    ns.Print("the check stopped because of an error.")
     ns.ReportError(err)
   end)
   return f
@@ -213,7 +221,10 @@ end
 
 -- Checks the creatures of some chapters. `name` is what to call them.
 function Check.Start(name, chapters)
-  frame = frame or Create()
+  if not frame and not unavailable then
+    frame = Create()
+    unavailable = not frame -- not tried again: frames cannot be deleted
+  end
   if not frame then
     ns.Print("this client cannot make a model that can be checked.")
     return
@@ -228,7 +239,8 @@ function Check.Start(name, chapters)
   results.time = time and time() or nil
   -- An older result must not pass for a new one if the check is stopped.
   for _, job in ipairs(queue) do results.creatures[job.npcID] = nil end
-  run = { name = name, chapters = chapters, queue = queue, next = 1, total = #queue, finished = 0 }
+  run = { name = name, chapters = chapters, queue = queue, next = 1, total = #queue, finished = 0,
+    clock = 0 }
   for _, slot in ipairs(frame.slots) do slot.job = nil end
   frame:Show()
   ns.Print(("checking the models of %d creatures of %s. /fj check stop ends it."):format(#queue, name))
