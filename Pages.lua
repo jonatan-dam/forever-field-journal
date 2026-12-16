@@ -25,6 +25,9 @@
 --   title   shown once the page is filled in
 --   family  English creature family, for the fallback icon; nil for none
 --   rare    true for a rare creature, which stands under a heading of its own
+--   glows   true for a creature with parts that shine by themselves, such as
+--           fire, ghosts and elementals: they ignore the light, so it cannot be
+--           made a silhouette. Its locked page shows the "?" icon instead
 --   npcs    the NPC IDs that fill in this page
 --   model   the one of them whose model is the silhouette
 --   hint    where it lives, without naming it

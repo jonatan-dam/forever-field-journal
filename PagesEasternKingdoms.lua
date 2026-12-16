@@ -271,7 +271,7 @@ Pages.Add({
       note = "It fell apart during the interview. We agreed to finish some other day.",
     },
     {
-      id = "tirisfalglades-wailing-ancestor", title = "Wailing Ancestor",
+      id = "tirisfalglades-wailing-ancestor", title = "Wailing Ancestor", glows = true,
       npcs = { 1530, 1532, 1534 }, model = 1534,
       hint = "In the family plot by the northern manor, the family is at home.",
       note = "She wept for the whole hour. I said it was a lovely house, and that made it worse.",
@@ -295,13 +295,13 @@ Pages.Add({
       note = "We startled each other badly. I recovered first, and used the time to leave.",
     },
     {
-      id = "tirisfalglades-lost-soul", title = "Lost Soul", rare = true,
+      id = "tirisfalglades-lost-soul", title = "Lost Soul", rare = true, glows = true,
       npcs = { 1531 }, model = 1531,
       hint = "Near the crossroads by the ruined capital, somebody keeps asking the way home.",
       note = "I drew her a map. She walked through it.",
     },
     {
-      id = "tirisfalglades-tormented-spirit", title = "Tormented Spirit", rare = true,
+      id = "tirisfalglades-tormented-spirit", title = "Tormented Spirit", rare = true, glows = true,
       npcs = { 1533 }, model = 1533,
       hint = "Where the western manor's road bends, the cold has a sob in it.",
       note = "He stood too close and told me everything. I understood none of it, and still had to sit down.",
@@ -343,7 +343,7 @@ Pages.Add({
       note = "He shook his spear, dropped it, picked it up and shook it again. I applauded.",
     },
     {
-      id = "tirisfalglades-fellicents-shade", title = "Fellicent's Shade", rare = true,
+      id = "tirisfalglades-fellicents-shade", title = "Fellicent's Shade", rare = true, glows = true,
       npcs = { 10358 }, model = 10358,
       hint = "At the eastern farmstead, the lady of the house still receives visitors. None have left a card.",
       note = "She danced very well. My fingers were blue until Thursday.",
@@ -523,7 +523,7 @@ Pages.Add({
       note = "It tipped its hat to me and then tried to thresh me. One learns to enjoy the first part.",
     },
     {
-      id = "westfall-dust-devil", title = "Dust Devil",
+      id = "westfall-dust-devil", title = "Dust Devil", glows = true,
       npcs = { 832 }, model = 832,
       hint = "Out in the middle of the plain, the weather has taken a personal interest in someone.",
       note = "It took pages forty to sixty. Should you find them, they were the good ones.",
@@ -649,7 +649,7 @@ Pages.Add({
       note = "I have revised my opinion of swimming, and my count of toes.",
     },
     {
-      id = "silverpineforest-corrupt-water-spirit", title = "Corrupt Water Spirit",
+      id = "silverpineforest-corrupt-water-spirit", title = "Corrupt Water Spirit", glows = true,
       npcs = { 5897 }, model = 5897,
       hint = "On the shore west of the old castle, one of the waves has been standing up for a long time.",
       note = "It smelt of drains and disappointment. I was told it was once a brook.",
@@ -781,7 +781,7 @@ Pages.Add({
       note = "I was told that it collects boots. It now has a pair.",
     },
     {
-      id = "redridgemountains-seeker-aqualon", title = "Seeker Aqualon", rare = true,
+      id = "redridgemountains-seeker-aqualon", title = "Seeker Aqualon", rare = true, glows = true,
       npcs = { 14269 }, model = 14269,
       hint = "By the falls below the keep, part of the river has been going the wrong way.",
       note = "It searched my pockets with great care, and left them full of minnows.",
@@ -793,7 +793,7 @@ Pages.Add({
       note = "I tapped twice on the wall. Something tapped twice on my shoulder.",
     },
     {
-      id = "redridgemountains-boulderheart", title = "Boulderheart", rare = true,
+      id = "redridgemountains-boulderheart", title = "Boulderheart", rare = true, glows = true,
       npcs = { 14273 }, model = 14273,
       hint = "At the far eastern end of the mountains, one of the rocks has been following the sun.",
       note = "I ate my lunch on it. I have written it a letter of apology.",
@@ -1183,7 +1183,7 @@ Pages.Add({
       note = "I tried to stand on it to cross. We crossed, though not where I had wanted to.",
     },
     {
-      id = "alteracmountains-elemental-slave", title = "Elemental Slave",
+      id = "alteracmountains-elemental-slave", title = "Elemental Slave", glows = true,
       npcs = { 2359 }, model = 2359,
       hint = "Near the magic dome by the lake, the mages have help that did not apply for the post.",
       note = "It carried eleven buckets and a grudge. I held the door for it.",
@@ -1225,7 +1225,7 @@ Pages.Add({
       note = "He offered to show me a trick, and would I hold this end.",
     },
     {
-      id = "alteracmountains-stone-fury", title = "Stone Fury", rare = true,
+      id = "alteracmountains-stone-fury", title = "Stone Fury", rare = true, glows = true,
       npcs = { 2258 }, model = 2258,
       hint = "Near the prison camp in the east, the cliff has lost its temper, and some of the cliff.",
       note = "We had a difference of opinion about a path. I have taken its side ever since.",
@@ -1293,7 +1293,7 @@ Pages.Add({
       note = "They were guarding a stone by staring at it. I was asked to take a turn.",
     },
     {
-      id = "arathihighlands-cresting-exile", title = "Cresting Exile",
+      id = "arathihighlands-cresting-exile", title = "Cresting Exile", glows = true,
       npcs = { 2592, 2760, 2761, 2762 }, model = 2761,
       hint = "Four rings of stone stand in the hills. Inside each one, a piece of the weather is serving its time.",
       note = "I asked what it had done. It showed me, and I am drying my notes by the fire.",
@@ -1455,7 +1455,7 @@ Pages.Add({
       note = "I was given a sip and lost Wednesday.",
     },
     {
-      id = "stranglethornvale-lesser-water-elemental", title = "Lesser Water Elemental",
+      id = "stranglethornvale-lesser-water-elemental", title = "Lesser Water Elemental", glows = true,
       npcs = { 691 }, model = 691,
       hint = "At the mouth of the northern river, a wave keeps coming back to the same stone.",
       note = "We splashed one another for a while, and then only one of us thought it was a game.",
@@ -1545,7 +1545,7 @@ Pages.Add({
       note = "It looked at my mule, at me, and at the sun, and seemed to be doing a sum.",
     },
     {
-      id = "badlands-rock-elemental", title = "Rock Elemental",
+      id = "badlands-rock-elemental", title = "Rock Elemental", glows = true,
       npcs = { 92, 2735, 2736, 2791 }, model = 92,
       hint = "Landslides go uphill in the south-western gullies.",
       note = "I hid behind a boulder from another boulder. Neither of them was on my side.",
@@ -1587,7 +1587,7 @@ Pages.Add({
       note = "I asked it the time. It raised one arm, very slowly, and I saw that it was late.",
     },
     {
-      id = "badlands-war-golem", title = "War Golem", rare = true,
+      id = "badlands-war-golem", title = "War Golem", rare = true, glows = true,
       npcs = { 2751 }, model = 2751,
       hint = "Near the northern dig, a soldier of stone was never told that peace was made.",
       note = "I told it. It did not take the news well.",
@@ -1617,7 +1617,7 @@ Pages.Add({
       note = "He wished to see my papers. I showed him all of them, and he sat down around chapter nine.",
     },
     {
-      id = "badlands-siege-golem", title = "Siege Golem", rare = true,
+      id = "badlands-siege-golem", title = "Siege Golem", rare = true, glows = true,
       npcs = { 2749 }, model = 2749,
       hint = "On the western plain there are footprints that a cart could turn round in.",
       note = "It was looking for a wall. I was careful not to lean against anything.",
@@ -1629,7 +1629,7 @@ Pages.Add({
       note = "It addressed me as an error. We had a frank discussion, and it beeped.",
     },
     {
-      id = "badlands-rumbler", title = "Rumbler", rare = true,
+      id = "badlands-rumbler", title = "Rumbler", rare = true, glows = true,
       npcs = { 2752 }, model = 2752,
       hint = "In the far south-western corner, the thunder comes before the cloud and from below.",
       note = "My cup walked off the table. I followed it, and we were both right to go.",
@@ -2051,19 +2051,19 @@ Pages.Add({
       note = "She mended the hole that I had made, and then, looking at me, made the whole thing larger.",
     },
     {
-      id = "searinggorge-magma-elemental", title = "Magma Elemental",
+      id = "searinggorge-magma-elemental", title = "Magma Elemental", glows = true,
       npcs = { 5850, 5852, 5855 }, model = 5855,
       hint = "On the sea of cinders, the bonfires get up and go for a stroll.",
       note = "We warmed our hands at one another. I was the only one who needed a bandage.",
     },
     {
-      id = "searinggorge-tempered-war-golem", title = "Tempered War Golem",
+      id = "searinggorge-tempered-war-golem", title = "Tempered War Golem", glows = true,
       npcs = { 5853, 5854 }, model = 5853,
       hint = "Around the rim of the pit, something walks its round, and has not once been relieved.",
       note = "It stopped and saluted my kettle. I let the kettle take the credit.",
     },
     {
-      id = "searinggorge-incendosaur", title = "Incendosaur",
+      id = "searinggorge-incendosaur", title = "Incendosaur", glows = true,
       npcs = { 9318 }, model = 9318,
       hint = "In the tunnels on the north side of the pit, the mining stopped when the miners found who lived there.",
       note = "It roasted its dinner by breathing on it. I was standing beside its dinner.",
@@ -2087,13 +2087,13 @@ Pages.Add({
       note = "It took the shape of my boot so well that I nearly put it on.",
     },
     {
-      id = "searinggorge-faulty-war-golem", title = "Faulty War Golem", rare = true,
+      id = "searinggorge-faulty-war-golem", title = "Faulty War Golem", rare = true, glows = true,
       npcs = { 8279 }, model = 8279,
       hint = "On the slopes west of the pit, the footsteps go left, right, left, left, left.",
       note = "It asked me to state my business and then, for an hour, stated its own.",
     },
     {
-      id = "searinggorge-shleipnarr", title = "Shleipnarr", rare = true,
+      id = "searinggorge-shleipnarr", title = "Shleipnarr", rare = true, glows = true,
       npcs = { 8280 }, model = 8280,
       hint = "East of the pit, the hoofbeats are on fire.",
       note = "It ran past me four times. By the third, my coat-tails were alight.",
@@ -2105,13 +2105,13 @@ Pages.Add({
       note = "She plucked one thread, and I felt it in my teeth.",
     },
     {
-      id = "searinggorge-scald", title = "Scald", rare = true,
+      id = "searinggorge-scald", title = "Scald", rare = true, glows = true,
       npcs = { 8281 }, model = 8281,
       hint = "In the south of the gorge, the steam has a temper, and it whistles before it loses it.",
       note = "I had only asked it for a cup of hot water.",
     },
     {
-      id = "searinggorge-smoldar", title = "Smoldar", rare = true,
+      id = "searinggorge-smoldar", title = "Smoldar", rare = true, glows = true,
       npcs = { 8278 }, model = 8278,
       hint = "On the western side, a hill goes out every night and is lit again by morning.",
       note = "He was asleep and glowing. I toasted one slice of bread, and I consider it my finest deed.",
@@ -2171,19 +2171,19 @@ Pages.Add({
       note = "He drank the lamp oil and offered me the glass.",
     },
     {
-      id = "burningsteppes-obsidian-elemental", title = "Obsidian Elemental",
+      id = "burningsteppes-obsidian-elemental", title = "Obsidian Elemental", glows = true,
       npcs = { 7031, 7032 }, model = 7031,
       hint = "Among the black rocks, one is so well polished that you can see yourself, and what is behind you.",
       note = "I straightened my tie in it. It straightened too, and went on straightening.",
     },
     {
-      id = "burningsteppes-flamekin-rager", title = "Flamekin Rager",
+      id = "burningsteppes-flamekin-rager", title = "Flamekin Rager", glows = true,
       npcs = { 9776, 9777, 9778, 9779 }, model = 9779,
       hint = "Where the lava spits, some of the sparks land on their feet.",
       note = "Four of them danced around my tent. I now sleep under a wet blanket.",
     },
     {
-      id = "burningsteppes-war-reaver", title = "War Reaver",
+      id = "burningsteppes-war-reaver", title = "War Reaver", glows = true,
       npcs = { 7039 }, model = 7039,
       hint = "In the ruins of the old dwarven city, the last order was attack, and nobody is left to give another.",
       note = "It knocked down a wall that I was not behind. I congratulated it, and we both moved on.",
@@ -2213,13 +2213,13 @@ Pages.Add({
       note = "He asked me to hold the ladle. I was in the ladle.",
     },
     {
-      id = "burningsteppes-terrorspark", title = "Terrorspark", rare = true,
+      id = "burningsteppes-terrorspark", title = "Terrorspark", rare = true, glows = true,
       npcs = { 10078 }, model = 10078,
       hint = "One flame in the middle of the steppes leans into the wind.",
       note = "It wrote its name on the hillside in fire, and spelt it better than I have.",
     },
     {
-      id = "burningsteppes-malfunctioning-reaver", title = "Malfunctioning Reaver", rare = true,
+      id = "burningsteppes-malfunctioning-reaver", title = "Malfunctioning Reaver", rare = true, glows = true,
       npcs = { 8981 }, model = 8981,
       hint = "Something in the far east turns in circles and has worn a moat.",
       note = "It told me to halt, to proceed, and to halt. I have never been so well exercised.",
@@ -2243,7 +2243,7 @@ Pages.Add({
       note = "She opened one eye. I had by then written a whole page, and I left her the pencil as well.",
     },
     {
-      id = "burningsteppes-volchan", title = "Volchan", rare = true,
+      id = "burningsteppes-volchan", title = "Volchan", rare = true, glows = true,
       npcs = { 10119 }, model = 10119,
       hint = "Somebody very tall walks among the lava streams and does not trouble to look for the bridges.",
       note = "He stepped over me. My hat caught fire from politeness alone.",
@@ -2285,7 +2285,7 @@ Pages.Add({
       note = "They were drilling without any skin, in the rain. I felt cold on their behalf.",
     },
     {
-      id = "westernplaguelands-wailing-death", title = "Wailing Death",
+      id = "westernplaguelands-wailing-death", title = "Wailing Death", glows = true,
       npcs = { 1802, 1804, 4472 }, model = 1804,
       hint = "On the last farm before the river, the family is heard every night and seen on most of them.",
       note = "She screamed until my ink curdled. This page was written with beetroot.",
@@ -2321,7 +2321,7 @@ Pages.Add({
       note = "He asked whether I had any plans for afterwards. I said supper. He said, after that.",
     },
     {
-      id = "westernplaguelands-dreadwhisper", title = "Dreadwhisper", rare = true,
+      id = "westernplaguelands-dreadwhisper", title = "Dreadwhisper", rare = true, glows = true,
       npcs = { 1849 }, model = 1849,
       hint = "Someone says your name from just behind your hat, out in the western fields.",
       note = "It knew my second name, which I have never told to anyone. I shall not repeat it here either.",
@@ -2429,7 +2429,7 @@ Pages.Add({
       note = "I drew it twice, from the same spot, and only one of us had stayed there.",
     },
     {
-      id = "easternplaguelands-hate-shrieker", title = "Hate Shrieker",
+      id = "easternplaguelands-hate-shrieker", title = "Hate Shrieker", glows = true,
       npcs = { 8538, 8539, 8540, 8541, 8542 }, model = 8541,
       hint = "Where the farmsteads were burned, there are voices in the chimneys.",
       note = "I have now lost the hearing in my left ear, and I must say that it was the luckier one.",
@@ -2453,13 +2453,13 @@ Pages.Add({
       note = "The living ones and the dead ones were not on speaking terms. I sat between them at dinner.",
     },
     {
-      id = "easternplaguelands-terrordale-spirit", title = "Terrordale Spirit",
+      id = "easternplaguelands-terrordale-spirit", title = "Terrordale Spirit", glows = true,
       npcs = { 14564 }, model = 14564,
       hint = "Up in the north-western valley, the village was emptied long ago, and it is crowded.",
       note = "They all turned to look at me at once. I have had that at parties, but never through a wall.",
     },
     {
-      id = "easternplaguelands-spectral-betrayer", title = "Spectral Betrayer",
+      id = "easternplaguelands-spectral-betrayer", title = "Spectral Betrayer", glows = true,
       npcs = { 11288, 11620, 11621 }, model = 11288,
       hint = "By the old battlefield in the middle of the plague, the same fight is lost again every evening.",
       note = "He would not meet my eye. It had been a long time, and he still would not meet anybody's.",
@@ -2687,7 +2687,7 @@ Pages.Add({
       note = "It dropped a bone near me, missed, and went to fetch another.",
     },
     {
-      id = "deadwindpass-restless-shade", title = "Restless Shade",
+      id = "deadwindpass-restless-shade", title = "Restless Shade", glows = true,
       npcs = { 7370, 12377, 12378 }, model = 7370,
       hint = "In the village below the tower the lamps are lit at dusk by somebody who puts no weight on the floor.",
       note = "I asked the way to the tower. All of them pointed, and none to the same place.",

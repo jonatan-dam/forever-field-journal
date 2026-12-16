@@ -498,7 +498,7 @@ Pages.Add({
       note = "He was all tusk and no cheek. I offered him a chair, and parts of him took it.",
     },
     {
-      id = "thebarrens-devouring-ectoplasm", title = "Devouring Ectoplasm",
+      id = "thebarrens-devouring-ectoplasm", title = "Devouring Ectoplasm", glows = true,
       npcs = { 3638 }, model = 3638,
       hint = "In the mist above the cave of sighs, part of the mist has an appetite.",
       note = "It went through my lunch, in both senses.",
@@ -750,7 +750,7 @@ Pages.Add({
       note = "They had a sea beast's skull for a town hall. I was shown round by being chased through it.",
     },
     {
-      id = "darkshore-highborne-spirit", title = "Highborne Spirit",
+      id = "darkshore-highborne-spirit", title = "Highborne Spirit", glows = true,
       npcs = { 2176, 2177, 2178 }, model = 2177,
       hint = "In the ruins south of the harbour, the party was interrupted a very long time ago.",
       note = "She wept that she was late. I said that everyone else had waited.",
@@ -774,7 +774,7 @@ Pages.Add({
       note = "She told me that the sea would take it all back. I asked if that included my rent.",
     },
     {
-      id = "darkshore-cracked-golem", title = "Cracked Golem",
+      id = "darkshore-cracked-golem", title = "Cracked Golem", glows = true,
       npcs = { 2156 }, model = 2156,
       hint = "At the ancient diggings in the south, the statues have chips on their shoulders.",
       note = "It had half a face and used it to look at me twice.",
@@ -810,7 +810,7 @@ Pages.Add({
       note = "He bowed, and I bowed, and it was only by bowing that I kept my head.",
     },
     {
-      id = "darkshore-lady-moongazer", title = "Lady Moongazer", rare = true,
+      id = "darkshore-lady-moongazer", title = "Lady Moongazer", rare = true, glows = true,
       npcs = { 2184 }, model = 2184,
       hint = "In the ruins south of the harbour, someone stands looking up, and will not be told that it is day.",
       note = "I stood beside her and looked too. It was pleasant until she noticed.",
@@ -906,7 +906,7 @@ Pages.Add({
       note = "I threw it one fish. This started a quarrel that let me get all the way to the road.",
     },
     {
-      id = "ashenvale-befouled-water-elemental", title = "Befouled Water Elemental",
+      id = "ashenvale-befouled-water-elemental", title = "Befouled Water Elemental", glows = true,
       npcs = { 3917 }, model = 3917,
       hint = "In the lake with the little island, something has come to the surface to ask who poisoned it.",
       note = "It was the colour of old tea and in the mood of it as well.",
@@ -950,7 +950,7 @@ Pages.Add({
       note = "They plaited flowers into my beard while I slept. I do not have a beard. It took some scissors.",
     },
     {
-      id = "ashenvale-searing-infernal", title = "Searing Infernal",
+      id = "ashenvale-searing-infernal", title = "Searing Infernal", glows = true,
       npcs = { 4676, 6073, 7136 }, model = 6073,
       hint = "In the far south-east the craters are round and black, and what fell into them has climbed out.",
       note = "It had come from the sky, at some speed, and I should say that it landed badly.",
@@ -1016,7 +1016,7 @@ Pages.Add({
       note = "He slapped a tree, and it apologised to him in leaves.",
     },
     {
-      id = "ashenvale-eckalom", title = "Eck'alom", rare = true,
+      id = "ashenvale-eckalom", title = "Eck'alom", rare = true, glows = true,
       npcs = { 10642 }, model = 10642,
       hint = "Out in the lake in the south, there is a wave that has names for the fish.",
       note = "I fell in. It put me back, shook its head, and then came after me.",
@@ -1100,7 +1100,7 @@ Pages.Add({
       note = "They dropped rocks on me, and then, when they had no more rocks, each other.",
     },
     {
-      id = "stonetalonmountains-burning-ravager", title = "Burning Ravager",
+      id = "stonetalonmountains-burning-ravager", title = "Burning Ravager", glows = true,
       npcs = { 4036, 4037, 4038 }, model = 4037,
       hint = "Where the mountain burnt down, part of the fire has stayed behind out of spite.",
       note = "It came through my tent by the wall and left by the other wall.",
@@ -1226,13 +1226,13 @@ Pages.Add({
       note = "She shouted for so long that she had to sit down. I passed her my flask.",
     },
     {
-      id = "thousandneedles-boiling-elemental", title = "Boiling Elemental",
+      id = "thousandneedles-boiling-elemental", title = "Boiling Elemental", glows = true,
       npcs = { 10756, 10757 }, model = 10757,
       hint = "By the painted camp in the north-west, there is a spring that comes to meet you.",
       note = "I have now been poached. I do not see what eggs have done to deserve it.",
     },
     {
-      id = "thousandneedles-thundering-boulderkin", title = "Thundering Boulderkin",
+      id = "thousandneedles-thundering-boulderkin", title = "Thundering Boulderkin", glows = true,
       npcs = { 4120 }, model = 4120,
       hint = "A pile of rocks in the far west of the canyon has a rumble in its stomach.",
       note = "It tapped the cliff, and half of it fell where I had been about to have lunch.",
@@ -1268,25 +1268,25 @@ Pages.Add({
       note = "They carried off my tent, my lunch and a signpost. I think that they are building something.",
     },
     {
-      id = "thousandneedles-ravaging-storm-elemental", title = "Ravaging Storm Elemental",
+      id = "thousandneedles-ravaging-storm-elemental", title = "Ravaging Storm Elemental", glows = true,
       npcs = { 278382 }, model = 278382,
       hint = "West of the middle of the canyon, four kinds of bad weather have met. This one does the shouting.",
       note = "My hair stood up to greet it. The rest of me had already left.",
     },
     {
-      id = "thousandneedles-ravaging-quake-elemental", title = "Ravaging Quake Elemental",
+      id = "thousandneedles-ravaging-quake-elemental", title = "Ravaging Quake Elemental", glows = true,
       npcs = { 278383 }, model = 278383,
       hint = "Where the four bad weathers meet in the canyon, west of the middle, one of them comes from below.",
       note = "It stamped once, and I sat down. It stamped again, and so did my hat.",
     },
     {
-      id = "thousandneedles-ravaging-flood-elemental", title = "Ravaging Flood Elemental",
+      id = "thousandneedles-ravaging-flood-elemental", title = "Ravaging Flood Elemental", glows = true,
       npcs = { 278384 }, model = 278384,
       hint = "Of the four that quarrel west of the middle of the canyon, one is the only water for miles. Stay thirsty.",
       note = "I had prayed for rain all week. I should have said how much.",
     },
     {
-      id = "thousandneedles-ravaging-drought-elemental", title = "Ravaging Drought Elemental",
+      id = "thousandneedles-ravaging-drought-elemental", title = "Ravaging Drought Elemental", glows = true,
       npcs = { 278388 }, model = 278388,
       hint = "Of the four bad weathers west of the middle of the canyon, the last has drunk all the puddles.",
       note = "It leaned over me, and my ink dried in the bottle. I finished this line with soup.",
@@ -1426,13 +1426,13 @@ Pages.Add({
       note = "The doorman was nine feet tall. He looked for my name on the list, and it was on the list.",
     },
     {
-      id = "desolace-whirlwind-ripper", title = "Whirlwind Ripper",
+      id = "desolace-whirlwind-ripper", title = "Whirlwind Ripper", glows = true,
       npcs = { 11576, 11577, 11578 }, model = 11576,
       hint = "In the open waste, the dust has decided to go somewhere, and it would like company.",
       note = "It put my hat back on my head, the right way round. I have never understood it.",
     },
     {
-      id = "desolace-shadowshard-elemental", title = "Shadowshard Elemental",
+      id = "desolace-shadowshard-elemental", title = "Shadowshard Elemental", glows = true,
       npcs = { 11777, 11778 }, model = 11777,
       hint = "At the sacred caves in the west, the crystals are the colour of a bruise, and give you one.",
       note = "It chimed when it walked. I danced, for as long as it was only walking.",
@@ -1654,7 +1654,7 @@ Pages.Add({
       note = "It popped out of a skull, looked at me, and popped out of another.",
     },
     {
-      id = "shendralas-pylon-protector", title = "Pylon Protector",
+      id = "shendralas-pylon-protector", title = "Pylon Protector", glows = true,
       npcs = { 252695, 252711, 276401 }, model = 252695,
       hint = "By the tall stones that hum, someone stands guard who was made for it, and who has begun to come apart.",
       note = "It halted me. I waited for an hour, and then found that it had halted as well.",
@@ -1762,7 +1762,7 @@ Pages.Add({
       note = "They dragged me down, found me to be dry and papery, and put me back.",
     },
     {
-      id = "feralas-sea-elemental", title = "Sea Elemental",
+      id = "feralas-sea-elemental", title = "Sea Elemental", glows = true,
       npcs = { 5461, 5462 }, model = 5461,
       hint = "Between the shore and the islands, some of the waves go against the wind and know it.",
       note = "It looked through me, and I through it, and both of us saw the boat going down.",
@@ -1924,13 +1924,13 @@ Pages.Add({
       note = "He brushed off his knees, and that was the sandstorm of the ninth.",
     },
     {
-      id = "tanaris-gusting-vortex", title = "Gusting Vortex",
+      id = "tanaris-gusting-vortex", title = "Gusting Vortex", glows = true,
       npcs = { 8667, 9377 }, model = 8667,
       hint = "In the hot middle of the desert, the sand stands up, turns round and sits down somewhere else.",
       note = "It had my tent up in under a minute. I never saw where.",
     },
     {
-      id = "tanaris-land-rager", title = "Land Rager",
+      id = "tanaris-land-rager", title = "Land Rager", glows = true,
       npcs = { 5465, 9396 }, model = 5465,
       hint = "Out in the open desert, the ground gets up on its own, looks for whoever stepped on it, and finds you.",
       note = "I said that I was sorry. It sounded thin, shouted up at something that size.",
@@ -1990,7 +1990,7 @@ Pages.Add({
       note = "It ate the door, the door frame, and, so far as I could tell, the idea of a door.",
     },
     {
-      id = "tanaris-soul-of-tanaris", title = "Soul of Tanaris", rare = true,
+      id = "tanaris-soul-of-tanaris", title = "Soul of Tanaris", rare = true, glows = true,
       npcs = { 8206 }, model = 8206,
       hint = "Some nights, the whole desert seems to breathe in. If you are fortunate, it breathes out.",
       note = "I asked what it wanted. It answered with one grain of sand, and I have carried it ever since.",
@@ -2056,7 +2056,7 @@ Pages.Add({
       note = "They showed me what they had done to the last one who took notes.",
     },
     {
-      id = "azshara-highborne-apparition", title = "Highborne Apparition",
+      id = "azshara-highborne-apparition", title = "Highborne Apparition", glows = true,
       npcs = { 6116, 6117, 7864 }, model = 6116,
       hint = "In the ruins to the south-west, a ball has been going on for ten thousand years, and the shoes have worn out.",
       note = "He asked me for the next dance. My hands went through his, and he said that everyone's do.",
@@ -2116,7 +2116,7 @@ Pages.Add({
       note = "One of them stirred, one of them spat, and the third asked me to lean a little farther over.",
     },
     {
-      id = "azshara-varothens-ghost", title = "Varo'then's Ghost", rare = true,
+      id = "azshara-varothens-ghost", title = "Varo'then's Ghost", rare = true, glows = true,
       npcs = { 6118 }, model = 6118,
       hint = "An officer of the old queen walks up and down in the far south-west, where the gate used to be.",
       note = "He asked if the queen had sent me. I said not lately, and he thanked me and went on waiting.",
@@ -2176,7 +2176,7 @@ Pages.Add({
       note = "He remembered when the sea was made, he said, and that they had done it wrong.",
     },
     {
-      id = "azshara-avalanchion", title = "Avalanchion", rare = true,
+      id = "azshara-avalanchion", title = "Avalanchion", rare = true, glows = true,
       npcs = { 14464 }, model = 14464,
       hint = "A cave in the north-east comes out to meet you.",
       note = "I have put down what I could. The rest of the page is gravel.",
@@ -2242,7 +2242,7 @@ Pages.Add({
       note = "I had asked it how old it was. It began to show me its rings.",
     },
     {
-      id = "felwood-toxic-horror", title = "Toxic Horror",
+      id = "felwood-toxic-horror", title = "Toxic Horror", glows = true,
       npcs = { 7132, 9878, 9879 }, model = 7132,
       hint = "Near the green lakes, there is a smell that has got out of bed.",
       note = "I have had to write this from memory, as my eyes were shut and my notes were on fire.",
@@ -2290,13 +2290,13 @@ Pages.Add({
       note = "He wished me a good evening, and I have not been able to taste anything since.",
     },
     {
-      id = "felwood-dessecus", title = "Dessecus", rare = true,
+      id = "felwood-dessecus", title = "Dessecus", rare = true, glows = true,
       npcs = { 7104 }, model = 7104,
       hint = "Something in the north-eastern wood sucks the colour from the ground that it stands on.",
       note = "It took the green from my scarf. I left it the red as well.",
     },
     {
-      id = "felwood-immolatus", title = "Immolatus", rare = true,
+      id = "felwood-immolatus", title = "Immolatus", rare = true, glows = true,
       npcs = { 7137 }, model = 7137,
       hint = "By the entrance to the scar in the west, something burns that was never lit.",
       note = "He fell from the sky, they say, and he has not forgiven the ground.",
@@ -2368,13 +2368,13 @@ Pages.Add({
       note = "It split in two, so that one of them could watch me while the other had a think.",
     },
     {
-      id = "ungorocrater-living-blaze", title = "Living Blaze",
+      id = "ungorocrater-living-blaze", title = "Living Blaze", glows = true,
       npcs = { 6520, 6521 }, model = 6521,
       hint = "On the mountain in the middle, the sparks come down, look around, and go back up.",
       note = "I offered it a log. It was the beginning of a very expensive friendship.",
     },
     {
-      id = "ungorocrater-stone-guardian", title = "Stone Guardian",
+      id = "ungorocrater-stone-guardian", title = "Stone Guardian", glows = true,
       npcs = { 6560 }, model = 6560,
       hint = "By the old pylons, there is something that was put there by the builders, and it has never had a visitor it liked.",
       note = "It told me that I was not in the plans. I have often suspected it.",
@@ -2404,7 +2404,7 @@ Pages.Add({
       note = "I asked him to move over. He told me no, with his whole body.",
     },
     {
-      id = "ungorocrater-baron-charr", title = "Baron Charr", rare = true,
+      id = "ungorocrater-baron-charr", title = "Baron Charr", rare = true, glows = true,
       npcs = { 14461 }, model = 14461,
       hint = "Around the mountain in the middle, the fire has a nobleman, and he does not care for commoners.",
       note = "He snapped his fingers, and I became a candle, though only at one end.",
@@ -2470,7 +2470,7 @@ Pages.Add({
       note = "He sniffed my pen, then my ink, and told me that there was no magic in my writing at all.",
     },
     {
-      id = "winterspring-suffering-highborne", title = "Suffering Highborne",
+      id = "winterspring-suffering-highborne", title = "Suffering Highborne", glows = true,
       npcs = { 7523, 7524 }, model = 7523,
       hint = "By the ruins in the frozen lake, there are dancers with nobody to lead and no way to stop.",
       note = "She held out her hand to me and wept, for she could see it as well as I could.",
@@ -2494,7 +2494,7 @@ Pages.Add({
       note = "He was nine feet tall, and sulking. I have rarely been so careful about where I sat.",
     },
     {
-      id = "winterspring-ice-elemental", title = "Ice Elemental",
+      id = "winterspring-ice-elemental", title = "Ice Elemental", glows = true,
       npcs = { 274257 }, model = 274257,
       hint = "In the trench in the middle of the snows, part of the frost has shoulders.",
       note = "It gave me its hand. I have put it in the tea.",
@@ -2536,7 +2536,7 @@ Pages.Add({
       note = "He lifted one foot. I have written all the rest of this from underneath it.",
     },
     {
-      id = "winterspring-princess-tempestria", title = "Princess Tempestria", rare = true,
+      id = "winterspring-princess-tempestria", title = "Princess Tempestria", rare = true, glows = true,
       npcs = { 14457 }, model = 14457,
       hint = "On the frozen lake, there is one who never asked anybody to skate, and who never forgave it.",
       note = "She curtsied, and the ink froze, and so did the page, and so did the afternoon.",
@@ -2572,7 +2572,7 @@ Pages.Add({
       note = "It came up, swallowed my flag, and has been marching under it since.",
     },
     {
-      id = "silithus-dust-stormer", title = "Dust Stormer",
+      id = "silithus-dust-stormer", title = "Dust Stormer", glows = true,
       npcs = { 11744, 11745 }, model = 11744,
       hint = "On the open sand, the gale keeps office, and you have walked into it.",
       note = "It asked for my name and then blew it away.",
@@ -2602,7 +2602,7 @@ Pages.Add({
       note = "She begged me to run. A moment later, so did everything else about her.",
     },
     {
-      id = "silithus-desert-rumbler", title = "Desert Rumbler",
+      id = "silithus-desert-rumbler", title = "Desert Rumbler", glows = true,
       npcs = { 11746, 11747 }, model = 11746,
       hint = "Some of the boulders out on the sands have a rut behind them, and it is fresh.",
       note = "It rolled over my camp without any malice. I was able to fold the kettle.",
@@ -2632,7 +2632,7 @@ Pages.Add({
       note = "I stood on a rock and threw sandwiches. It was the longest lunch of my life.",
     },
     {
-      id = "silithus-huricanian", title = "Huricanian", rare = true,
+      id = "silithus-huricanian", title = "Huricanian", rare = true, glows = true,
       npcs = { 14478 }, model = 14478,
       hint = "The dust of the north-western sands bows to one great pillar of itself.",
       note = "It took off my hat, my coat and my certainty that I weigh enough.",
@@ -2644,7 +2644,7 @@ Pages.Add({
       note = "I heard her voice in my head. She said that there was plenty of room.",
     },
     {
-      id = "silithus-the-windreaver", title = "The Windreaver", rare = true,
+      id = "silithus-the-windreaver", title = "The Windreaver", rare = true, glows = true,
       npcs = { 14454 }, model = 14454,
       hint = "The north-western sky is empty, but something has cut the tops off the dunes.",
       note = "It blew out the candle, the fire and, for a moment, me.",
@@ -2758,7 +2758,7 @@ Pages.Add({
       note = "He asked me who had won. I said that he had, and he put down his sword for a while.",
     },
     {
-      id = "mounthyjal-spectral-frostwyrm", title = "Spectral Frostwyrm",
+      id = "mounthyjal-spectral-frostwyrm", title = "Spectral Frostwyrm", glows = true,
       npcs = { 255691 }, model = 255691,
       hint = "Over the old battlefield in the west, a cold goes by that has ribs.",
       note = "I could see the moon through it. Then it turned around, and I could see the moon through its teeth.",
@@ -2770,7 +2770,7 @@ Pages.Add({
       note = "It took the print of my boot and wore it all the way down the hill.",
     },
     {
-      id = "mounthyjal-murkborn-elemental", title = "Murkborn Elemental",
+      id = "mounthyjal-murkborn-elemental", title = "Murkborn Elemental", glows = true,
       npcs = { 265026 }, model = 265026,
       hint = "In the west of the mountain, one of the springs has gone bad, and has got up to tell people so.",
       note = "It made a noise like a drain that has heard bad news.",
@@ -2836,7 +2836,7 @@ Pages.Add({
       note = "I was asked to dance. My guide has been told that I was dragged, and I have let it stand.",
     },
     {
-      id = "mounthyjal-death-wailer", title = "Death Wailer", rare = true,
+      id = "mounthyjal-death-wailer", title = "Death Wailer", rare = true, glows = true,
       npcs = { 249226 }, model = 249226,
       hint = "On the old battlefield in the far west, plug your ears before you hear why.",
       note = "My hair was brown when I started on this page.",

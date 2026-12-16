@@ -79,7 +79,7 @@ Pages.Add({
       note = "It tied my laces together, and then, when I had fallen, very kindly tied a bow.",
     },
     {
-      id = "zephrasisle-roiling-winds", title = "Roiling Winds",
+      id = "zephrasisle-roiling-winds", title = "Roiling Winds", glows = true,
       npcs = { 251143 }, model = 251143,
       hint = "In the hollows between the hills, the air is cross with somebody. It would rather not say with whom.",
       note = "It read my notes from the first page to the last, all at once.",
@@ -100,7 +100,7 @@ Pages.Add({
       note = "They asked if I had heard the good news about the sky. I said that I had come by umbrella.",
     },
     {
-      id = "zephrasisle-living-storm", title = "Living Storm",
+      id = "zephrasisle-living-storm", title = "Living Storm", glows = true,
       npcs = { 255830, 256250 }, model = 256250,
       hint = "Toward the eastern side of the island, a cloud has come down to the grass and will not be walked around.",
       note = "It asked for me by name. It had the wrong name, but it was not weather to argue with.",

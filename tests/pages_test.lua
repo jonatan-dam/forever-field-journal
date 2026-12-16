@@ -32,6 +32,7 @@ for _, page in ipairs(Pages.list) do
   end
   check(#page.hint <= 120 and #page.note <= 120, id .. ": the hint and note fit on the page")
   check(page.family == nil or plain(page.family), id .. ": family is plain text or absent")
+  check(page.glows == nil or page.glows == true, id .. ": glows is true or absent")
   check(Pages.byID[page.id] == page, id .. ": found by its ID")
 
   local hasModel = false

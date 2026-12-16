@@ -156,8 +156,10 @@ end
 
 local function ShowModel(page, entry)
   local state = frame.model
-  local model, other = frame.lit, frame.dark
-  if not entry then model, other = other, model end
+  -- A creature that glows would show through the silhouette, so its locked
+  -- page has no model, only the icon.
+  local model
+  if entry then model = frame.lit elseif not page.glows then model = frame.dark end
 
   frame.icon:SetTexture(ns.Model.FamilyIcon(page.family))
   local shade = entry and 1 or 0.2
@@ -165,9 +167,12 @@ local function ShowModel(page, entry)
   frame.icon:Show()
   if entry then frame.mark:Hide() else frame.mark:Show() end
 
-  if other then
-    Call(other, "ClearModel")
-    other:Hide()
+  for _, key in ipairs({ "lit", "dark" }) do
+    local other = frame[key]
+    if other and other ~= model then
+      Call(other, "ClearModel")
+      other:Hide()
+    end
   end
   state.shown, state.npcID = model, entry and entry.npcID or page.model
   state.ready, state.called, state.tries = false, false, 0

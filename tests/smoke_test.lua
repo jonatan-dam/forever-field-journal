@@ -984,6 +984,33 @@ select(BOAR)
 check(not journal.lit.shown and journal.icon.shown and not journal.mark.shown, "a met creature's icon has no ?")
 modelMissing = {}
 
+-- A creature that glows would show through the silhouette: its locked page
+-- never asks for the model, and once met it shows like any other.
+do
+  local DROUGHT = "thousandneedles-ravaging-drought-elemental"
+  local page = ns.Pages.byID[DROUGHT]
+  select("dunmorogh-rabbit")
+  local darkAsked, litAsked = journal.dark.asked, journal.lit.asked
+  select(DROUGHT)
+  check(not journal.dark.shown and not journal.lit.shown and journal.icon.shown and journal.mark.shown,
+    "a locked page of a glowing creature shows the ? icon")
+  check(journal.dark.creature == nil and journal.lit.creature == nil, "and neither model keeps a creature")
+  journal:Fire("OnUpdate", 5)
+  journal.box:Fire("OnMouseWheel", 1)
+  journal.dark:Fire("OnModelLoaded")
+  check(journal.dark.asked == darkAsked and journal.lit.asked == litAsked and not journal.dark.shown and journal.mark.shown,
+    "and no model is asked for later")
+  for _, saved in ipairs({ ns.db, ns.charDb }) do
+    saved.pages[DROUGHT] = { npcID = page.model, time = 6500, name = "Ravaging Drought Elemental" }
+  end
+  select(DROUGHT)
+  check(journal.lit.shown and journal.lit.creature == page.model and journal.lit.light == nil
+    and not journal.mark.shown, "a glowing creature that was met shows in normal light")
+  ns.db.pages[DROUGHT], ns.charDb.pages[DROUGHT] = nil, nil
+  select("dunmorogh-rabbit")
+  check(journal.dark.shown and journal.dark.light and not journal.mark.shown, "the next page has its silhouette")
+end
+
 -- A model that is slow to load: the icon shows, and the client is asked again.
 local dark, lit = journal.dark, journal.lit
 local function tick(seconds) journal:Fire("OnUpdate", seconds or 0.02) end
