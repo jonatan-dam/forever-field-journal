@@ -2081,13 +2081,13 @@ Pages.Add({
     },
     {
       id = "azshara-makrinni", title = "Makrinni",
-      npcs = { 6135, 6136, 6137, 6138, 6350, 6370, 6372 }, model = 6350,
+      npcs = { 6135, 6137, 6350, 6370, 6372 }, model = 6350,
       hint = "Around the eastern bays, every shell has an owner, and every owner a grievance.",
       note = "They held a trial to decide whether I was a fish. I was acquitted, and bitten anyway.",
     },
     {
       id = "azshara-storm-bay-murloc", title = "Storm Bay Murloc",
-      npcs = { 6351, 6371 }, model = 6351,
+      npcs = { 6136, 6138, 6351, 6371 }, model = 6351,
       hint = "At both ends of the great water, the rock pools have posted guards.",
       note = "They had a shrine to a boot. I am not going to ask for it back.",
     },

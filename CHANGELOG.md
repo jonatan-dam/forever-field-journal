@@ -4,6 +4,7 @@
 
 - A slip of paper at the top of the screen shows when a page fills in while the journal is closed. `/fj notice` turns it off.
 - The tooltip of a creature that has a page says whether it is in your journal yet. `/fj tooltip` turns it off.
+- Five creatures moved to the page of their own kind: the Highland Horror, the Swamp Talker, the Plains Prowler, the Arkkoran Muckdweller and the Arkkoran Oracle. Pages you have filled in stay filled in.
 - For testing: `/fj check` finds creatures in the journal that the game has no 3D model for, and pages whose creatures have different shapes.
 
 ## 0.2.0-beta1
