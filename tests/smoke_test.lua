@@ -62,12 +62,13 @@ for _, name in ipairs({
 local MODEL_ONLY = {}
 for _, name in ipairs({ "SetDisplayInfo", "SetUnit", "GetLight", "ClearFog", "GetFacing", "SetRotation",
   "SetPosition", "SetModelScale", "RefreshCamera", "SetKeepModelOnHide",
-  "SetModelAlpha" }) do
+  "SetModelAlpha", "SetDesaturation", "SetGradientMask" }) do
   MODEL_ONLY[name] = function() end
 end
 local MODEL_METHODS = { SetCreature = true, GetDisplayInfo = true, ClearModel = true, SetLight = true,
   SetFogColor = true, SetFogNear = true, SetFogFar = true, SetFacing = true,
-  SetPortraitZoom = true, SetCamDistanceScale = true }
+  SetPortraitZoom = true, SetCamDistanceScale = true, SetParticlesEnabled = true, SetGlow = true,
+  SetShadowEffect = true }
 
 local world
 local artUsed = {} -- the addon's own images asked for
@@ -165,6 +166,12 @@ end
 function Mock:SetFogColor(r, g, b) self.fog = { r, g, b } end
 function Mock:SetFogNear(near) self.fogNear = near end
 function Mock:SetFogFar(far) self.fogFar = far end
+function Mock:SetParticlesEnabled(on)
+  assert(type(on) == "boolean", "SetParticlesEnabled needs a boolean")
+  self.particles = on
+end
+function Mock:SetGlow(glow) self.glow = glow end
+function Mock:SetShadowEffect(strength) self.shadow = strength end
 function Mock:SetPortraitZoom(zoom)
   assert(type(zoom) == "number" and zoom >= 0 and zoom <= 1, "SetPortraitZoom needs 0 to 1")
   self.zoom, self.light = zoom, nil -- the worst case: moving the camera resets the light
@@ -579,21 +586,28 @@ check(report and report.npcID == 299, "the last probed NPC ID is used, got " .. 
 check(report.methods and report.methods.SetLight == true and report.methods.SetFogColor == true
   and report.methods.SetCreature == true, "present methods are saved")
 local panels = window.panels
-check(#panels == 5, "five panels")
-for i = 1, 4 do
+check(#panels == 7, "seven panels")
+for i = 1, 6 do
   check(panels[i].model and panels[i].model.creature == 299, "panel " .. i .. " shows the creature")
 end
 local tableLight = panels[2].model.light
 check(tableLight and tableLight.ambientIntensity == 0 and tableLight.diffuseIntensity == 0
   and tableLight.ambientColor.r == 0, "the table form asks for black light")
 check(report.panels.lightTable.calls.SetLight[1] == "ok", "the table form succeeds on this client")
-check(report.panels.lightPositional.calls.SetLight[1] == "error", "the positional form fails here and is recorded")
 check(panels[1].model.light == nil, "the normal panel keeps its light")
-local fogModel = panels[4].model
-check(fogModel.fog and fogModel.fog[1] == 0 and fogModel.fogNear == 0 and fogModel.fogFar < 1, "black fog close in")
+local fogModel = panels[3].model
+check(fogModel.fog and fogModel.fog[1] == 0 and fogModel.fogNear < fogModel.fogFar and fogModel.fogFar < 1
+  and fogModel.light, "black fog close in, and black light")
+check(panels[4].model.particles == false and panels[4].model.glow == 0 and panels[4].model.light, "no particles, no glow")
+check(panels[5].model.shadow == 1 and panels[5].model.light == nil, "the shadow effect on its own")
+local every = panels[6].model
+check(every.light and every.fog and every.particles == false and every.shadow == 1, "all of them together")
+check(panels[1].model.fog == nil and panels[1].model.particles == nil and panels[1].model.shadow == nil,
+  "the normal panel is left alone")
+check(report.allMethods == nil, "a client that does not list its methods is fine")
 check(report.panels.normal.loaded == true and report.panels.normal.displayID == 1299, "model load and display ID saved")
 check(panels[2].status.text:find("SetLight: |cff40ff40present"), "panel says the method is present")
-check(panels[5].icon.texture == "Interface\\Icons\\Ability_Hunter_Pet_Wolf", "the fallback shows the family icon")
+check(panels[7].icon.texture == "Interface\\Icons\\Ability_Hunter_Pet_Wolf", "the fallback shows the family icon")
 check(logged("Methods missing: none", m), "chat says no method is missing")
 
 -- Dragging a panel turns every model.
@@ -621,7 +635,7 @@ check(report.panels.fog.calls.SetFogColor[1] == "missing", "the fog panel record
 check(panels[2].status.text:find("SetLight: |cffff6060missing"), "panel says the method is missing")
 check(logged("Methods missing: SetLight, GetLight, SetFogColor, SetFogNear, SetFogFar, ClearFog", m),
   "chat lists the missing methods, got " .. since(m))
-check(panels[5].icon.texture == "Interface\\Icons\\Ability_Hunter_BeastTaming", "an unknown family gets the beast icon")
+check(panels[7].icon.texture == "Interface\\Icons\\Ability_Hunter_BeastTaming", "an unknown family gets the beast icon")
 modelMissing = {}
 
 -- A client that cannot make a PlayerModel at all. The window is made once,
@@ -638,7 +652,7 @@ check(window2 ~= window and window2.shown, "the second window opens")
 check(ns.db.model.methods == nil and ns.db.model.panels.normal.created == false, "no model is recorded as such")
 check(window2.panels[1].status.text:find("PlayerModel could not be made"), "the panel says no model could be made")
 check(logged("cannot make a PlayerModel", m), "chat says only the fallback works")
-check(window2.panels[5].icon.texture ~= nil, "the fallback panel still works")
+check(window2.panels[7].icon.texture ~= nil, "the fallback panel still works")
 world.noModel = false
 
 ---------------------------------------------------------------------------

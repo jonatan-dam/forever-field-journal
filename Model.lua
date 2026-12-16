@@ -1,12 +1,15 @@
 -- /fj model [npcID]: can a creature's 3D model be drawn as a black
--- silhouette in Forever? No installed Forever addon lights or fogs a model,
--- so this window shows the same creature several ways side by side, and the
--- player reports which panels come out black:
+-- silhouette in Forever? Black light does it for most. Fire, ghosts and other
+-- parts that glow by themselves ignore the light, so this window shows the
+-- same creature several ways side by side, and the player reports which
+-- panels come out black:
 --   1. normal lighting (the reference)
---   2. SetLight with black light, table form
---   3. SetLight with black light, older positional form
---   4. black fog close to the camera
---   5. the fallback that needs no model: a "?" over a dark creature icon
+--   2. black light, as the journal does it
+--   3. black light and black fog close to the camera
+--   4. black light without particles and glow
+--   5. the client's shadow effect
+--   6. all of these together
+--   7. the fallback that needs no model: a "?" over a dark creature icon
 -- Each panel says which method it uses and whether the model has it. The
 -- methods found and each call's result are saved in ForeverFieldJournalDB.model.
 --
@@ -29,6 +32,7 @@ Model.METHODS = {
   "SetLight", "GetLight", "SetFogColor", "SetFogNear", "SetFogFar", "ClearFog",
   "SetFacing", "GetFacing", "SetRotation", "SetPosition", "SetModelScale", "SetCamDistanceScale",
   "SetPortraitZoom", "RefreshCamera", "SetKeepModelOnHide", "SetModelAlpha",
+  "SetParticlesEnabled", "SetGlow", "SetShadowEffect", "SetDesaturation", "SetGradientMask",
 }
 
 -- Icons for the fallback panel, by the English family name the probe saved.
@@ -107,26 +111,45 @@ function DARKEN.lightTable(model)
   return { SetLight = { Model.Darken(model) } }
 end
 
--- enabled, omni, dirX, dirY, dirZ, ambIntensity, ambR, ambG, ambB, dirIntensity, dirR, dirG, dirB
-function DARKEN.lightPositional(model)
-  return { SetLight = { Call(model, "SetLight", true, false, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0) } }
-end
-
+-- Near is not 0, in case the client takes that for no fog.
 function DARKEN.fog(model)
   return {
+    SetLight = { Model.Darken(model) },
     SetFogColor = { Call(model, "SetFogColor", 0, 0, 0) },
-    SetFogNear = { Call(model, "SetFogNear", 0) },
+    SetFogNear = { Call(model, "SetFogNear", 0.01) },
     SetFogFar = { Call(model, "SetFogFar", 0.1) },
   }
+end
+
+function DARKEN.noEffects(model)
+  return {
+    SetLight = { Model.Darken(model) },
+    SetParticlesEnabled = { Call(model, "SetParticlesEnabled", false) },
+    SetGlow = { Call(model, "SetGlow", 0) },
+  }
+end
+
+function DARKEN.shadow(model)
+  return { SetShadowEffect = { Call(model, "SetShadowEffect", 1) } }
+end
+
+function DARKEN.all(model)
+  local calls = {}
+  for _, key in ipairs({ "fog", "noEffects", "shadow" }) do
+    for method, call in pairs(DARKEN[key](model)) do calls[method] = call end
+  end
+  return calls
 end
 
 -- The panels, left to right. `uses` is the method the panel depends on.
 Model.PANELS = {
   { key = "normal", title = "1. Normal light", uses = "SetCreature" },
-  { key = "lightTable", title = "2. SetLight, table", uses = "SetLight", darken = DARKEN.lightTable },
-  { key = "lightPositional", title = "3. SetLight, positional", uses = "SetLight", darken = DARKEN.lightPositional },
-  { key = "fog", title = "4. Black fog", uses = "SetFogColor", darken = DARKEN.fog },
-  { key = "fallback", title = "5. Fallback icon" },
+  { key = "lightTable", title = "2. Black light", uses = "SetLight", darken = DARKEN.lightTable },
+  { key = "fog", title = "3. With black fog", uses = "SetFogColor", darken = DARKEN.fog },
+  { key = "noEffects", title = "4. No particles, glow", uses = "SetParticlesEnabled", darken = DARKEN.noEffects },
+  { key = "shadow", title = "5. Shadow effect", uses = "SetShadowEffect", darken = DARKEN.shadow },
+  { key = "all", title = "6. All together", uses = "SetLight", darken = DARKEN.all },
+  { key = "fallback", title = "7. Fallback icon" },
 }
 
 ---------------------------------------------------------------------------
@@ -315,7 +338,7 @@ local function ShowPanel(panel, npcID, report)
   Call(model, "SetFacing", facing)
 
   for _, line in ipairs(Lines(entry.calls)) do
-    if not line:find("^SetCreature") or result ~= "ok" then lines[#lines + 1] = line end
+    if not line:find(": ok$") then lines[#lines + 1] = line end -- there is no room for them all
   end
   panel.status:SetText(table.concat(lines, "\n"))
 end
@@ -334,10 +357,30 @@ local function MethodList()
   return methods
 end
 
+-- Every method the client gives a PlayerModel, for the saved report: the
+-- names alone, sorted. Nil if the client does not let addons list them.
+local function AllMethods()
+  local model
+  for _, panel in ipairs(frame.panels) do
+    model = model or panel.model
+  end
+  if not model then return nil end
+  local ok, names = pcall(function()
+    local list = {}
+    for name, value in pairs(getmetatable(model).__index) do
+      if type(name) == "string" and type(value) == "function" then list[#list + 1] = name end
+    end
+    table.sort(list)
+    return list
+  end)
+  return ok and names or nil
+end
+
 function Model.Show(npcID)
   frame = frame or CreateWindow()
   frame.title:SetText(("Silhouette test: NPC %d"):format(npcID))
-  local report = { npcID = npcID, time = time and time() or nil, panels = {}, methods = MethodList() }
+  local report = { npcID = npcID, time = time and time() or nil, panels = {}, methods = MethodList(),
+    allMethods = AllMethods() }
   ns.db.model = report
   for _, panel in ipairs(frame.panels) do
     local ok, err = pcall(ShowPanel, panel, npcID, report)
