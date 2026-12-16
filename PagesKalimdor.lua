@@ -212,7 +212,7 @@ Pages.Add({
     {
       id = "mulgore-battleboar", title = "Battleboar", family = "Boar",
       npcs = { 2954, 2966 }, model = 2966,
-      hint = "South of the first camp, in the thorns, somebody has been sharpening the livestock.",
+      hint = "East of the first camp, in the thorns, somebody has been sharpening the livestock.",
       note = "It had been told to attack everything. I admired how thoroughly it had listened.",
     },
     {
@@ -254,7 +254,7 @@ Pages.Add({
     {
       id = "mulgore-chief-sharptusk-thornmantle", title = "Chief Sharptusk Thornmantle",
       npcs = { 8554 }, model = 8554,
-      hint = "In the brambles south of the first camp, the one with the biggest chair also has the biggest teeth.",
+      hint = "In the brambles east of the first camp, the one with the biggest chair also has the biggest teeth.",
       note = "He had a map of the plain on his wall. Everything on it was his, including my tent.",
     },
     {
@@ -404,7 +404,7 @@ Pages.Add({
     {
       id = "teldrassil-oakenscowl", title = "Oakenscowl",
       npcs = { 2166 }, model = 2166,
-      hint = "Among the southern roots, one of the trees has taken offence, and will not say at what.",
+      hint = "Among the southern roots, somebody has taken offence, and will not say at what.",
       note = "I apologised to it, in case. It seemed to help, and then I stepped on a twig.",
     },
     {
@@ -1443,7 +1443,7 @@ Pages.Add({
     },
     {
       id = "thousandneedles-needles-cougar", title = "Needles Cougar", family = "Cat",
-      npcs = { 4124, 10992 }, model = 4124,
+      npcs = { 4124, 4126, 10992 }, model = 4124,
       hint = "In the shade at the bottom of the canyon, the sand is cool, and somebody is lying on it.",
       note = "It stretched out a paw towards me. I believe it was measuring.",
     },
@@ -1534,7 +1534,7 @@ Pages.Add({
     {
       id = "thousandneedles-ravaging-tempest", title = "Ravaging Tempest", glows = true,
       npcs = { 216474 }, model = 216474,
-      hint = "Through the canyon in the west goes a wind that has somewhere to be, and will not go round you.",
+      hint = "Through the canyon in the west goes something that has somewhere to be, and will not go round you.",
       note = "It turned all my pages at once, and I think that it had read them.",
     },
     {
@@ -1661,7 +1661,7 @@ Pages.Add({
     },
     {
       id = "desolace-gelkis-centaur", title = "Gelkis Centaur",
-      npcs = { 4646, 4647, 4648, 4649, 4651, 4652, 4653, 4661, 255561 }, model = 4649,
+      npcs = { 4646, 4647, 4648, 4649, 4651, 4652, 4653, 255561 }, model = 4649,
       hint = "One clan in the south-west talks to the earth, and the earth tells them about you.",
       note = "The old one put an ear to the ground, and then described to me my own limp.",
     },
@@ -1710,7 +1710,7 @@ Pages.Add({
     {
       id = "desolace-deepstrider-giant", title = "Deepstrider Giant",
       npcs = { 4686, 4687 }, model = 4686,
-      hint = "What was taken for a lighthouse on the western shore was gone by the morning.",
+      hint = "What was taken for a lighthouse on the western shore was gone by the morning, and seen again in the hills.",
       note = "He was looking for a shell he had dropped. I was standing in it.",
     },
     {
@@ -1727,7 +1727,7 @@ Pages.Add({
     },
     {
       id = "desolace-khan-hratha", title = "Khan Hratha",
-      npcs = { 5402, 5600, 5601, 5602 }, model = 5402,
+      npcs = { 5402, 5600, 5601, 5602, 13740, 13741, 13742 }, model = 5402,
       hint = "In the camps of the clans, the one with the best rug gives the orders.",
       note = "He had me trot round the tent. I am told that I was nearly bought.",
     },
@@ -1856,6 +1856,12 @@ Pages.Add({
       npcs = { 4364, 4366, 4368, 4370, 4371 }, model = 4366,
       hint = "Off the north-eastern point there is an island that the sailors give a wide berth.",
       note = "There were a hundred of them, and one of me, and I was the one who was asked to explain himself.",
+    },
+    {
+      id = "dustwallowmarsh-emberstrife", title = "Emberstrife",
+      npcs = { 10321 }, model = 10321,
+      hint = "In the burnt south, a cave is warm at all hours, and the bones outside it are sorted by size.",
+      note = "He held still for the portrait. I think that he was flattered, and I know that I was singed.",
     },
     {
       id = "dustwallowmarsh-drogoth-the-roamer", title = "Drogoth the Roamer", rare = true,
@@ -2434,6 +2440,12 @@ Pages.Add({
       note = "One of them stirred, one of them spat, and the third asked me to lean a little farther over.",
     },
     {
+      id = "azshara-thundering-invader", title = "Thundering Invader", glows = true,
+      npcs = { 14462 }, model = 14462,
+      hint = "When the elements quarrel, the cliffs in the north-east send out a party of their own.",
+      note = "They marched past me, and my tent pegs went with them.",
+    },
+    {
       id = "azshara-warlord-krellian", title = "Warlord Krellian",
       npcs = { 8408 }, model = 8408,
       hint = "In the drowned ruins west of the bay, somebody is still giving orders to the tide.",
@@ -2590,6 +2602,12 @@ Pages.Add({
       note = "It sat up and begged. I threw it a crumb, and it threw back the trap.",
     },
     {
+      id = "felwood-lord-banehollow", title = "Lord Banehollow",
+      npcs = { 9516 }, model = 9516,
+      hint = "In the cave fortress in the west, the chair at the head of the table leaves room for wings.",
+      note = "He was the politest host I have had, and the only one who made a list of my parts.",
+    },
+    {
       id = "felwood-tainted-cockroach", title = "Tainted Cockroach",
       npcs = { 10017 }, model = 10017,
       hint = "Lift any log in the sick forest. Put it down again. That is all the advice I have.",
@@ -2605,7 +2623,7 @@ Pages.Add({
       id = "felwood-kroshius", title = "Kroshius", glows = true,
       npcs = { 14467 }, model = 14467,
       hint = "In a crater west of the middle, something was put out long ago. It only needs a spark.",
-      note = "I leant on it to write this. It was warm, and then it was up.",
+      note = "I warmed my hands over it, until it warmed its hands over me.",
     },
     {
       id = "felwood-death-howl", title = "Death Howl", family = "Wolf", rare = true,
@@ -2741,7 +2759,7 @@ Pages.Add({
     },
     {
       id = "ungorocrater-blazing-invader", title = "Blazing Invader", glows = true,
-      npcs = { 14455, 14458, 14460, 14462 }, model = 14460,
+      npcs = { 14460 }, model = 14460,
       hint = "When the elements quarrel, one of them puts up its tent by the smoking mountain.",
       note = "There was a tear in the air, with a draught coming out of it. I closed my coat instead.",
     },
@@ -2884,6 +2902,12 @@ Pages.Add({
       note = "It gave me its hand. I have put it in the tea.",
     },
     {
+      id = "winterspring-watery-invader", title = "Watery Invader", glows = true,
+      npcs = { 14458 }, model = 14458,
+      hint = "When the elements quarrel, the frozen lake in the middle lets somebody out.",
+      note = "It soaked me to the skin, and the wind did the rest. I was carried to the inn as a statue.",
+    },
+    {
       id = "winterspring-scryer", title = "Scryer",
       npcs = { 10662, 10663, 10664 }, model = 10664,
       hint = "In the caves of blue crystal near the middle, there is a school, and the pupils have wings.",
@@ -3020,6 +3044,12 @@ Pages.Add({
       npcs = { 11746, 11747 }, model = 11746,
       hint = "Some of the boulders out on the sands have a rut behind them, and it is fresh.",
       note = "It rolled over my camp without any malice. I was able to fold the kettle.",
+    },
+    {
+      id = "silithus-whirling-invader", title = "Whirling Invader", glows = true,
+      npcs = { 14455 }, model = 14455,
+      hint = "When the elements quarrel, the desert in the north-west starts to go round.",
+      note = "I went round with it. I still walk in small circles, and have met myself twice.",
     },
     {
       id = "silithus-deathclasp", title = "Deathclasp", family = "Scorpid",

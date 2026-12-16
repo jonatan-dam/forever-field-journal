@@ -108,7 +108,7 @@ Pages.Add({
     {
       id = "zephrasisle-shadowgale-squirrel", title = "Shadowgale Squirrel",
       npcs = { 271368 }, model = 271368,
-      hint = "In the south-east of the island, something small leaps between branches, and lands a little too late.",
+      hint = "In the east of the island, something small leaps between branches, and lands a little too late.",
       note = "It stole a nut from my left pocket, and I heard it from the right one.",
     },
     {
