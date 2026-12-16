@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-beta4
+
+- 154 new pages, 1061 in all, for creatures you could target without getting a page:
+  - Critters, such as deer, squirrels, sheep, toads and rats. Each kind has one page, in the zone where you usually meet it first.
+  - Monsters and beasts that were missing, such as the Flesh Golem and the Carrion Vulture of the Western Plaguelands.
+  - Named elites and bosses of the open world, such as Hogger, Araj the Summoner, King Mukla and Lord Kazzak.
+- More creatures fill in the page of their kind, such as the Decaying Horror on the Rotting Behemoth page.
+- If you have targeted any of these creatures before, target one again to fill in its page.
+
 ## 0.2.0-beta3
 
 - Four new pages, 907 in all, for creatures that stood on the page of another kind: the Living Decay (and the Rotting Sludge), the Deviate Coiler (and the Deviate Stinglash), the Deviate Lurker and the Bristleback Snortsnout. Pages you have filled in stay filled in; meet one of these creatures again to fill in its new page.
