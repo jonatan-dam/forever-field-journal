@@ -370,7 +370,7 @@ end
 
 -- The chapter of the zone the player is in, or nil. A cave or a town may have
 -- a map of its own, so the maps around it are looked at as well.
-local function PlayerChapter()
+function Journal.PlayerChapter()
   local mapID = ns.Probe.Read(C_Map and C_Map.GetBestMapForUnit, "player")
   for _ = 1, 5 do
     if type(mapID) ~= "number" then return nil end
@@ -386,7 +386,7 @@ end
 local function OnShow()
   if not opening then return Refresh() end
   opening = false
-  local chapter = not newPage and PlayerChapter()
+  local chapter = not newPage and Journal.PlayerChapter()
   newPage, contents = false, false
   if chapter and chapter ~= ns.Pages.list[selected].chapter then GoToChapter(chapter) end
   ScrollToSelected()

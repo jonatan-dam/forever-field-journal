@@ -65,7 +65,7 @@ for _, name in ipairs({ "SetDisplayInfo", "SetUnit", "GetLight", "ClearFog", "Ge
   "SetModelAlpha", "SetDesaturation", "SetGradientMask" }) do
   MODEL_ONLY[name] = function() end
 end
-local MODEL_METHODS = { SetCreature = true, GetDisplayInfo = true, ClearModel = true, SetLight = true,
+local MODEL_METHODS = { SetCreature = true, GetDisplayInfo = true, GetModelFileID = true, ClearModel = true, SetLight = true,
   SetFogColor = true, SetFogNear = true, SetFogFar = true, SetFacing = true,
   SetPortraitZoom = true, SetCamDistanceScale = true, SetParticlesEnabled = true, SetGlow = true,
   SetShadowEffect = true }
@@ -154,12 +154,14 @@ end
 -- may reset it) and announces it, unless `silent`.
 function Mock:Load(silent)
   self.display, self.light = 1000 + self.creature, nil
+  self.file = world.files and world.files[self.creature] or 500
   if not silent then self:Fire("OnModelLoaded") end
 end
 function Mock:GetDisplayInfo() return self.display or 0 end
+function Mock:GetModelFileID() return self.file end
 -- The display ID stays if world.staleDisplay is set.
 function Mock:ClearModel()
-  self.creature = nil
+  self.creature, self.file = nil, nil
   if not world.staleDisplay then self.display = nil end
 end
 function Mock:SetLight(enabled, light, ...)
@@ -322,7 +324,7 @@ for _, file in ipairs(rootFiles or {}) do
 end
 local ORDER = { "GUID.lua", "Core.lua", "Pages.lua", "PagesEasternKingdoms.lua", "PagesKalimdor.lua",
   "PagesAcrossTheSea.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua", "Notice.lua", "Tooltip.lua",
-  "MinimapButton.lua" }
+  "Check.lua", "MinimapButton.lua" }
 for i, file in ipairs(ORDER) do
   assert(position[file], "the toc lacks " .. file)
   assert(i == 1 or position[ORDER[i - 1]] < position[file], "toc load order: " .. file)
@@ -371,13 +373,13 @@ local m = slash("probe")
 check(logged("not loaded yet", m) and ns.db == nil, "commands wait for the saved variables")
 
 -- Saved variables from an older or damaged file: wrong types are reset.
-ForeverFieldJournalDB = { probeAuto = "yes", probe = 5, model = "x", pages = true, keep = 1 }
+ForeverFieldJournalDB = { probeAuto = "yes", probe = 5, model = "x", check = 1, pages = true, keep = 1 }
 ForeverFieldJournalCharDB = { pages = "x", keep = 2 }
 fire("ADDON_LOADED", "SomeOtherAddon")
 check(ns.db == nil, "another addon's ADDON_LOADED is ignored")
 fire("ADDON_LOADED", ADDON)
 check(ns.db == ForeverFieldJournalDB, "settings loaded")
-check(ns.db.probeAuto == false and ns.db.probe == nil and ns.db.model == nil and ns.db.pages == nil,
+check(ns.db.probeAuto == false and ns.db.probe == nil and ns.db.model == nil and ns.db.check == nil and ns.db.pages == nil,
   "damaged saved values are reset")
 check(ns.charDb == ForeverFieldJournalCharDB and ns.charDb.pages == nil and ns.charDb.keep == 2,
   "the character's saved values too")
@@ -1415,6 +1417,136 @@ do
   m = slash("tooltip")
   check(ns.db.tooltipHidden == false and tip({ guid = guidOf(1125) }) ~= nil, "and on again")
   ns.db.pages, ns.charDb.pages = accountPages, characterPages
+end
+
+---------------------------------------------------------------------------
+-- The page check
+---------------------------------------------------------------------------
+
+do
+  local chapter = ns.Pages.byMap[1426] -- Dun Morogh
+  local creatures = {}
+  for _, page in ipairs(chapter.pages) do
+    for _, npcID in ipairs(page.npcs) do creatures[#creatures + 1] = npcID end
+  end
+  local shared -- a page with two creatures or more
+  for _, page in ipairs(chapter.pages) do
+    if #page.npcs > 1 then shared = shared or page end
+  end
+
+  player.mapID, player.parents = 9999, {}
+  m = slash("check")
+  check(logged("no chapter for this zone", m) and ns.db.check == nil, "without a chapter nothing is checked")
+  m = slash("check no|where")
+  check(logged('no chapter called "no||where"', m), "an unknown zone is echoed quoted")
+  m = slash("check stop")
+  check(logged("no check is going on", m), "nothing to stop")
+
+  -- The window is the only frame with slots.
+  local function window()
+    for _, f in ipairs(frames) do
+      if rawget(f, "slots") then return f end
+    end
+  end
+  local function wait(seconds)
+    for _ = 1, math.floor(seconds / 0.125) do window():Fire("OnUpdate", 0.125) end
+  end
+
+  -- The zone the player is in, with every model at hand. One creature of a
+  -- shared page has another shape.
+  player.mapID = 1426
+  world.files = { [shared.npcs[2]] = 501 }
+  m = slash("check")
+  check(logged(("models of %d creatures of Dun Morogh"):format(#creatures), m), "the player's zone, got " .. since(m))
+  check(window().shown and #window().slots > 1, "the window shows")
+  m = slash("check all")
+  check(logged("going on already", m), "one check at a time")
+  wait(60)
+  check(not window().shown, "the window goes when it is done")
+  check(logged(("Dun Morogh: %d creatures checked, 0 without a model, 1 pages with different models"):format(#creatures), m),
+    "the summary, got " .. since(m))
+  local saved = ns.db.check
+  check(saved.time == time() and saved.uncleared == 0, "when it was is saved")
+  for _, npcID in ipairs(creatures) do
+    local entry = saved.creatures[npcID]
+    check(entry and entry.display == 1000 + npcID and entry.file == (world.files[npcID] or 500) and entry.tries == 1,
+      "creature " .. npcID .. " is saved")
+  end
+
+  -- Models that never come, but for one that comes late. Stopping keeps what
+  -- was found, and an older result does not stay.
+  world.slowModel = true
+  m = slash("check dun morogh")
+  wait(1)
+  local late = window().slots[1]
+  local lateID = late.model.creature
+  check(lateID == creatures[1] and late.model.asked > 1, "a model that does not come is asked for again")
+  late.model:Load(true)
+  wait(0.5)
+  check(saved.creatures[lateID] and saved.creatures[lateID].tries > 1, "a late model is saved")
+  check(late.model.creature ~= lateID, "and the slot goes on")
+  check(saved.creatures[creatures[2]] == nil, "an older result does not stay")
+  window().close:Fire("OnClick")
+  check(not window().shown and logged("stopped early: 1 creatures checked, 0 without", m), "the close button stops it")
+
+  m = slash("check Dun Morogh")
+  wait(5)
+  check(next(saved.creatures) == nil, "a model that did not come gets a second round before it counts as missing")
+  wait(600)
+  check(not window().shown and logged(("%d creatures checked, %d without a model, 0 pages"):format(#creatures, #creatures), m),
+    "all are missing in the end, got " .. since(m))
+  check(saved.creatures[lateID].file == nil and saved.creatures[lateID].tries == 8, "a missing model is saved")
+  world.slowModel = false
+
+  -- Hidden IDs are saved as a marker.
+  local model = window().slots[1].model
+  local oldCheck = issecretvalue
+  issecretvalue = hiddenCheck
+  model.GetModelFileID = function() return HIDDEN end
+  model.GetDisplayInfo = function() return HIDDEN end
+  slash("check Dun Morogh")
+  wait(60)
+  check(saved.creatures[creatures[1]].file == "SECRET" and saved.creatures[creatures[1]].display == "SECRET",
+    "a hidden ID is marked")
+  check(saved.uncleared > 0, "a model that cannot be cleared is counted")
+  model.GetModelFileID, model.GetDisplayInfo = nil, nil
+  issecretvalue = oldCheck
+
+  -- A creature the client refuses.
+  model.SetCreature = function() error("no such creature") end
+  slash("check Dun Morogh")
+  wait(120)
+  local refused = 0
+  for _, npcID in ipairs(creatures) do
+    local entry = saved.creatures[npcID]
+    if entry.error and entry.error:find("no such creature") then refused = refused + 1 end
+  end
+  check(refused <= 1, "a refused creature gets another go")
+  model.SetCreature = nil
+
+  -- Every zone.
+  local all = 0
+  for _, page in ipairs(ns.Pages.list) do all = all + #page.npcs end
+  m = slash("check ALL")
+  wait(300)
+  check(logged(("every zone: %d creatures checked, 0 without"):format(all), m), "all zones, got " .. since(m))
+  slash("check all")
+  m = slash("check clear")
+  check(ns.db.check == nil and not window().shown and logged("deleted", m), "/fj check clear")
+  world.files = nil
+
+  -- Clients without the means: another copy makes its window anew.
+  for _, case in ipairs({ "noModel", "noFile" }) do
+    local run
+    local ns4 = setmetatable({ AddCommand = function(_, _, fn) run = fn end }, { __index = ns })
+    assert(loadfile("Check.lua"))(ADDON, ns4)
+    world.noModel = case == "noModel"
+    modelMissing.GetModelFileID = case == "noFile" or nil
+    m = #output + 1
+    run("Dun Morogh")
+    check(logged("cannot make a model", m) and ns.db.check == nil, case .. ": says so")
+    world.noModel, modelMissing.GetModelFileID = false, nil
+  end
 end
 
 ---------------------------------------------------------------------------

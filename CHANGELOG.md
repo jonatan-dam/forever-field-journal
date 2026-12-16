@@ -4,6 +4,7 @@
 
 - A slip of paper at the top of the screen shows when a page fills in while the journal is closed. `/fj notice` turns it off.
 - The tooltip of a creature that has a page says whether it is in your journal yet. `/fj tooltip` turns it off.
+- For testing: `/fj check` finds creatures in the journal that the game has no 3D model for, and pages whose creatures do not look alike.
 
 ## 0.2.0-beta1
 
