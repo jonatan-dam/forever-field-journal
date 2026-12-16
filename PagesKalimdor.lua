@@ -8,13 +8,13 @@ Pages.Add({
   pages = {
     {
       id = "durotar-mottled-boar", title = "Mottled Boar", family = "Boar",
-      npcs = { 3098, 3099, 3100 }, model = 3098,
+      npcs = { 3098, 3099, 3100, 3225 }, model = 3098,
       hint = "In the red valley where young warriors are sent to prove themselves, something is being proved upon.",
       note = "Every recruit must defeat ten of them. The tenth one looked at me as if it had been counting.",
     },
     {
       id = "durotar-scorpid-worker", title = "Scorpid Worker", family = "Scorpid",
-      npcs = { 3124, 3125, 3126, 3127 }, model = 3124,
+      npcs = { 3124, 3125, 3126, 3127, 3226 }, model = 3124,
       hint = "On the hot sand of the valley, the stones have their arms out.",
       note = "I was advised to shake my boots every morning. Nobody told me to take them off first.",
     },
@@ -44,7 +44,7 @@ Pages.Add({
     },
     {
       id = "durotar-dreadmaw-crocolisk", title = "Dreadmaw Crocolisk", family = "Crocolisk",
-      npcs = { 3110 }, model = 3110,
+      npcs = { 3110, 3231 }, model = 3110,
       hint = "In the river that parts the red land from the gold, do not trust any bank that smiles.",
       note = "A grunt told me the water was safe. He was standing on one leg at the time.",
     },
@@ -94,6 +94,36 @@ Pages.Add({
       npcs = { 3102 }, model = 3102,
       hint = "The cultists' cave in the red valley has a watchdog, and it was not whelped.",
       note = "It had no eyes that I could find, and it found mine at once.",
+    },
+    {
+      id = "durotar-adder", title = "Adder",
+      npcs = { 3300 }, model = 3300,
+      hint = "On the warm red sand, that crack in the ground was not there when you sat down.",
+      note = "It went past my boot without a word. I have never stood so politely.",
+    },
+    {
+      id = "durotar-hare", title = "Hare",
+      npcs = { 5951 }, model = 5951,
+      hint = "Among the dry thorns, there is a pair of ears, and then there is only dust.",
+      note = "I raced it to the nearest cactus. It waited for me there, and then it left.",
+    },
+    {
+      id = "durotar-swine", title = "Swine",
+      npcs = { 10685 }, model = 10685,
+      hint = "In the north, behind the huts, somebody has found the best mud in a land without any.",
+      note = "It rolled over to have its belly scratched. I was late for a battle, and do not regret it.",
+    },
+    {
+      id = "durotar-sarkoth", title = "Sarkoth", family = "Scorpid",
+      npcs = { 3281 }, model = 3281,
+      hint = "In the valley where young warriors train, on a ledge, sits a pair of claws with a grudge.",
+      note = "It took my pen. I have the scar, and it has the pen.",
+    },
+    {
+      id = "durotar-zalazane", title = "Zalazane",
+      npcs = { 3205 }, model = 3205,
+      hint = "On the largest of the southern islands, somebody has turned his old village into his own choir.",
+      note = "He made my shadow nod. I had not agreed to anything.",
     },
     {
       id = "durotar-warlord-kolkanis", title = "Warlord Kolkanis", rare = true,
@@ -187,7 +217,7 @@ Pages.Add({
     },
     {
       id = "mulgore-bristleback-quilboar", title = "Bristleback Quilboar",
-      npcs = { 2952, 2953, 3232, 3258, 3260, 3261, 3263 }, model = 2952,
+      npcs = { 2952, 2953, 3229, 3232, 3258, 3260, 3261, 3263 }, model = 2952,
       hint = "In the brambles to the south and the north-east of the plain, every path ends in a point.",
       note = "They had a wall of stolen things. I found my own name there, on a sock.",
     },
@@ -208,6 +238,24 @@ Pages.Add({
       npcs = { 2967, 2968 }, model = 2968,
       hint = "At the eastern end of the plain, there are hoofprints from a visitor who did not come to trade.",
       note = "He told me to take a message to the elders. The message was mostly a gesture.",
+    },
+    {
+      id = "mulgore-prairie-dog", title = "Prairie Dog",
+      npcs = { 2620, 252429 }, model = 2620,
+      hint = "On the open grass, somebody is always standing up to see who is coming. It is you.",
+      note = "It whistled, and forty holes closed. I have had the same effect on dinner parties.",
+    },
+    {
+      id = "mulgore-gloomrise-spinner", title = "Gloomrise Spinner", family = "Spider",
+      npcs = { 264079, 264081, 264082, 264083 }, model = 264081,
+      hint = "At the far northern edge, the shadows between the rocks are tied together with thread.",
+      note = "It wrapped my lunch very neatly. I have seen worse work from shops.",
+    },
+    {
+      id = "mulgore-chief-sharptusk-thornmantle", title = "Chief Sharptusk Thornmantle",
+      npcs = { 8554 }, model = 8554,
+      hint = "In the brambles south of the first camp, the one with the biggest chair also has the biggest teeth.",
+      note = "He had a map of the plain on his wall. Everything on it was his, including my tent.",
     },
     {
       id = "mulgore-mazzranache", title = "Mazzranache", family = "Tallstrider", rare = true,
@@ -313,13 +361,13 @@ Pages.Add({
     },
     {
       id = "teldrassil-gnarlpine-furbolg", title = "Gnarlpine Furbolg",
-      npcs = { 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2152, 7235 }, model = 2008,
+      npcs = { 1993, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2152, 7234, 7235, 7318 }, model = 2008,
       hint = "In three hollow villages below the boughs, the neighbours used to wave.",
       note = "He had been a good neighbour once. I found his old welcome mat under the skulls.",
     },
     {
       id = "teldrassil-bloodfeather-harpy", title = "Bloodfeather Harpy",
-      npcs = { 2015, 2017, 2018, 2019, 2020, 2021 }, model = 2015,
+      npcs = { 2015, 2017, 2018, 2019, 2020, 2021, 272034, 272044, 272046 }, model = 2015,
       hint = "Around the pools in the north-west, the branches are full of washing, and none of it was bought.",
       note = "She asked if I was lost. When I said no, she arranged it.",
     },
@@ -334,6 +382,42 @@ Pages.Add({
       npcs = { 275703, 275708 }, model = 275708,
       hint = "Somebody has planted a bed of seedlings under the great boughs, and they turn to face your ankles.",
       note = "I watered one. It was grateful, and it has my watering can.",
+    },
+    {
+      id = "teldrassil-toad", title = "Toad",
+      npcs = { 1420 }, model = 1420,
+      hint = "After rain, by the moonwells and the ponds, the stones begin to argue.",
+      note = "It sat in my palm like a wet coin. I put it back, in case somebody had wished on it.",
+    },
+    {
+      id = "teldrassil-githyiss-the-vile", title = "Githyiss the Vile", family = "Spider",
+      npcs = { 1994 }, model = 1994,
+      hint = "In the cave north of the young elves' glade, the others make room for somebody.",
+      note = "She was above me the whole time. I know this because of the tea.",
+    },
+    {
+      id = "teldrassil-lord-melenas", title = "Lord Melenas",
+      npcs = { 2038 }, model = 2038,
+      hint = "In the hollow rock near the middle of the great tree, somebody with hooves teaches bad behaviour.",
+      note = "He complimented my beard. I have none, and now I worry.",
+    },
+    {
+      id = "teldrassil-oakenscowl", title = "Oakenscowl",
+      npcs = { 2166 }, model = 2166,
+      hint = "Among the southern roots, one of the trees has taken offence, and will not say at what.",
+      note = "I apologised to it, in case. It seemed to help, and then I stepped on a twig.",
+    },
+    {
+      id = "teldrassil-ursal-the-mauler", title = "Ursal the Mauler",
+      npcs = { 2039 }, model = 2039,
+      hint = "In the south-western village, the loudest drum has a name, and the neighbours whisper it.",
+      note = "He hugged me. I am told it was not meant as one.",
+    },
+    {
+      id = "teldrassil-sethir-the-ancient", title = "Sethir the Ancient",
+      npcs = { 6909, 6911 }, model = 6909,
+      hint = "In the far north-west, laughter comes down from the branches, and it is not from a bird.",
+      note = "He had a small friend for each of my pockets.",
     },
     {
       id = "teldrassil-threggil", title = "Threggil", rare = true,
@@ -451,7 +535,7 @@ Pages.Add({
     },
     {
       id = "thebarrens-silithid-swarmer", title = "Silithid Swarmer",
-      npcs = { 3250, 3251, 3252 }, model = 3252,
+      npcs = { 3250, 3251, 3252, 3503 }, model = 3252,
       hint = "Far to the south, the plain has begun to blister, and the blisters have begun to hum.",
       note = "I put my ear to the mound, and something on the other side was doing the same.",
     },
@@ -514,6 +598,54 @@ Pages.Add({
       npcs = { 3638 }, model = 3638,
       hint = "In the mist above the cave of sighs, part of the mist has an appetite.",
       note = "It went through my lunch, in both senses.",
+    },
+    {
+      id = "thebarrens-gazelle", title = "Gazelle",
+      npcs = { 4166, 12296, 12297 }, model = 4166,
+      hint = "Out on the gold plain, the grass leaps, and lands without a sound.",
+      note = "It jumped over me twice. I believe I was being used for practice.",
+    },
+    {
+      id = "thebarrens-biletoad", title = "Biletoad",
+      npcs = { 3835 }, model = 3835,
+      hint = "Round the pools above the old caverns, in the middle of the plain, the bubbles have eyes.",
+      note = "I touched it. My finger has since been a colour that I had to mix specially.",
+    },
+    {
+      id = "thebarrens-dig-rat", title = "Dig Rat",
+      npcs = { 3444 }, model = 3444,
+      hint = "Where the dwarves quarrel with the ground in the far south, something nibbles the ropes.",
+      note = "A dwarf told me they were good in a stew. He told me this after the stew.",
+    },
+    {
+      id = "thebarrens-verog-the-dervish", title = "Verog the Dervish",
+      npcs = { 3394, 3395, 3396 }, model = 3395,
+      hint = "At the watering holes of the plain, each herd has somebody the others gallop behind.",
+      note = "They came like weather. I put up my umbrella, and they were kind enough to laugh.",
+    },
+    {
+      id = "thebarrens-serena-bloodfeather", title = "Serena Bloodfeather",
+      npcs = { 3452 }, model = 3452,
+      hint = "In the dry north-west, up among the nests, one voice gives the others the note.",
+      note = "She plucked my best quill and compared it with her own. Mine was a goose's, and she was insulted.",
+    },
+    {
+      id = "thebarrens-echeyakee", title = "Echeyakee", family = "Cat",
+      npcs = { 3475 }, model = 3475,
+      hint = "In the north, blow a horn across the grass. A pale shape will come to see who dares.",
+      note = "He was as white as my last blank page, and I could think of nothing to put on either.",
+    },
+    {
+      id = "thebarrens-ishamuhale", title = "Ishamuhale", family = "Raptor",
+      npcs = { 3257 }, model = 3257,
+      hint = "By the dry hills in the north-east, leave out something dead, and something quick will be along.",
+      note = "It came, it looked at the bait, and then it looked at who had left it.",
+    },
+    {
+      id = "thebarrens-isha-awak", title = "Isha Awak",
+      npcs = { 3476 }, model = 3476,
+      hint = "South of the goblins' harbour, something red swims under the boats and knows their names.",
+      note = "The sailors throw it a fish for luck. I threw it my sandwich, and have had none.",
     },
     {
       id = "thebarrens-dishu", title = "Dishu", family = "Cat", rare = true,
@@ -721,7 +853,7 @@ Pages.Add({
   pages = {
     {
       id = "darkshore-moonkin", title = "Moonkin",
-      npcs = { 10158, 10159, 10160 }, model = 10158,
+      npcs = { 10157, 10158, 10159, 10160 }, model = 10158,
       hint = "In the woods east of the harbour, somebody with antlers and feathers is dancing in a ring of pale light.",
       note = "It danced, so I danced. I have since learnt that this was an argument.",
     },
@@ -792,6 +924,36 @@ Pages.Add({
       note = "It had half a face and used it to look at me twice.",
     },
     {
+      id = "darkshore-gravelflint-trogg", title = "Gravelflint Trogg",
+      npcs = { 2158, 2159, 2160 }, model = 2158,
+      hint = "At the far southern dig, the scholars have been replaced, and the new ones use the books as hats.",
+      note = "He read me a chapter. He held it the right way up for some of it.",
+    },
+    {
+      id = "darkshore-stone-behemoth", title = "Stone Behemoth", glows = true,
+      npcs = { 2157 }, model = 2157,
+      hint = "At the old dig in the far south, a heap of boulders has an opinion about visitors.",
+      note = "I leant on it to take off my boot. It leant back.",
+    },
+    {
+      id = "darkshore-ghost-saber", title = "Ghost Saber", family = "Cat", glows = true,
+      npcs = { 3619 }, model = 3619,
+      hint = "In the northern ruins, something is purring that has no throat.",
+      note = "It rubbed against my leg, and all of that side of me forgot what summer was.",
+    },
+    {
+      id = "darkshore-den-mother", title = "Den Mother", family = "Bear",
+      npcs = { 6788 }, model = 6788,
+      hint = "In a cave east of the harbour, the small ones tumble about, and somebody large is counting them.",
+      note = "I picked up the smallest, which was charming, and then the light from the entrance went out.",
+    },
+    {
+      id = "darkshore-murkdeep", title = "Murkdeep",
+      npcs = { 10323 }, model = 10323,
+      hint = "Far down the southern shore there is a fire. Step close, and the sea will send somebody to ask why.",
+      note = "He came out of the waves in the third verse. I had thought that the song had only two.",
+    },
+    {
       id = "darkshore-shadowclaw", title = "Shadowclaw", family = "Cat", rare = true,
       npcs = { 2175 }, model = 2175,
       hint = "In the woods north of the harbour, something puts a curse on those who step on its tail.",
@@ -859,7 +1021,7 @@ Pages.Add({
     },
     {
       id = "ashenvale-ashenvale-bear", title = "Ashenvale Bear", family = "Bear",
-      npcs = { 3809, 3810 }, model = 3809,
+      npcs = { 3809, 3810, 3811 }, model = 3809,
       hint = "A tree in the middle of the old forest is being scratched, and it is thought that both enjoy it.",
       note = "It had a whole beehive under one arm, in the way that one carries a newspaper.",
     },
@@ -877,13 +1039,13 @@ Pages.Add({
     },
     {
       id = "ashenvale-thistlefur-furbolg", title = "Thistlefur Furbolg",
-      npcs = { 3921, 3922, 3923, 3924, 3925, 3926 }, model = 3924,
+      npcs = { 3921, 3922, 3923, 3924, 3925, 3926, 3987 }, model = 3924,
       hint = "A village beneath the roots of the northern hills does not want another missionary.",
       note = "They beat a drum at the sight of me. I tapped my foot, and they stopped, insulted.",
     },
     {
       id = "ashenvale-foulweald-furbolg", title = "Foulweald Furbolg",
-      npcs = { 3743, 3745, 3746, 3748, 3749, 3750 }, model = 3743,
+      npcs = { 3743, 3745, 3746, 3748, 3749, 3750, 12918 }, model = 3743,
       hint = "By the river south-east of the lake, the dam was built in anger.",
       note = "The elder shook a totem at me. One of the beads came off, and we both looked for it.",
     },
@@ -919,7 +1081,7 @@ Pages.Add({
     },
     {
       id = "ashenvale-befouled-water-elemental", title = "Befouled Water Elemental", glows = true,
-      npcs = { 3917 }, model = 3917,
+      npcs = { 3917, 12759 }, model = 3917,
       hint = "In the lake with the little island, something has come to the surface to ask who poisoned it.",
       note = "It was the colour of old tea and in the mood of it as well.",
     },
@@ -963,15 +1125,45 @@ Pages.Add({
     },
     {
       id = "ashenvale-searing-infernal", title = "Searing Infernal", glows = true,
-      npcs = { 4676, 6073, 7136 }, model = 6073,
+      npcs = { 4676, 6073, 7135, 7136 }, model = 6073,
       hint = "In the far south-east the craters are round and black, and what fell into them has climbed out.",
       note = "It had come from the sky, at some speed, and I should say that it landed badly.",
     },
     {
       id = "ashenvale-felslayer", title = "Felslayer",
-      npcs = { 3774, 4681, 4685, 7125, 7126 }, model = 3774,
+      npcs = { 3774, 4681, 4685, 6071, 7125, 7126 }, model = 3774,
       hint = "By the demon ruin in the south-west, wands go missing, and so do those who wave them.",
       note = "It had two long feelers, and it went through my spell book with them, like a man reading a menu.",
+    },
+    {
+      id = "ashenvale-maggot", title = "Maggot",
+      npcs = { 16030 }, model = 16030,
+      hint = "In the far south-east, where something large has stopped moving, something small has started.",
+      note = "I turned the log over, and turned it back. Some rooms are occupied.",
+    },
+    {
+      id = "ashenvale-diathorus-the-seeker", title = "Diathorus the Seeker",
+      npcs = { 6072 }, model = 6072,
+      hint = "In the burnt hollow in the far south-east, the wings are folded and the manners are perfect.",
+      note = "He asked what I wanted most. I said a dry pair of socks, and he was quite put out.",
+    },
+    {
+      id = "ashenvale-vorsha-the-lasher", title = "Vorsha the Lasher",
+      npcs = { 12940 }, model = 12940,
+      hint = "On the western shore, somebody has lit a brazier, and the water has begun to look at it.",
+      note = "The wave came in, looked at me, and went out again to fetch the rest of itself.",
+    },
+    {
+      id = "ashenvale-ruuzel", title = "Ruuzel",
+      npcs = { 3943 }, model = 3943,
+      hint = "On the isle in the far north-west, a lady with scales holds court, and will not show her ring.",
+      note = "She had me announced. I have never been introduced as a starter before.",
+    },
+    {
+      id = "ashenvale-dreamstalker", title = "Dreamstalker",
+      npcs = { 5312, 5314, 5718, 12496, 12497, 12498, 12900 }, model = 12498,
+      hint = "By the great tree in the eastern glade, something green has stepped out of a sleep and left the door open.",
+      note = "I nodded off beside it, and when I woke, it was I who had been sketched.",
     },
     {
       id = "ashenvale-apothecary-falthis", title = "Apothecary Falthis", rare = true,
@@ -1059,7 +1251,7 @@ Pages.Add({
   pages = {
     {
       id = "stonetalonmountains-pridewing-wyvern", title = "Pridewing Wyvern",
-      npcs = { 4011, 4012, 4013, 4014 }, model = 4012,
+      npcs = { 4011, 4012, 4013, 4014, 6141 }, model = 4012,
       hint = "At the lake in the middle of the peaks, something with a mane, wings and a sting has come to drink.",
       note = "It roared, flapped and stung, in that order, as if it were reading from a list.",
     },
@@ -1136,6 +1328,42 @@ Pages.Add({
       note = "A hunter sent me to look at her fang. I had pictured it without the rest.",
     },
     {
+      id = "stonetalonmountains-squirrel", title = "Squirrel",
+      npcs = { 1412 }, model = 1412,
+      hint = "In almost any wood, somebody small has buried something, and is looking for it under your tent.",
+      note = "It has forgotten where it put them. In spring there will be an oak in my kit bag.",
+    },
+    {
+      id = "stonetalonmountains-fey-dragon", title = "Fey Dragon",
+      npcs = { 4016, 4017 }, model = 4016,
+      hint = "In the green vale in the north-west, the glitter over the stream is looking back.",
+      note = "It made my ink taste of lemons. I know, because it also made me curious.",
+    },
+    {
+      id = "stonetalonmountains-charred-ancient", title = "Charred Ancient",
+      npcs = { 4028, 4029 }, model = 4028,
+      hint = "In the burnt vale in the south-west, the trunks are black, and one of them has turned round to see you.",
+      note = "I took it for firewood, and so had somebody before me. It held that against us both.",
+    },
+    {
+      id = "stonetalonmountains-fledgling-chimaera", title = "Fledgling Chimaera",
+      npcs = { 4031, 4032, 6167 }, model = 4031,
+      hint = "Above the burnt vale, two hungry mouths share one pair of wings.",
+      note = "They could not agree which half of me to start with. I left them to discuss it.",
+    },
+    {
+      id = "stonetalonmountains-enraged-stone-spirit", title = "Enraged Stone Spirit", glows = true,
+      npcs = { 4034, 4035 }, model = 4034,
+      hint = "In the burnt vale, the rocks were there through the whole fire, and they have not got over it.",
+      note = "I said I was sorry for its loss. It threw the loss at me.",
+    },
+    {
+      id = "stonetalonmountains-xt", title = "XT:4",
+      npcs = { 4073, 4074 }, model = 4073,
+      hint = "Where the goblins have felled the trees, two machines have orders, and no one left to cancel them.",
+      note = "It asked me whether I was a tree. I said no. It wrote down yes.",
+    },
+    {
       id = "stonetalonmountains-taskmaster-whipfang", title = "Taskmaster Whipfang", rare = true,
       npcs = { 5932 }, model = 5932,
       hint = "Among the felled trees in the east, there is a crack in the air, and the axes go faster.",
@@ -1209,19 +1437,19 @@ Pages.Add({
     },
     {
       id = "thousandneedles-highperch-wyvern", title = "Highperch Wyvern",
-      npcs = { 4107, 4109 }, model = 4107,
+      npcs = { 4107, 4109, 4110, 6139 }, model = 4107,
       hint = "On the western heights, the nests are so high up that even their owners need to stop for breath.",
       note = "I took nothing from the nest but a drawing. They were particular about that too.",
     },
     {
       id = "thousandneedles-needles-cougar", title = "Needles Cougar", family = "Cat",
-      npcs = { 4124 }, model = 4124,
+      npcs = { 4124, 10992 }, model = 4124,
       hint = "In the shade at the bottom of the canyon, the sand is cool, and somebody is lying on it.",
       note = "It stretched out a paw towards me. I believe it was measuring.",
     },
     {
       id = "thousandneedles-pesterhide-hyena", title = "Pesterhide Hyena", family = "Hyena",
-      npcs = { 4248, 4249 }, model = 4248,
+      npcs = { 4248, 4249, 4250 }, model = 4248,
       hint = "Where the canyon opens towards the flats, the bones have been chewed by someone amused.",
       note = "One of them laughed, they all laughed, and I laughed too, and then it went very quiet.",
     },
@@ -1304,6 +1532,24 @@ Pages.Add({
       note = "It leaned over me, and my ink dried in the bottle. I finished this line with soup.",
     },
     {
+      id = "thousandneedles-ravaging-tempest", title = "Ravaging Tempest", glows = true,
+      npcs = { 216474 }, model = 216474,
+      hint = "Through the canyon in the west goes a wind that has somewhere to be, and will not go round you.",
+      note = "It turned all my pages at once, and I think that it had read them.",
+    },
+    {
+      id = "thousandneedles-steelsnap", title = "Steelsnap", family = "Hyena",
+      npcs = { 4548 }, model = 4548,
+      hint = "In the north-west, the pack does not laugh until one of them has laughed first.",
+      note = "It bit through the trap, looked at the two halves, and picked the better one.",
+    },
+    {
+      id = "thousandneedles-rokalim-the-pounder", title = "Rok'Alim the Pounder", glows = true,
+      npcs = { 4499 }, model = 4499,
+      hint = "Between the western pillars, the echo of a footstep arrives before the foot.",
+      note = "He walked past, and my tea jumped out of the cup.",
+    },
+    {
       id = "thousandneedles-harb-foulmountain", title = "Harb Foulmountain", rare = true,
       npcs = { 14426 }, model = 14426,
       hint = "At the painted camp in the north-west, there is one whom even the cruel ones call cruel.",
@@ -1353,7 +1599,7 @@ Pages.Add({
   pages = {
     {
       id = "desolace-bonepaw-hyena", title = "Bonepaw Hyena", family = "Hyena",
-      npcs = { 4662, 4688, 4689, 4690 }, model = 4688,
+      npcs = { 4660, 4662, 4688, 4689, 4690 }, model = 4688,
       hint = "In the grey waste, look for the joke that everybody but you has heard.",
       note = "It was dragging a rib as long as a boat, and was too proud to ask for help.",
     },
@@ -1415,7 +1661,7 @@ Pages.Add({
     },
     {
       id = "desolace-gelkis-centaur", title = "Gelkis Centaur",
-      npcs = { 4646, 4647, 4648, 4649, 4651, 4652, 4653, 255561 }, model = 4649,
+      npcs = { 4646, 4647, 4648, 4649, 4651, 4652, 4653, 4661, 255561 }, model = 4649,
       hint = "One clan in the south-west talks to the earth, and the earth tells them about you.",
       note = "The old one put an ear to the ground, and then described to me my own limp.",
     },
@@ -1427,7 +1673,7 @@ Pages.Add({
     },
     {
       id = "desolace-undead-ravager", title = "Undead Ravager",
-      npcs = { 11561 }, model = 11561,
+      npcs = { 11561, 253360 }, model = 11561,
       hint = "The ground is made of bones in the far south-east, and some of it has begun to sort itself.",
       note = "It came up under my bedroll. We were both, I think, hoping for somewhere quiet.",
     },
@@ -1445,7 +1691,7 @@ Pages.Add({
     },
     {
       id = "desolace-shadowshard-elemental", title = "Shadowshard Elemental", glows = true,
-      npcs = { 11777, 11778 }, model = 11777,
+      npcs = { 11777, 11778, 11781, 11782 }, model = 11777,
       hint = "At the sacred caves in the west, the crystals are the colour of a bruise, and give you one.",
       note = "It chimed when it walked. I danced, for as long as it was only walking.",
     },
@@ -1460,6 +1706,36 @@ Pages.Add({
       npcs = { 4679, 4682, 4684 }, model = 4679,
       hint = "At the southern coven, a kind voice calls you by a name you have always wanted. Mind the hooves.",
       note = "She told me that I was the cleverest man she had ever met. She told my mule the same.",
+    },
+    {
+      id = "desolace-deepstrider-giant", title = "Deepstrider Giant",
+      npcs = { 4686, 4687 }, model = 4686,
+      hint = "What was taken for a lighthouse on the western shore was gone by the morning.",
+      note = "He was looking for a shell he had dropped. I was standing in it.",
+    },
+    {
+      id = "desolace-ghostly-raider", title = "Ghostly Raider", glows = true,
+      npcs = { 11686, 11687 }, model = 11686,
+      hint = "In the west of the grey waste, a battle was lost long ago, and the losers have not been told.",
+      note = "They charged through me, all of them. The last one said excuse me.",
+    },
+    {
+      id = "desolace-demon-portal-guardian", title = "Demon Portal Guardian",
+      npcs = { 11937 }, model = 11937,
+      hint = "In the ruins to the south, there are doors that stand in no wall, and each has somebody to mind it.",
+      note = "I knocked, which confused him. He had only been told about people who did not.",
+    },
+    {
+      id = "desolace-khan-hratha", title = "Khan Hratha",
+      npcs = { 5402, 5600, 5601, 5602 }, model = 5402,
+      hint = "In the camps of the clans, the one with the best rug gives the orders.",
+      note = "He had me trot round the tent. I am told that I was nearly bought.",
+    },
+    {
+      id = "desolace-lord-azrethoc", title = "Lord Azrethoc",
+      npcs = { 5760 }, model = 5760,
+      hint = "In the ruins to the south, the imps have an employer.",
+      note = "He offered me a contract. I said my handwriting was too poor to sign it, and showed him.",
     },
     {
       id = "desolace-prince-kellen", title = "Prince Kellen", rare = true,
@@ -1775,7 +2051,7 @@ Pages.Add({
     },
     {
       id = "feralas-zukkash-wasp", title = "Zukk'ash Wasp",
-      npcs = { 5244, 5245, 5246, 5247 }, model = 5245,
+      npcs = { 5244, 5245, 5246, 5247, 14661 }, model = 5245,
       hint = "There is a hum beneath the ferns in the south-east, and the ground there gives like a mattress.",
       note = "They dragged me down, found me to be dry and papery, and put me back.",
     },
@@ -1796,6 +2072,24 @@ Pages.Add({
       npcs = { 7584 }, model = 7584,
       hint = "On the long road through the rainforest, a shadow goes by that has leaves, and roots, and no hurry.",
       note = "I asked the way. It thought about it, and I dare say that it is thinking still.",
+    },
+    {
+      id = "feralas-edana-hatetalon", title = "Edana Hatetalon",
+      npcs = { 8075 }, model = 8075,
+      hint = "In the far north, the nests are lined with other people's flags.",
+      note = "She asked what I was worth. I showed her my purse, and she put me down again.",
+    },
+    {
+      id = "feralas-lord-shalzaru", title = "Lord Shalzaru",
+      npcs = { 8136 }, model = 8136,
+      hint = "In a cave on the southern isle, somebody with a tail is reading a relic older than tails.",
+      note = "He asked me to translate a line. I said it was a recipe, and he wept.",
+    },
+    {
+      id = "feralas-lord-lakmaeran", title = "Lord Lakmaeran",
+      npcs = { 12803 }, model = 12803,
+      hint = "On the southern isle, among beasts with two heads, the master of the place has one, and needs no more.",
+      note = "He let me finish the sentence. I have never written such a long one.",
     },
     {
       id = "feralas-snarler", title = "Snarler", family = "Wolf", rare = true,
@@ -1943,7 +2237,7 @@ Pages.Add({
     },
     {
       id = "tanaris-gusting-vortex", title = "Gusting Vortex", glows = true,
-      npcs = { 8667, 9377 }, model = 8667,
+      npcs = { 8667, 9377, 9397 }, model = 8667,
       hint = "In the hot middle of the desert, the sand stands up, turns round and sits down somewhere else.",
       note = "It had my tent up in under a minute. I never saw where.",
     },
@@ -1952,6 +2246,12 @@ Pages.Add({
       npcs = { 5465, 9396 }, model = 5465,
       hint = "Out in the open desert, the ground gets up on its own, looks for whoever stepped on it, and finds you.",
       note = "I said that I was sorry. It sounded thin, shouted up at something that size.",
+    },
+    {
+      id = "tanaris-gormarok-the-ravager", title = "Gor'marok the Ravager",
+      npcs = { 12046 }, model = 12046,
+      hint = "South-west of the middle, the sand is full of broken clubs, and all of them were his.",
+      note = "He broke my walking stick, and then his own, so that I should not feel singled out.",
     },
     {
       id = "tanaris-murderous-blisterpaw", title = "Murderous Blisterpaw", family = "Hyena", rare = true,
@@ -2134,6 +2434,24 @@ Pages.Add({
       note = "One of them stirred, one of them spat, and the third asked me to lean a little farther over.",
     },
     {
+      id = "azshara-warlord-krellian", title = "Warlord Krellian",
+      npcs = { 8408 }, model = 8408,
+      hint = "In the drowned ruins west of the bay, somebody is still giving orders to the tide.",
+      note = "The tide obeyed him. It was I who had to be told twice.",
+    },
+    {
+      id = "azshara-hetaera", title = "Hetaera",
+      npcs = { 6140 }, model = 6140,
+      hint = "In the bay, three shadows under the water belong to one appetite.",
+      note = "I threw it a fish, and there was a quarrel, although there was nobody else there.",
+    },
+    {
+      id = "azshara-azuregos", title = "Azuregos",
+      npcs = { 6109 }, model = 6109,
+      hint = "On the southern peninsula, a blue shape strolls about and is fond of conversation. Choose your words.",
+      note = "We talked about magic until dawn. He had the better of it, and I still have the hiccups.",
+    },
+    {
       id = "azshara-varothens-ghost", title = "Varo'then's Ghost", rare = true, glows = true,
       npcs = { 6118 }, model = 6118,
       hint = "An officer of the old queen walks up and down in the far south-west, where the gate used to be.",
@@ -2225,7 +2543,7 @@ Pages.Add({
     },
     {
       id = "felwood-jadefire-satyr", title = "Jadefire Satyr",
-      npcs = { 7105, 7106, 7107, 7108, 7109, 7110, 7111 }, model = 7105,
+      npcs = { 7105, 7106, 7107, 7108, 7109, 7110, 7111, 9454, 9877, 10648 }, model = 7105,
       hint = "In the south and the north-west, there are green fires with nobody near them. Look behind you.",
       note = "He breathed on my lamp, and it burns green to this day. One does save on oil.",
     },
@@ -2249,7 +2567,7 @@ Pages.Add({
     },
     {
       id = "felwood-warpwood-treant", title = "Warpwood Treant",
-      npcs = { 7100, 7101 }, model = 7100,
+      npcs = { 7100, 7101, 7149 }, model = 7100,
       hint = "Trees with faces grow in the north, and they did not always have that expression.",
       note = "It wept sap, and struck me, and wept again. I could not find it in me to hold a grudge.",
     },
@@ -2270,6 +2588,24 @@ Pages.Add({
       npcs = { 10016 }, model = 10016,
       hint = "All through the sick wood, the crumbs are gone by morning, and lately so are the plates.",
       note = "It sat up and begged. I threw it a crumb, and it threw back the trap.",
+    },
+    {
+      id = "felwood-tainted-cockroach", title = "Tainted Cockroach",
+      npcs = { 10017 }, model = 10017,
+      hint = "Lift any log in the sick forest. Put it down again. That is all the advice I have.",
+      note = "I stepped on it, and it sighed.",
+    },
+    {
+      id = "felwood-chieftain-bloodmaw", title = "Chieftain Bloodmaw",
+      npcs = { 9462, 9464 }, model = 9462,
+      hint = "At each end of the forest road, the drums stop for one voice, and then start again, faster.",
+      note = "He asked what I was doing there. I said that I often wondered.",
+    },
+    {
+      id = "felwood-kroshius", title = "Kroshius", glows = true,
+      npcs = { 14467 }, model = 14467,
+      hint = "In a crater west of the middle, something was put out long ago. It only needs a spark.",
+      note = "I leant on it to write this. It was warm, and then it was up.",
     },
     {
       id = "felwood-death-howl", title = "Death Howl", family = "Wolf", rare = true,
@@ -2398,6 +2734,36 @@ Pages.Add({
       note = "It told me that I was not in the plans. I have often suspected it.",
     },
     {
+      id = "ungorocrater-parrot", title = "Parrot",
+      npcs = { 9600 }, model = 9600,
+      hint = "In the steaming jungle, somebody is repeating the last words of the previous visitor.",
+      note = "It said my name. I had not told it my name. It also knew what I owed at the inn.",
+    },
+    {
+      id = "ungorocrater-blazing-invader", title = "Blazing Invader", glows = true,
+      npcs = { 14455, 14458, 14460, 14462 }, model = 14460,
+      hint = "When the elements quarrel, one of them puts up its tent by the smoking mountain.",
+      note = "There was a tear in the air, with a draught coming out of it. I closed my coat instead.",
+    },
+    {
+      id = "ungorocrater-larkorwi", title = "Lar'korwi", family = "Raptor",
+      npcs = { 9684 }, model = 9684,
+      hint = "In the east, somebody has been eating more than a fair share, and it was the pack that moved out.",
+      note = "It bowed before it jumped. I have seen duels with less form.",
+    },
+    {
+      id = "ungorocrater-ucha", title = "U'cha", family = "Gorilla",
+      npcs = { 9622 }, model = 9622,
+      hint = "In a cave in the north-east, everybody waits until one of them has eaten.",
+      note = "He looked through my bag, and gave me back the pencil. I felt that I had been examined.",
+    },
+    {
+      id = "ungorocrater-blazerunner", title = "Blazerunner", glows = true,
+      npcs = { 9376 }, model = 9376,
+      hint = "At the top of the smoking mountain, somebody goes round and round, and the rock is worn red.",
+      note = "I asked him to hold still for the portrait. The portrait is now a small heap of ash.",
+    },
+    {
       id = "ungorocrater-ravasaur-matriarch", title = "Ravasaur Matriarch", family = "Raptor", rare = true,
       npcs = { 6581 }, model = 6581,
       hint = "In the eastern jungle, the others bring her the first bite, and she has had hers.",
@@ -2518,6 +2884,36 @@ Pages.Add({
       note = "It gave me its hand. I have put it in the tea.",
     },
     {
+      id = "winterspring-scryer", title = "Scryer",
+      npcs = { 10662, 10663, 10664 }, model = 10664,
+      hint = "In the caves of blue crystal near the middle, there is a school, and the pupils have wings.",
+      note = "It had already read this page. It said that the ending was weak.",
+    },
+    {
+      id = "winterspring-ursius", title = "Ursius", family = "Bear",
+      npcs = { 10806 }, model = 10806,
+      hint = "In the hills just above the goblin town, the snow has a den in it, and the den has a temper.",
+      note = "I had only come to borrow some of the cave. He had the rest of it, and wanted mine.",
+    },
+    {
+      id = "winterspring-brumeran", title = "Brumeran",
+      npcs = { 10807 }, model = 10807,
+      hint = "In the heights south of the goblin town, two heads keep watch, so that no part of it need sleep.",
+      note = "One head roared. The other looked at me as if to say that it had asked him not to.",
+    },
+    {
+      id = "winterspring-shy-rotam", title = "Shy-Rotam", family = "Cat",
+      npcs = { 10737, 10741 }, model = 10737,
+      hint = "Far to the north, on the frozen rock, two shadows hunt together, and neither leaves a print.",
+      note = "One of them sat in front of me and was admired. It was the other one that had my bag.",
+    },
+    {
+      id = "winterspring-high-chief-winterfall", title = "High Chief Winterfall",
+      npcs = { 10738 }, model = 10738,
+      hint = "In the eastern village, the one with the tallest hat has had more of the brew than the rest.",
+      note = "He offered me his cup. I have lost a Tuesday.",
+    },
+    {
       id = "winterspring-mezzir-the-howler", title = "Mezzir the Howler", rare = true,
       npcs = { 10197 }, model = 10197,
       hint = "Near the crossroads in the west, the snow slides off the roofs when one of them clears his throat.",
@@ -2624,6 +3020,12 @@ Pages.Add({
       npcs = { 11746, 11747 }, model = 11746,
       hint = "Some of the boulders out on the sands have a rut behind them, and it is fresh.",
       note = "It rolled over my camp without any malice. I was able to fold the kettle.",
+    },
+    {
+      id = "silithus-deathclasp", title = "Deathclasp", family = "Scorpid",
+      npcs = { 15196 }, model = 15196,
+      hint = "In the deep south, behind the hives, something has pincers that even the insects walk around.",
+      note = "It held my notebook shut until I had promised to describe it as dainty.",
     },
     {
       id = "silithus-krellack", title = "Krellack", family = "Scorpid", rare = true,
@@ -2822,6 +3224,12 @@ Pages.Add({
       npcs = { 248395 }, model = 248395,
       hint = "Not every bush on the holy mountain is as holy as it was. Some of them have begun to lean.",
       note = "I pruned one twig, to be helpful. It made a remark.",
+    },
+    {
+      id = "mounthyjal-skunk", title = "Skunk",
+      npcs = { 249476, 249746 }, model = 249746,
+      hint = "On the green slopes in the west, follow your nose. Then, very quickly, stop.",
+      note = "My coat has been buried with full honours.",
     },
     {
       id = "mounthyjal-old-rusthowl", title = "Old Rusthowl", rare = true,

@@ -907,7 +907,6 @@ check(heading and journal.rows[heading].label.text == "Rare" and not journal.row
   and journal.rows[heading].number.text == "" and not journal.rows[heading].mark.shown, "a heading before the rare creatures")
 check(heading and not journal.rows[heading - 1].item.rare and journal.rows[heading + 1].item.rare
   and journal.rows[heading + 1].number.text == tostring(heading), "right before the first, and not counted as a page")
-check(#DUN_MOROGH.pages + 1 <= ns.Journal.ROWS and #LOCH_MODAN.pages + 1 <= ns.Journal.ROWS, "the chapters fit without scrolling")
 select(timber.id)
 check(journal.zone.text == "Dun Morogh, rare" and journal.pageTitle.text == "???" and journal.dark.creature == 1132,
   "a rare creature's page says so, and keeps its name to itself")
@@ -919,9 +918,13 @@ check(journal.pageTitle.text == "Timber" and journal.lit.creature == 1132 and lo
   "meeting it fills its page in")
 ns.db.pages[timber.id], ns.charDb.pages[timber.id] = nil, nil
 select(BOAR)
-journal.rows[2]:Fire("OnClick")
+local HILLSBRAD = ns.Pages.byMap[1424]
+ns.Journal.Select(HILLSBRAD.first)
+check(#HILLSBRAD.pages + 1 <= ns.Journal.ROWS, "a chapter that fits without scrolling")
 journal.list:Fire("OnMouseWheel", -1)
-check(journal.rows[1].item.index == 1 and not journal.more.shown, "a list that fits does not scroll, and has no sign of more")
+check(journal.rows[1].item == HILLSBRAD.pages[1] and not journal.more.shown, "a list that fits does not scroll, and has no sign of more")
+select(BOAR)
+journal.rows[2]:Fire("OnClick")
 
 -- The contents page: chapters under their continent, each with its count.
 local rows = journal.rows
@@ -990,7 +993,9 @@ local function reopen(mapID)
   slash("")
   return journal.heading.label.text
 end
-check(reopen(1432) == "Loch Modan" and rows[4].mark.shown, "in Loch Modan it opens there, where it was left")
+check(reopen(1432) == "Loch Modan", "in Loch Modan it opens there")
+local left = shownRow(LOCH_MODAN.pages[4])
+check(left and rows[left].mark.shown, "where it was left")
 check(reopen(1455) == "Loch Modan", "in a zone without pages it opens where it was left")
 player.parents = { [9001] = 9000, [9000] = 1426 }
 check(reopen(9001) == "Dun Morogh", "a cave's map leads to its zone")

@@ -56,7 +56,7 @@ Pages.Add({
     },
     {
       id = "dunmorogh-frostmane-troll", title = "Frostmane Troll",
-      npcs = { 706, 946, 1120, 1121, 1122, 1123, 1124, 1397 }, model = 1120,
+      npcs = { 706, 808, 946, 1120, 1121, 1122, 1123, 1124, 1397, 6113 }, model = 1120,
       hint = "They were here before the dwarves and have not forgotten it. Follow the drums to the caves.",
       note = "The drums stopped when I sharpened my pencil. I have since switched to charcoal.",
     },
@@ -71,6 +71,24 @@ Pages.Add({
       npcs = { 721 }, model = 721,
       hint = "Underfoot, nearly anywhere. The difficulty is not finding it but being quick enough.",
       note = "The bravest animal in these mountains. Consider everything above, and then consider its size.",
+    },
+    {
+      id = "dunmorogh-mangeclaw", title = "Mangeclaw", family = "Bear",
+      npcs = { 1961 }, model = 1961,
+      hint = "In the hills to the east, the trees are scratched twice as deep as they need to be.",
+      note = "It had a bald patch shaped like a boot. I did not ask whose.",
+    },
+    {
+      id = "dunmorogh-caverndeep-invader", title = "Caverndeep Invader",
+      npcs = { 6208, 6209, 6210, 6213 }, model = 6208,
+      hint = "Outside the lost city in the west, the new neighbours shine a little and do not use the door.",
+      note = "One of them sneezed, and my compass has pointed at him ever since.",
+    },
+    {
+      id = "dunmorogh-techbot", title = "Techbot",
+      npcs = { 6231 }, model = 6231,
+      hint = "Before the lost city's gates, a machine still does its rounds for masters who have left.",
+      note = "It asked for my password. I said please. It was not please.",
     },
     {
       id = "dunmorogh-edan-the-howler", title = "Edan the Howler", rare = true,
@@ -173,6 +191,48 @@ Pages.Add({
       npcs = { 14869 }, model = 14869,
       hint = "A very small monster lives near the southern road, and it would like you to know that it is a monster.",
       note = "I was petrified, though only in the ordinary way.",
+    },
+    {
+      id = "elwynnforest-deer", title = "Deer",
+      npcs = { 883, 890, 12298, 12299 }, model = 883,
+      hint = "In the quiet woods around the royal city, something stood here a moment ago. The ferns are still moving.",
+      note = "We looked at each other for a long while. Then I breathed, and that was the end of it.",
+    },
+    {
+      id = "elwynnforest-sheep", title = "Sheep",
+      npcs = { 1933 }, model = 1933,
+      hint = "On the farms in the south, a low cloud is standing in the field and chewing.",
+      note = "I counted them for my records, and woke up after dark with ink on my cheek.",
+    },
+    {
+      id = "elwynnforest-cow", title = "Cow",
+      npcs = { 2442 }, model = 2442,
+      hint = "Follow the sound of one bell behind the farmhouses, and mind where you put your feet.",
+      note = "I asked it for directions. It thought for so long that I found the way myself.",
+    },
+    {
+      id = "elwynnforest-cat", title = "Cat",
+      npcs = { 6368, 7381, 7382, 7384, 7385 }, model = 6368,
+      hint = "At a house north of the inn, the lady opens one tin and the whole garden comes.",
+      note = "It sat on my map, on the one part I needed. I drew the rest from memory.",
+    },
+    {
+      id = "elwynnforest-hogger", title = "Hogger",
+      npcs = { 448 }, model = 448,
+      hint = "In the far south-west is a hill that whole parties of young heroes have walked up, and run down.",
+      note = "I have met generals who were less feared. None of them had such good teeth.",
+    },
+    {
+      id = "elwynnforest-goldtooth", title = "Goldtooth",
+      npcs = { 327 }, model = 327,
+      hint = "South of the inn, somebody carries a candle, and a smile worth stealing.",
+      note = "He grinned at me, and I could read my own notes by it.",
+    },
+    {
+      id = "elwynnforest-princess", title = "Princess", family = "Boar",
+      npcs = { 330, 390 }, model = 330,
+      hint = "On a pumpkin farm in the south-east, somebody is spoilt, and has two attendants.",
+      note = "She ate my notes on good manners, which I suppose is an answer.",
     },
     {
       id = "elwynnforest-narg-the-taskmaster", title = "Narg the Taskmaster", rare = true,
@@ -293,6 +353,24 @@ Pages.Add({
       npcs = { 260428, 260430, 260431, 260432 }, model = 260428,
       hint = "Past the last watchtower in the far west, somebody has moved into the valley and put out the lamps.",
       note = "We startled each other badly. I recovered first, and used the time to leave.",
+    },
+    {
+      id = "tirisfalglades-the-agamands", title = "The Agamands",
+      npcs = { 1654, 1655, 1656, 1657 }, model = 1655,
+      hint = "At the mills in the north, the family still gathers every evening, though not for supper.",
+      note = "Four places were laid at the table. I was offered the fifth.",
+    },
+    {
+      id = "tirisfalglades-maggot-eye", title = "Maggot Eye",
+      npcs = { 1753 }, model = 1753,
+      hint = "On the abandoned farm in the north, somebody is boss, and you can smell it from the road.",
+      note = "I shook his paw before I had looked at it properly. I have since burnt the glove.",
+    },
+    {
+      id = "tirisfalglades-ulag-the-cleaver", title = "Ulag the Cleaver",
+      npcs = { 6390 }, model = 6390,
+      hint = "In a crypt near the middle of the glades, the butcher was buried with his tools. It was a mistake.",
+      note = "He swung, and my hat is now two hats.",
     },
     {
       id = "tirisfalglades-lost-soul", title = "Lost Soul", rare = true, glows = true,
@@ -416,7 +494,7 @@ Pages.Add({
     },
     {
       id = "lochmodan-stonesplinter-trogg", title = "Stonesplinter Trogg",
-      npcs = { 1161, 1162, 1163, 1164, 1165, 1166, 1167, 1197, 1393 }, model = 1161,
+      npcs = { 1161, 1162, 1163, 1164, 1165, 1166, 1167, 1197, 1205, 1206, 1207, 1393 }, model = 1161,
       hint = "A valley in the south-west rings like a quarry, but no dwarf has worked there in years.",
       note = "They have a chief, a priest and an argument about which is which. It is settled daily, with clubs.",
     },
@@ -437,6 +515,30 @@ Pages.Add({
       npcs = { 1051, 1052, 1053, 1054, 1169, 1222, 1981, 2149, 2575, 2577, 4062, 6123, 6124, 6523 }, model = 1169,
       hint = "Around the great dam and the pass behind it, someone is at work by night, and not for the mountaineers.",
       note = "It wished me a good evening, very politely, and asked where the dam was thickest. I said I only did animals.",
+    },
+    {
+      id = "lochmodan-ram", title = "Ram",
+      npcs = { 2098 }, model = 2098,
+      hint = "Behind the dwarven farms, somebody has an argument with the gatepost every morning, and wins.",
+      note = "I admired its horns. It showed them to me again, from much closer.",
+    },
+    {
+      id = "lochmodan-obsidian-golem", title = "Obsidian Golem",
+      npcs = { 4872 }, model = 4872,
+      hint = "At the southern edge of the land, by the old dig, black glass stands guard over somebody's homework.",
+      note = "I tapped it and it rang. Then something deeper inside it rang back.",
+    },
+    {
+      id = "lochmodan-choksul", title = "Chok'sul",
+      npcs = { 1210 }, model = 1210,
+      hint = "In the north-eastern stronghold, the one who shouts loudest has the biggest pot.",
+      note = "He asked whether I was the new cook. I was, for twenty minutes.",
+    },
+    {
+      id = "lochmodan-ol-sooty", title = "Ol' Sooty", family = "Bear",
+      npcs = { 1225 }, model = 1225,
+      hint = "In the woods to the south-west of the water, a great dark shape leaves black marks on the trees.",
+      note = "It left a paw print on my tent. The tent is now on display, and I sleep elsewhere.",
     },
     {
       id = "lochmodan-grizlak", title = "Grizlak", rare = true,
@@ -547,6 +649,30 @@ Pages.Add({
       note = "They chased me out, and then stood waving from the waterline, as though I had come for the weekend.",
     },
     {
+      id = "westfall-chicken", title = "Chicken",
+      npcs = { 620, 244949, 252357 }, model = 620,
+      hint = "On any farm by the coast, something walks as if it had just been insulted.",
+      note = "I clucked, to make friends. We have both agreed not to speak of it.",
+    },
+    {
+      id = "westfall-mouse", title = "Mouse",
+      npcs = { 6271 }, model = 6271,
+      hint = "In the old mills and barns, the grain is short by a handful a week.",
+      note = "It has moved into my left boot. I walk with one and think of the other as rented.",
+    },
+    {
+      id = "westfall-skeletal-miner", title = "Skeletal Miner",
+      npcs = { 623, 624, 625, 626 }, model = 623,
+      hint = "Beneath the southern village there is a shaft where the shift never ended, though the workers did.",
+      note = "He was still digging for gold. He showed me some ribs he had found. They were his.",
+    },
+    {
+      id = "westfall-old-murk-eye", title = "Old Murk-Eye",
+      npcs = { 391 }, model = 391,
+      hint = "On the south-western sands, one of the fish people has been winning fights since before you were born.",
+      note = "He watched me from the surf for an hour. It was I who looked away.",
+    },
+    {
       id = "westfall-slark", title = "Slark", rare = true,
       npcs = { 519 }, model = 519,
       hint = "On the northern beach there is one set of teeth that the others swim behind.",
@@ -626,7 +752,7 @@ Pages.Add({
     },
     {
       id = "silverpineforest-moonrage-worgen", title = "Moonrage Worgen",
-      npcs = { 1769, 1770, 1779, 1782, 1892, 1893, 1896, 1924, 3529, 3533 }, model = 1924,
+      npcs = { 1769, 1770, 1779, 1782, 1892, 1893, 1896, 1924, 1972, 3529, 3533 }, model = 1924,
       hint = "The doors of the ruined village at the centre of the pines were broken from the inside.",
       note = "Half a wedding suit, and a great deal of fur where the other half had been. He still had the flower.",
     },
@@ -665,6 +791,24 @@ Pages.Add({
       npcs = { 259897 }, model = 259897,
       hint = "On the southern road, just before the wall, one ember does not go out when it rains.",
       note = "It winked at me. I have since been told that it cannot do anything else.",
+    },
+    {
+      id = "silverpineforest-son-of-arugal", title = "Son of Arugal",
+      npcs = { 2529, 203139 }, model = 2529,
+      hint = "It has no home. It walks the road by night, and the road ahead of you is always longer than the one behind.",
+      note = "I climbed a tree. He waited under it until morning, humming.",
+    },
+    {
+      id = "silverpineforest-ivar-the-foul", title = "Ivar the Foul",
+      npcs = { 1971 }, model = 1971,
+      hint = "In the north, a barn full of hungry tenants has a landlord who is hungrier.",
+      note = "He said he had let himself go. Some of it was still on the floor.",
+    },
+    {
+      id = "silverpineforest-nightlash", title = "Nightlash",
+      npcs = { 1983 }, model = 1983,
+      hint = "In the north-west, something has come to like the full moon far too well.",
+      note = "It let me have a start. I was grateful, until I understood that this was for the fun of it.",
     },
     {
       id = "silverpineforest-gorefang", title = "Gorefang", family = "Wolf", rare = true,
@@ -716,7 +860,7 @@ Pages.Add({
   pages = {
     {
       id = "redridgemountains-redridge-gnoll", title = "Redridge Gnoll",
-      npcs = { 423, 424, 426, 430, 445, 446, 580, 712, 255769, 255770, 255772, 255774 }, model = 255769,
+      npcs = { 423, 424, 426, 430, 445, 446, 580, 711, 712, 255769, 255770, 255772, 255774 }, model = 255769,
       hint = "In the canyons north and west of the lake town, the smoke of other people's dinners rises.",
       note = "They had stolen a church bell and were taking turns to be surprised by it.",
     },
@@ -761,6 +905,36 @@ Pages.Add({
       npcs = { 819 }, model = 819,
       hint = "Outside the lonely tower in the east, the staff are always at their posts, and slightly see-through.",
       note = "I handed it my card. The card fell to the ground, and so did my confidence.",
+    },
+    {
+      id = "redridgemountains-lake-thresher", title = "Lake Thresher",
+      npcs = { 14357 }, model = 14357,
+      hint = "The anglers of the bridge town will tell you about a log that follows their boats.",
+      note = "It came up beside me and breathed out. I have never been so wet in a boat that was still afloat.",
+    },
+    {
+      id = "redridgemountains-bellygrub", title = "Bellygrub", family = "Boar",
+      npcs = { 345 }, model = 345,
+      hint = "On a farm to the west, the vegetables are gone, the fence is gone, and the dog is not coming out.",
+      note = "She sat on my bag. When she got up again, it had become a map.",
+    },
+    {
+      id = "redridgemountains-yowler", title = "Yowler",
+      npcs = { 518 }, model = 518,
+      hint = "In the canyon to the north-west, one voice is louder than all the others, and it is always complaining.",
+      note = "I answered him, for practice. He came down the hill to correct my accent.",
+    },
+    {
+      id = "redridgemountains-lieutenant-fangore", title = "Lieutenant Fangore",
+      npcs = { 703 }, model = 703,
+      hint = "In the hills to the north-east, discipline is enforced with the teeth.",
+      note = "He inspected my buttons, and kept two.",
+    },
+    {
+      id = "redridgemountains-tharilzun", title = "Tharil'zun",
+      npcs = { 486 }, model = 486,
+      hint = "In the fallen keep across the water, an officer paces above everybody's heads.",
+      note = "He said that I had until sunset. I asked which one, and he liked that.",
     },
     {
       id = "redridgemountains-ribchaser", title = "Ribchaser", rare = true,
@@ -854,7 +1028,7 @@ Pages.Add({
     },
     {
       id = "duskwood-flesh-eater", title = "Flesh Eater",
-      npcs = { 3, 210, 570, 604, 948, 1270, 264551 }, model = 3,
+      npcs = { 3, 210, 511, 570, 604, 948, 1270, 264551, 277868 }, model = 3,
       hint = "On the raven's hill, the graves are shallow and the tenants are peckish.",
       note = "He offered me a seat and a bib. I had the sense to look for the menu.",
     },
@@ -875,6 +1049,42 @@ Pages.Add({
       npcs = { 277645 }, model = 277645,
       hint = "In the hedges by the road, something small is doing very well in a place where little else does.",
       note = "The one cheerful face in the whole county. It stole my sausage, and I was glad of the company.",
+    },
+    {
+      id = "duskwood-hawk", title = "Hawk",
+      npcs = { 264850 }, model = 264850,
+      hint = "Above the western graves, something hangs quite still in the air and reads the small print in the grass.",
+      note = "It took my hat for something alive, and brought it back disappointed.",
+    },
+    {
+      id = "duskwood-morladim", title = "Mor'Ladim",
+      npcs = { 522 }, model = 522,
+      hint = "In the raven's graveyard, somebody walks between the stones with a sword, and is sorry about it.",
+      note = "He begged my pardon as he charged. I gave it, over my shoulder.",
+    },
+    {
+      id = "duskwood-morbent-fel", title = "Morbent Fel",
+      npcs = { 1200 }, model = 1200,
+      hint = "In the house on the raven's hill the lights are on, and the landlord has not been alive for years.",
+      note = "He offered me eternal life. I asked about the rent.",
+    },
+    {
+      id = "duskwood-stalvan-mistmantle", title = "Stalvan Mistmantle",
+      npcs = { 315 }, model = 315,
+      hint = "North of the town, a teacher lives alone with his letters. Do not read them aloud.",
+      note = "He corrected my spelling, then the date, and then he began to cry. I left by the window.",
+    },
+    {
+      id = "duskwood-zzarc-vul", title = "Zzarc' Vul",
+      npcs = { 300 }, model = 300,
+      hint = "In the caves to the south, one of the brutes has learnt to read, and it has not calmed him.",
+      note = "He recited something, and my notes caught fire. I gave it good marks.",
+    },
+    {
+      id = "duskwood-dragon-of-nightmare", title = "Dragon of Nightmare",
+      npcs = { 14887, 14888, 14889, 14890 }, model = 14887,
+      hint = "In the grove at the heart of the wood stands a great tree, and what comes out of it is still asleep.",
+      note = "I pinched myself. It pinched me too, and neither of us woke.",
     },
     {
       id = "duskwood-lupos", title = "Lupos", family = "Wolf", rare = true,
@@ -965,6 +1175,12 @@ Pages.Add({
       npcs = { 277881, 277882 }, model = 277881,
       hint = "The evening in the far west of the foothills comes up from the ground instead of down.",
       note = "I opened my umbrella in good time. It is now a small black frame.",
+    },
+    {
+      id = "hillsbradfoothills-cursed-paladin", title = "Cursed Paladin", glows = true,
+      npcs = { 7068, 7069, 7070, 7071, 7072, 7075 }, model = 7071,
+      hint = "On the lonely isle in the south-west, the brothers kept their vows, and now the vows keep them.",
+      note = "He blessed me, out of habit. I was cold until the spring.",
     },
     {
       id = "hillsbradfoothills-creepthess", title = "Creepthess", family = "Spider", rare = true,
@@ -1099,6 +1315,30 @@ Pages.Add({
       note = "It landed beside me, and I felt the heat of it on my teeth. I must have been smiling.",
     },
     {
+      id = "wetlands-gobbler", title = "Gobbler",
+      npcs = { 1259 }, model = 1259,
+      hint = "On the western shore, somebody has eaten the bait, the rod, and the first half of the angler.",
+      note = "He tried my boot, and sent his compliments to the maker.",
+    },
+    {
+      id = "wetlands-sarltooth", title = "Sarltooth", family = "Raptor",
+      npcs = { 1353 }, model = 1353,
+      hint = "In the green hills west of the middle, one hunter's claws tap the rock when it is thinking.",
+      note = "It was thinking about me. I could hear it come to a decision.",
+    },
+    {
+      id = "wetlands-chieftain-nekrosh", title = "Chieftain Nek'rosh",
+      npcs = { 2091 }, model = 2091,
+      hint = "In the camp in the middle of the marsh, the biggest tent belongs to the biggest axe.",
+      note = "He asked me to draw his portrait. He did not like the nose, and the easel paid for it.",
+    },
+    {
+      id = "wetlands-axtroz", title = "Axtroz",
+      npcs = { 12899 }, model = 12899,
+      hint = "Before the grim mountain in the east, something red minds the door, and the door is glad of it.",
+      note = "It asked me my business in four languages. I ran in a fifth.",
+    },
+    {
       id = "wetlands-leech-widow", title = "Leech Widow", family = "Spider", rare = true,
       npcs = { 1112 }, model = 1112,
       hint = "At the very back of the caverns in the southern fens, a lady in black is still at home.",
@@ -1160,7 +1400,7 @@ Pages.Add({
   pages = {
     {
       id = "alteracmountains-crushridge-ogre", title = "Crushridge Ogre",
-      npcs = { 2252, 2253, 2254, 2255, 2256, 2287, 2416 }, model = 2252,
+      npcs = { 2252, 2253, 2254, 2255, 2256, 2287, 2416, 2417, 2420, 2421, 2422 }, model = 2252,
       hint = "The ruined city in the snow has tenants again, and they have not read the lease.",
       note = "One of them was sitting in the fountain. He asked me to turn it on.",
     },
@@ -1193,6 +1433,24 @@ Pages.Add({
       npcs = { 272389 }, model = 272389,
       hint = "Near the cold lake, a question is asked every night from the same branch.",
       note = "It turned its head all the way round to avoid looking at me.",
+    },
+    {
+      id = "alteracmountains-mugthol", title = "Mug'thol",
+      npcs = { 2257 }, model = 2257,
+      hint = "In the heart of the ruined city sits the one who wears the crown, and he will not take it off.",
+      note = "He had three ideas while I was there. The crown had the other two.",
+    },
+    {
+      id = "alteracmountains-frostmaw", title = "Frostmaw",
+      npcs = { 4504 }, model = 4504,
+      hint = "In the snow south of the ruined city, one set of footprints is too big for the others to walk beside.",
+      note = "I measured its foot with my tent. I have no tent now, but I do have the measurement.",
+    },
+    {
+      id = "alteracmountains-cyclonian", title = "Cyclonian", glows = true,
+      npcs = { 6239 }, model = 6239,
+      hint = "In the far east of the mountains, somebody drew a circle, and the weather has come to stand in it.",
+      note = "It took my hat, my scarf and my opinion of weather.",
     },
     {
       id = "alteracmountains-jimmy-the-bleeder", title = "Jimmy the Bleeder", rare = true,
@@ -1305,6 +1563,24 @@ Pages.Add({
       note = "One of them had my boatman's hat on. It looked better on her.",
     },
     {
+      id = "arathihighlands-thenan", title = "Thenan", glows = true,
+      npcs = { 2763 }, model = 2763,
+      hint = "In the west, the stones of a circle have sent somebody out to walk.",
+      note = "He stepped over me with great care. I felt every pound of the effort.",
+    },
+    {
+      id = "arathihighlands-orkalar", title = "Or'Kalar",
+      npcs = { 2773 }, model = 2773,
+      hint = "Along the walls of the fallen city in the west walks somebody that the walls are afraid of.",
+      note = "He threw a piece of the tower at me. I have kept it. It has a window.",
+    },
+    {
+      id = "arathihighlands-korgresh-coldrage", title = "Kor'gresh Coldrage",
+      npcs = { 2793 }, model = 2793,
+      hint = "In a cave in the southern hills, the breath of the one in charge hangs in the air, even in summer.",
+      note = "He shook my hand. It took a kettle to get it back.",
+    },
+    {
       id = "arathihighlands-singer", title = "Singer", rare = true,
       npcs = { 2600 }, model = 2600,
       hint = "At the farm of thieves in the north-west, a woman hums while she works. Nobody hums along.",
@@ -1378,7 +1654,7 @@ Pages.Add({
     },
     {
       id = "stranglethornvale-panther", title = "Panther", family = "Cat",
-      npcs = { 683, 684, 728, 736, 977, 1713 }, model = 736,
+      npcs = { 683, 684, 728, 736, 756, 977, 1713 }, model = 736,
       hint = "Between the roots, some of the dark has paws.",
       note = "I shone my lamp into the bush and found two more lamps.",
     },
@@ -1465,6 +1741,42 @@ Pages.Add({
       npcs = { 1491, 1907 }, model = 1907,
       hint = "Off the western coast, the drowned ruins have visitors, and they are drawing maps of us.",
       note = "We had both brought notebooks. She looked through mine and corrected the coastline.",
+    },
+    {
+      id = "stranglethornvale-rat", title = "Rat",
+      npcs = { 4075 }, model = 4075,
+      hint = "On the quays and in the holds, the smallest pirates wear no hats.",
+      note = "It had gnawed through my rope, my boots, and my theory that I was alone.",
+    },
+    {
+      id = "stranglethornvale-gurubashi-warrior", title = "Gurubashi Warrior",
+      npcs = { 11346, 11355 }, model = 11355,
+      hint = "By the gates of the old temple city in the north-east, they still drill for an empire long gone.",
+      note = "He asked which year it was. When I told him, he sharpened his spear and sat down.",
+    },
+    {
+      id = "stranglethornvale-mokk-the-savage", title = "Mokk the Savage", family = "Gorilla",
+      npcs = { 1511, 1514, 1516 }, model = 1514,
+      hint = "In the southern jungle, the ground jumps a little. It is not thunder, and it has thumbs.",
+      note = "He beat his chest. I beat mine, to be polite, and have not been able to cough since.",
+    },
+    {
+      id = "stranglethornvale-maizoth", title = "Mai'Zoth",
+      npcs = { 818 }, model = 818,
+      hint = "In the caves of the eastern mound, somebody has found an eye that is not his, and looks through it.",
+      note = "He had seen me coming, he said. He had also seen me trip, and had waited up to watch it.",
+    },
+    {
+      id = "stranglethornvale-giant-of-the-shore", title = "Giant of the Shore",
+      npcs = { 1492, 1493, 1494 }, model = 1493,
+      hint = "On the beaches of the west and south, the footprints fill up at high tide, and boats moor in them.",
+      note = "I greeted him for an hour before he noticed. He had thought I was his knee.",
+    },
+    {
+      id = "stranglethornvale-king-mukla", title = "King Mukla", family = "Gorilla",
+      npcs = { 1559 }, model = 1559,
+      hint = "On an island off the southern coast, everything that is yellow and curved is his.",
+      note = "He gave me a banana. I have had honours from real courts, and not enjoyed them as much.",
     },
     {
       id = "stranglethornvale-gluggle", title = "Gluggle", rare = true,
@@ -1558,13 +1870,13 @@ Pages.Add({
     },
     {
       id = "badlands-stonevault-trogg", title = "Stonevault Trogg",
-      npcs = { 2892, 2893, 2894, 4851, 4856, 6733 }, model = 2893,
+      npcs = { 2892, 2893, 2894, 2945, 4851, 4856, 6733 }, model = 2893,
       hint = "In the caves of the middle hills, the pottery is very old and the language is very short.",
       note = "It offered me a pot. There was something in the pot, and it offered me that as well.",
     },
     {
       id = "badlands-dustbelcher-ogre", title = "Dustbelcher Ogre",
-      npcs = { 2701, 2715, 2716, 2717, 2718, 2719, 2720, 2906, 2907 }, model = 2701,
+      npcs = { 2701, 2715, 2716, 2717, 2718, 2719, 2720, 2906, 2907, 2944 }, model = 2701,
       hint = "In camps to the east and the far south-west, the dinner bell is a smaller cousin of the cook.",
       note = "He asked me a riddle. I got it right, and that was the wrong answer.",
     },
@@ -1585,6 +1897,18 @@ Pages.Add({
       npcs = { 2723 }, model = 2723,
       hint = "At the northern dig there is a row of statues, and the dust lies thick on all of them but one.",
       note = "I asked it the time. It raised one arm, very slowly, and I saw that it was late.",
+    },
+    {
+      id = "badlands-ambassador-infernus", title = "Ambassador Infernus", glows = true,
+      npcs = { 2745 }, model = 2745,
+      hint = "At the old dig in the north, an envoy has come up from far below, and the carpets have not lasted.",
+      note = "He asked after my health, and my ink boiled.",
+    },
+    {
+      id = "badlands-blacklash", title = "Blacklash",
+      npcs = { 2757, 2759 }, model = 2757,
+      hint = "At the eastern edge of the waste there is a crack in the ground, and two tempers at the bottom of it.",
+      note = "It sneezed, and the rock ran. I moved to the far side of the country.",
     },
     {
       id = "badlands-war-golem", title = "War Golem", rare = true, glows = true,
@@ -1684,7 +2008,7 @@ Pages.Add({
     },
     {
       id = "swampofsorrows-lost-one", title = "Lost One",
-      npcs = { 755, 757, 759, 760, 761, 762 }, model = 760,
+      npcs = { 755, 757, 759, 760, 761, 762, 5477, 5622, 5979 }, model = 760,
       hint = "In the refuge to the north, they have forgotten their home, their names and their manners.",
       note = "He gave me a fish and wept. I gave him a biscuit, and he wept at that too.",
     },
@@ -1711,6 +2035,12 @@ Pages.Add({
       npcs = { 6653 }, model = 6653,
       hint = "After the rain, something very round sits in the road and will not be hurried.",
       note = "I kissed nobody. I wish to make that clear, as the innkeeper has been telling people.",
+    },
+    {
+      id = "swampofsorrows-moccasin", title = "Moccasin",
+      npcs = { 4953 }, model = 4953,
+      hint = "In the still water between the roots, one of the reeds is thinking.",
+      note = "I picked it up to see if it was a stick. We were both embarrassed.",
     },
     {
       id = "swampofsorrows-lost-one-cook", title = "Lost One Cook", rare = true,
@@ -1863,6 +2193,18 @@ Pages.Add({
       note = "I had ordered the small one.",
     },
     {
+      id = "riverglades-horse", title = "Horse",
+      npcs = { 269691, 270310 }, model = 269691,
+      hint = "At the farmers' camp in the south-east, somebody has a long face and will not say why.",
+      note = "It listened to the whole of this book, and only then ate the last chapter.",
+    },
+    {
+      id = "riverglades-monstrous-threshadon", title = "Monstrous Threshadon",
+      npcs = { 260244 }, model = 260244,
+      hint = "In the south-east, the river has a neck.",
+      note = "It lifted the boat to see what was under it. I was able to say: nothing.",
+    },
+    {
       id = "riverglades-reginald-holmsby", title = "Reginald Holmsby", rare = true,
       npcs = { 256410 }, model = 256410,
       hint = "A gentleman stands by the road in the far south, as though the carriage were only late.",
@@ -1971,6 +2313,30 @@ Pages.Add({
       npcs = { 2686 }, model = 2686,
       hint = "South-west of the river there is a hollow in which the idol has eight arms, and it is drawn from life.",
       note = "They had laid out a bowl for her. I had sat down beside the bowl.",
+    },
+    {
+      id = "thehinterlands-aerie-gryphon", title = "Aerie Gryphon",
+      npcs = { 271333, 271335, 272279, 272280, 272282 }, model = 271333,
+      hint = "At the western peak, the dwarves have a stable with no floor.",
+      note = "I offered it an apple. It looked at the apple, then at me, as one looks at a poor map.",
+    },
+    {
+      id = "thehinterlands-gammerita", title = "Gammerita", family = "Turtle",
+      npcs = { 7977 }, model = 7977,
+      hint = "On the eastern beach, one of the larger rocks has been seen on both sides of the bay.",
+      note = "I ate my breakfast on its back, and was in a different place when I had finished.",
+    },
+    {
+      id = "thehinterlands-vile-priestess-hexx", title = "Vile Priestess Hexx",
+      npcs = { 7995 }, model = 7995,
+      hint = "In the temple city to the south, there is a prayer that goes on all night, and it is about you.",
+      note = "She had a doll that looked like me. I told her the hat was wrong, and she thanked me.",
+    },
+    {
+      id = "thehinterlands-qiaga-the-keeper", title = "Qiaga the Keeper",
+      npcs = { 7996, 8636, 10802 }, model = 7996,
+      hint = "In the southern temple city, somebody guards the eggs, and somebody guards the somebody.",
+      note = "He would not say what he was guarding, which narrowed it down a good deal.",
     },
     {
       id = "thehinterlands-old-cliff-jumper", title = "Old Cliff Jumper", family = "Wolf", rare = true,
@@ -2087,6 +2453,24 @@ Pages.Add({
       note = "It took the shape of my boot so well that I nearly put it on.",
     },
     {
+      id = "searinggorge-fire-beetle", title = "Fire Beetle",
+      npcs = { 9699 }, model = 9699,
+      hint = "On the hot ash, the pebbles walk away when you sit down on them.",
+      note = "I kept one in a matchbox. I now have neither.",
+    },
+    {
+      id = "searinggorge-lava-crab", title = "Lava Crab",
+      npcs = { 9700 }, model = 9700,
+      hint = "Where the melted rock cools along the shore, something goes sideways over it and does not hurry.",
+      note = "It pinched my toe and cauterised it in the same movement. Very thoughtful.",
+    },
+    {
+      id = "searinggorge-obsidion", title = "Obsidion",
+      npcs = { 8400 }, model = 8400,
+      hint = "On the northern rim, somebody keeps a black statue, and feeds it.",
+      note = "I put my hat on it for the sketch. The hat suited it, and then it turned round.",
+    },
+    {
       id = "searinggorge-faulty-war-golem", title = "Faulty War Golem", rare = true, glows = true,
       npcs = { 8279 }, model = 8279,
       hint = "On the slopes west of the pit, the footsteps go left, right, left, left, left.",
@@ -2166,7 +2550,7 @@ Pages.Add({
     },
     {
       id = "burningsteppes-firegut-ogre", title = "Firegut Ogre",
-      npcs = { 7033, 7034, 7035 }, model = 7033,
+      npcs = { 7033, 7034, 7035, 8977 }, model = 7033,
       hint = "The great skull rock in the east has a kitchen, two chimneys, and no back door.",
       note = "He drank the lamp oil and offered me the glass.",
     },
@@ -2193,6 +2577,18 @@ Pages.Add({
       npcs = { 7036, 7037, 7038 }, model = 7036,
       hint = "A grey man in the ruined dwarven city reads a newspaper that is a hundred years old.",
       note = "He was following me. I let him get ahead, so that I could follow him, and we were both lost by four.",
+    },
+    {
+      id = "burningsteppes-black-drake", title = "Black Drake",
+      npcs = { 7044, 7045, 7046, 14388 }, model = 7044,
+      hint = "Something with wings sleeps on the ridges to the east and west, and the goats have left.",
+      note = "It was only a young one, I was told, by somebody who was running faster than I was.",
+    },
+    {
+      id = "burningsteppes-magma-lord-bokk", title = "Magma Lord Bokk", glows = true,
+      npcs = { 16043 }, model = 16043,
+      hint = "South-west of the middle, court is held in a puddle that nobody else can stand in.",
+      note = "I bowed. My eyebrows did not get up again.",
     },
     {
       id = "burningsteppes-deathmaw", title = "Deathmaw", family = "Wolf", rare = true,
@@ -2280,7 +2676,7 @@ Pages.Add({
     },
     {
       id = "westernplaguelands-skeletal-warlord", title = "Skeletal Warlord",
-      npcs = { 1783, 1784, 1785, 1787, 1788, 1789 }, model = 1788,
+      npcs = { 1783, 1784, 1785, 1787, 1788, 1789, 10816 }, model = 1788,
       hint = "The guard changes every hour in the ruined market town, and it is always the same guard.",
       note = "They were drilling without any skin, in the rain. I felt cold on their behalf.",
     },
@@ -2292,13 +2688,13 @@ Pages.Add({
     },
     {
       id = "westernplaguelands-devouring-ooze", title = "Devouring Ooze",
-      npcs = { 1806, 1808 }, model = 1808,
+      npcs = { 1806, 1808, 12387 }, model = 1808,
       hint = "That wet patch on the floor of the cave that weeps is not a patch.",
       note = "It dissolved the sandwich and left the crust. I know children like that.",
     },
     {
       id = "westernplaguelands-rotting-behemoth", title = "Rotting Behemoth",
-      npcs = { 1812 }, model = 1812,
+      npcs = { 1812, 1813 }, model = 1812,
       hint = "By the weeping cave, the compost has grown shoulders.",
       note = "It smelt like every autumn at once.",
     },
@@ -2307,6 +2703,66 @@ Pages.Add({
       npcs = { 10717 }, model = 10717,
       hint = "In the old mage's tower in the market town, the clocks run backwards, and something is eating them.",
       note = "It took the five minutes in which I had planned to run away.",
+    },
+    {
+      id = "westernplaguelands-infected-squirrel", title = "Infected Squirrel",
+      npcs = { 10779 }, model = 10779,
+      hint = "Among the sick trees, something small still hides things for the winter. Do not look for what it hid.",
+      note = "It offered me an acorn. The acorn was coughing.",
+    },
+    {
+      id = "westernplaguelands-infected-deer", title = "Infected Deer",
+      npcs = { 10780 }, model = 10780,
+      hint = "In the pale woods between the farms, something graceful has been standing in the wrong light too long.",
+      note = "I held out my hand, and for a moment it remembered what a hand was.",
+    },
+    {
+      id = "westernplaguelands-black-rat", title = "Black Rat",
+      npcs = { 2110 }, model = 2110,
+      hint = "Any ruin with a cellar will do. Put down some cheese, then count the eyes.",
+      note = "It has been through more of my library than I have, and finished every book.",
+    },
+    {
+      id = "westernplaguelands-carrion-vulture", title = "Carrion Vulture", family = "Carrion Bird",
+      npcs = { 1809, 1811 }, model = 1809,
+      hint = "Look up over the western fields. If they are circling, somebody is late. If not, they have found him.",
+      note = "They followed me for two days, which I took for company. Then I saw one of them measuring.",
+    },
+    {
+      id = "westernplaguelands-fetid-zombie", title = "Fetid Zombie",
+      npcs = { 10580, 10698 }, model = 10580,
+      hint = "East of the ruined market town, the late shift is very late.",
+      note = "He apologised for the smell, I think. It was mostly vowels.",
+    },
+    {
+      id = "westernplaguelands-flesh-golem", title = "Flesh Golem",
+      npcs = { 1805, 8544 }, model = 1805,
+      hint = "In the ruined market town, something large was made from whatever was left over.",
+      note = "It had three hands. Two of them were left, and none of them matched.",
+    },
+    {
+      id = "westernplaguelands-spectral-attendant", title = "Spectral Attendant", glows = true,
+      npcs = { 11873 }, model = 11873,
+      hint = "Around the one who calls the dead in the market town, the servants have stopped touching the ground.",
+      note = "One took my coat. I heard it go through the wardrobe, the wall, and the street.",
+    },
+    {
+      id = "westernplaguelands-farmer-dalson", title = "Farmer Dalson",
+      npcs = { 10836 }, model = 10836,
+      hint = "There is a locked privy in the middle of the blighted fields. Leave it locked.",
+      note = "He had been in there since the harvest. I gave him the newspaper and closed the door.",
+    },
+    {
+      id = "westernplaguelands-cauldron-lord", title = "Cauldron Lord",
+      npcs = { 11075, 11076, 11077, 11078 }, model = 11075,
+      hint = "On four farms the pots are as big as barns, and each of them has a cook who hates company.",
+      note = "I asked what was in it. He asked what was in me, and took out a ladle.",
+    },
+    {
+      id = "westernplaguelands-araj-the-summoner", title = "Araj the Summoner",
+      npcs = { 1852 }, model = 1852,
+      hint = "In the middle of the ruined market town, somebody calls names from a list, and the dead answer.",
+      note = "He called mine as well. I am told that I stood up.",
     },
     {
       id = "westernplaguelands-foulmane", title = "Foulmane", rare = true,
@@ -2483,6 +2939,30 @@ Pages.Add({
       note = "It sniffed at me and turned away. I cannot decide whether to be offended.",
     },
     {
+      id = "easternplaguelands-ziggurat-protector", title = "Ziggurat Protector",
+      npcs = { 12262, 12263 }, model = 12262,
+      hint = "Before the black pyramids of the north-west, nobody has slept, eaten or blinked since they were posted.",
+      note = "I asked whether I could go in. Nobody had ever asked. We stood there for some time.",
+    },
+    {
+      id = "easternplaguelands-borelgore", title = "Borelgore",
+      npcs = { 11896 }, model = 11896,
+      hint = "In the north, the ground has a lump in it that was somewhere else yesterday.",
+      note = "It ate the road. I had been using the road.",
+    },
+    {
+      id = "easternplaguelands-duskwing", title = "Duskwing", family = "Bat",
+      npcs = { 11897 }, model = 11897,
+      hint = "In the west, above the river woods, something hangs from the sky as if it were a ceiling.",
+      note = "It took my dinner off the fork without touching the fork. I applauded, and lost the fork.",
+    },
+    {
+      id = "easternplaguelands-nerubian-overseer", title = "Nerubian Overseer",
+      npcs = { 16184 }, model = 16184,
+      hint = "At the western edge, where the rocks are hung with silk, eight legs and one very good memory are in charge.",
+      note = "She counted my legs, twice, and seemed sorry for me.",
+    },
+    {
       id = "easternplaguelands-duggan-wildhammer", title = "Duggan Wildhammer", rare = true,
       npcs = { 10817 }, model = 10817,
       hint = "South of the old crypt in the west, somebody drinks to forget, and has forgotten that he died.",
@@ -2586,7 +3066,7 @@ Pages.Add({
     },
     {
       id = "blastedlands-felhound", title = "Felhound",
-      npcs = { 6010, 8675, 8718 }, model = 6010,
+      npcs = { 6010, 7767, 8675, 8718 }, model = 6010,
       hint = "Around the crater's edge, something sniffs at spells as others sniff at lamp posts.",
       note = "It licked my lucky charm, and the charm has not worked since.",
     },
@@ -2604,7 +3084,7 @@ Pages.Add({
     },
     {
       id = "blastedlands-servant-of-razelikh", title = "Servant of Razelikh",
-      npcs = { 7668 }, model = 7668,
+      npcs = { 7668, 7669, 7670, 7671 }, model = 7668,
       hint = "By the rim of the crater a stone keeps its prisoner, and the prisoner keeps office hours.",
       note = "It asked for a sliver of my soul. I offered a library card, and it took that.",
     },
@@ -2613,6 +3093,30 @@ Pages.Add({
       npcs = { 12396, 249236, 267439 }, model = 12396,
       hint = "Deep in the tainted scar, orders are given in a voice that makes the pebbles stand in line.",
       note = "He had wings, hooves and a whip, and he used all three to show me where the exit was not.",
+    },
+    {
+      id = "blastedlands-grol-the-destroyer", title = "Grol the Destroyer",
+      npcs = { 7665 }, model = 7665,
+      hint = "In the far north, something enormous has an amulet, and no neck to hang it on.",
+      note = "He asked me to guess his name. His name was on everything, mostly underneath.",
+    },
+    {
+      id = "blastedlands-kirith-the-damned", title = "Kirith the Damned",
+      npcs = { 7728 }, model = 7728,
+      hint = "In a cave in the eastern hills, a hero is being kept up long after his story was finished.",
+      note = "He asked me to write down that he had been kind. I have.",
+    },
+    {
+      id = "blastedlands-razelikh-the-defiler", title = "Razelikh the Defiler",
+      npcs = { 7664 }, model = 7664,
+      hint = "On the high rock in the north, somebody waits for the pieces of a key to be put together.",
+      note = "He had been expecting me, he said, for some centuries. I apologised for the traffic.",
+    },
+    {
+      id = "blastedlands-lord-kazzak", title = "Lord Kazzak",
+      npcs = { 12397 }, model = 12397,
+      hint = "In the scar in the south-west is somebody whom forty people once went to see. Ask the one who ran.",
+      note = "He laughed at my sword. It was a pen, and I laughed as well.",
     },
     {
       id = "blastedlands-mojo-the-twisted", title = "Mojo the Twisted", rare = true,
@@ -2703,6 +3207,12 @@ Pages.Add({
       npcs = { 12379, 12380 }, model = 12380,
       hint = "At the foot of the old tower, the villagers are at their doors, and have been since the night it happened.",
       note = "She invited me in for tea. There was no tea, no cup and, when I looked again, no house.",
+    },
+    {
+      id = "deadwindpass-spectral-charger", title = "Spectral Charger", glows = true,
+      npcs = { 257754 }, model = 257754,
+      hint = "In the south, hooves go by on the road, and there is no dust.",
+      note = "It stopped for me to get on. I still think about it.",
     },
   },
 })
