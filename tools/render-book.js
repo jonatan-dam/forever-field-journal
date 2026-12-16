@@ -1,19 +1,22 @@
 // Draws the open book of the journal window and writes it as the game's own
 // texture files:
 //   Textures/BookLeft.blp, Textures/BookRight.blp   the two halves of the book
+//   Textures/Slip.blp                               a slip of the same paper, for the notice
 //   Textures/Fade.blp                               a white strip, faded at both ends
 //   Textures/Close.blp                              a thin white cross
 // Everything is computed from noise: there is no source image, and no game art.
 // The result is the same on every run.
 //
-// Usage: node tools/render-book.js [preview.png]
+// Usage: node tools/render-book.js [preview.png [slip.png]]
 //   With a file name, the book as the game will show it (read back from the
-//   compressed data) is also saved as a PNG.
+//   compressed data) is also saved as a PNG, and with a second one the slip.
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 
 // The book is drawn in the window's own units. Journal.lua has the same size.
 const BOOK_W = 800, BOOK_H = 560;
 const TEX = 1024; // each half fills one square texture
+// So is the slip of paper, for Notice.lua.
+const SLIP_W = 340, SLIP_H = 85;
 
 const hash = (x, y, s) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 2147483647 ^ 0x5bd1e995); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
 const sm = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -88,6 +91,22 @@ function book(x, y) {
   // The color of a half-covered pixel is stored at full strength.
   const un = a > 0 && a < 1 && dc > -.5 ? 1 / Math.max(a, .01) : 1;
   return [cl(r * un, 0, 255), cl(g * un, 0, 255), cl(b * un, 0, 255), cl(a) * 255];
+}
+
+// The slip: a piece cut from the same paper by hand, with a soft shadow.
+function slip(x, y) {
+  const torn = 1.5 * (fbm(x / 9, y / 9, 110, 3) - .5) + .7 * (vn(x / 1.3, y / 1.3, 115) - .5);
+  const d = box(x, y, 12, 8, SLIP_W - 12, SLIP_H - 13, 2) + torn, sh = box(x, y - 4, 13, 9, SLIP_W - 13, SLIP_H - 13, 5);
+  const shadow = .5 * step(-9, 5, sh), al = cl(d * 2 + .5);
+  const cloud = fbm(x / 60 + 300, y / 60, 10, 5), mott = fbm(x / 17 + 300, y / 17, 20, 4);
+  const fibre = vn(x * 1.1 + 14 * vn(y / 9, x / 40, 33), y * 2.6, 30) - .5;
+  const age = Math.exp(-Math.max(d, 0) / 8) * (.08 + .75 * fbm(x / 22 + 300, y / 22, 60, 4));
+  const brown = cl(age * .72 + .3 * (cloud - .5));
+  // It was folded once, to the right of the words.
+  const f = x - 281 - 1.2 * (fbm(y / 14, 5, 120, 2) - .5), crease = .09 * Math.exp(-Math.pow(f / .8, 2)) - .05 * Math.exp(-Math.pow((f - 1.8) / 1, 2));
+  const lum = (1 + .05 * (mott - .5) + .03 * fibre - .05 * (y / SLIP_H) + (f > 0 ? -.018 : .012) - crease) * (1 - .2 * Math.exp(-Math.max(d, 0) / .7));
+  const a = al + shadow * (1 - al), paper = a > 0 ? al / a : 0; // the rest of the color is the shadow's black
+  return [[233, 172], [217, 132], [180, 80]].map(([light, dark]) => cl(mix(light, dark, brown) * lum * paper, 0, 255)).concat(a * 255);
 }
 
 // A white strip for rules and highlights: solid in the middle, gone at the ends.
@@ -206,10 +225,13 @@ const halves = ['BookLeft', 'BookRight'].map((name, side) => {
   fs.writeFileSync(path.join(dir, name + '.blp'), file);
   return unDxt5(first, TEX, TEX);
 });
+const note = blp(draw(512, 128, (u, v) => slip(u * SLIP_W, v * SLIP_H)));
+fs.writeFileSync(path.join(dir, 'Slip.blp'), note.file);
 fs.writeFileSync(path.join(dir, 'Fade.blp'), blp(draw(256, 8, fade)).file);
 fs.writeFileSync(path.join(dir, 'Close.blp'), blp(draw(32, 32, cross)).file);
 if (process.argv[2]) {
   const px = new Uint8Array(TEX * TEX * 8);
   for (let j = 0; j < TEX; j++) halves.forEach((p, side) => px.set(p.subarray(j * TEX * 4, (j + 1) * TEX * 4), (j * 2 + side) * TEX * 4));
   fs.writeFileSync(process.argv[2], png(TEX * 2, TEX, px));
+  if (process.argv[3]) fs.writeFileSync(process.argv[3], png(512, 128, unDxt5(note.first, 512, 128)));
 }

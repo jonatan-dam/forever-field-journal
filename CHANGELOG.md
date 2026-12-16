@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-beta2
+
+- A slip of paper at the top of the screen shows when a page fills in. `/fj notice` turns it off.
+- The tooltip of a creature that has a page says whether it is in your journal yet. `/fj tooltip` turns it off.
+
 ## 0.2.0
 
 - The journal is here: an open book. Type `/fj` to open it.

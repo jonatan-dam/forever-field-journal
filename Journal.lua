@@ -644,7 +644,17 @@ end
 function Journal.Toggle()
   frame = frame or CreateWindow()
   opening = not frame:IsShown()
-  if opening then frame:Show() else frame:Hide() end
+  if opening then
+    ns.Notice.Hide()
+    frame:Show()
+  else
+    frame:Hide()
+  end
+end
+
+-- Whether the journal is open on the screen.
+function Journal.IsOpen()
+  return frame ~= nil and frame:IsShown()
 end
 
 -- A page was filled in just now: it is the one to read next. `new` says in
@@ -652,6 +662,6 @@ end
 function Journal.OnNewPage(page, new)
   PageTurn()
   if not new[scope] then scope = new.account and "account" or "character" end
-  newPage = not (frame and frame:IsShown())
+  newPage = not Journal.IsOpen()
   Journal.Select(page.index)
 end

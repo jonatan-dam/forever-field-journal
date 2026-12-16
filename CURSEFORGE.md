@@ -16,6 +16,7 @@ Somebody has walked all over this world before you, with a notebook, and met nea
 - **Rare creatures**, on pages of their own at the end of each chapter.
 - **Two journals:** one for the character you are playing, and one for your whole account.
 - **3D models** that you can turn and zoom, silhouettes too.
+- **A notice** when a page fills in, and a line on creature tooltips that says whether it is in your journal yet.
 - **A contents page** that shows how much of each zone you have found.
 
 ## How to use it
@@ -24,7 +25,8 @@ Click the book on the edge of your minimap, or type `/fj`. The journal opens at 
 
 - Target a living creature to fill in its page. You do not have to kill it, and corpses do not count.
 - Creatures of the same kind share a page, so a small boar and an elder boar of one kind count as one.
-- `/fj minimap` hides the minimap button, and `/fj help` lists the commands.
+- `/fj minimap` hides the minimap button, `/fj notice` the notice for a new page, and `/fj tooltip` the line on creature tooltips.
+- `/fj help` lists the commands.
 
 ## Good to know
 

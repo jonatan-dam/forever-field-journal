@@ -6,6 +6,8 @@ local ADDON, ns = ...
 local DEFAULTS = {
   probeAuto = false, -- /fj probe auto: probe each new target
   minimapHidden = false, -- /fj minimap
+  noticeHidden = false, -- /fj notice
+  tooltipHidden = false, -- /fj tooltip
   minimapAngle = 200, -- where the minimap button sits, in degrees
 }
 

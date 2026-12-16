@@ -12,6 +12,8 @@ Each zone is a chapter. Click the zone's name, or *Contents*, to see every chapt
 
 Drag the minimap button to move it. `/fj minimap` hides it.
 
+When a page fills in, a slip of paper at the top of the screen says so for a few seconds. The tooltip of a creature that has a page says whether it is in your journal yet.
+
 - **Chapters:** 44 zones with 903 pages in all: the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever. Dungeons have no pages yet.
 - **Long chapters:** scroll the list, or click *More* below it.
 - **Rare creatures** have pages of their own, under a *Rare* heading at the end of their zone.
@@ -31,6 +33,8 @@ Drag the minimap button to move it. `/fj minimap` hides it.
 |---|---|
 | `/fj` | Opens or closes the journal. |
 | `/fj minimap` | Hides the minimap button, or shows it again. |
+| `/fj notice` | Turns the notice for a new page off, or on again. The line in chat stays. |
+| `/fj tooltip` | Turns the journal's line on creature tooltips off, or on again. |
 | `/fj help` | Lists the commands. |
 | `/fj probe` | For testing. Records what the game reports about your target: its ID, name, creature type and family, classification and level, plus your zone, whether you are in combat or in an instance, and the time. Prints one line; values the game hides show as *hidden*. Players and their pets are skipped; when the game hides whether the target is a player's, the entry is kept without its name. |
 | `/fj probe auto` | Turns automatic probing on or off (`/fj probe auto on`, `/fj probe auto off`): each new target is recorded. |
