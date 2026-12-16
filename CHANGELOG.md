@@ -3,6 +3,7 @@
 ## 0.2.0-beta3
 
 - Four new pages, 907 in all, for creatures that stood on the page of another kind: the Living Decay (and the Rotting Sludge), the Deviate Coiler (and the Deviate Stinglash), the Deviate Lurker and the Bristleback Snortsnout. Pages you have filled in stay filled in; meet one of these creatures again to fill in its new page.
+- The Harvest Sentry of Riverglades fills in the Harvest Golem page, in the Westfall chapter.
 
 ## 0.2.0-beta2
 

@@ -518,7 +518,7 @@ Pages.Add({
     },
     {
       id = "westfall-harvest-golem", title = "Harvest Golem",
-      npcs = { 36, 114, 115, 480 }, model = 36,
+      npcs = { 36, 114, 115, 480, 272228 }, model = 36,
       hint = "The farmers left their fields years ago. Their fields are still being worked.",
       note = "It tipped its hat to me and then tried to thresh me. One learns to enjoy the first part.",
     },
