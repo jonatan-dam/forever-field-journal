@@ -991,7 +991,12 @@ do
   local page = ns.Pages.byID[DROUGHT]
   select("dunmorogh-rabbit")
   local darkAsked, litAsked = journal.dark.asked, journal.lit.asked
+  journal.box:Fire("OnEnter")
+  check(journal.help.shown, "the help line shows over a silhouette")
   select(DROUGHT)
+  check(not journal.help.shown, "but there is nothing to turn on a page without a model")
+  journal.box:Fire("OnEnter")
+  check(not journal.help.shown, "even when the cursor comes back")
   check(not journal.dark.shown and not journal.lit.shown and journal.icon.shown and journal.mark.shown,
     "a locked page of a glowing creature shows the ? icon")
   check(journal.dark.creature == nil and journal.lit.creature == nil, "and neither model keeps a creature")

@@ -74,6 +74,7 @@ local function GiveUp()
   state.shown:Hide()
   state.shown = nil
   frame.icon:Show()
+  frame.help:Hide()
 end
 
 -- Darkens the model if it is the silhouette. False if that failed: it must
@@ -177,7 +178,10 @@ local function ShowModel(page, entry)
   state.shown, state.npcID = model, entry and entry.npcID or page.model
   state.ready, state.called, state.tries = false, false, 0
   state.facing, state.zoom = 0, 0
-  if not model then return end
+  if not model then
+    frame.help:Hide()
+    return
+  end
   Call(model, "ClearModel")
   -- For the same creature again, the ID it left behind is the right one.
   state.before = state.loaded[model] == state.npcID and 0 or DisplayID(model)
@@ -546,12 +550,13 @@ local function CreateModelBox(f)
     f.model.zoom = math.max(ZOOM_OUT, math.min(ZOOM_IN, f.model.zoom + delta))
     Pose()
   end)
-  -- How to handle the creature, only while the cursor is on it.
+  -- How to handle the creature, only while the cursor is on it and it has a
+  -- model to handle.
   f.help = Ink(f, "GameFontNormalSmall", FADED)
   f.help:SetPoint("LEFT", f, "TOPLEFT", RIGHT_X + INDENT, -489)
   f.help:SetText("Drag to turn it, scroll to zoom.")
   f.help:Hide()
-  box:SetScript("OnEnter", function() f.help:Show() end)
+  box:SetScript("OnEnter", function() if f.model.shown then f.help:Show() end end)
   box:SetScript("OnLeave", function() f.help:Hide() end)
 end
 

@@ -2,13 +2,13 @@
 
 # Summary
 
-A field journal of the beasts and creatures of WoW Forever. Every page starts as a black silhouette and a hint. Find the creature, and the page fills in.
+A field journal of the beasts and creatures of WoW Forever. Most pages start as a black silhouette and a hint. Find the creature, and the page fills in.
 
 # Description
 
 Somebody has walked all over this world before you, with a notebook, and met nearly everything in it. Most of it did not care for the meeting.
 
-**Forever Field Journal** is that notebook. It has 903 pages in 44 chapters, one chapter for each zone. Every page starts with a black silhouette, a cryptic hint about where the creature lives, and a short note from the journal's author. Find the creature, target it while it is alive, and the page fills in: its 3D model, its name, and when and where you met it.
+**Forever Field Journal** is that notebook. It has 903 pages in 44 chapters, one chapter for each zone. Most pages start with a black silhouette (creatures that glow, such as ghosts, have a dark icon with a "?"), a cryptic hint about where the creature lives, and a short note from the journal's author. Find the creature, target it while it is alive, and the page fills in: its 3D model, its name, and when and where you met it.
 
 ## What is in it
 
