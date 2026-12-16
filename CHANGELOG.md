@@ -3,7 +3,8 @@
 ## 0.2.0
 
 - The journal is here: an open book. Type `/fj` to open it.
-- The first two chapters: Dun Morogh and Loch Modan, with 18 pages each, rare creatures included. Each page starts as a black silhouette with a hint and a note; target the creature, alive, to fill it in.
+- 44 chapters with 903 pages, rare creatures included: the zones of the Eastern Kingdoms and Kalimdor, and those new in Forever. Each page starts as a black silhouette with a hint and a note; target the creature, alive, to fill it in.
+- Creatures that glow, such as ghosts and elementals, show a dark icon with a "?" instead of a silhouette until you meet them.
 - A contents page lists the zones. The journal opens at the zone you are in.
 - Two journals: one for the whole account, and one for each character.
 - Drag a creature to turn it, and scroll over it to zoom in and out.

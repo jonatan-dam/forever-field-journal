@@ -62,12 +62,13 @@ for _, name in ipairs({
 local MODEL_ONLY = {}
 for _, name in ipairs({ "SetDisplayInfo", "SetUnit", "GetLight", "ClearFog", "GetFacing", "SetRotation",
   "SetPosition", "SetModelScale", "RefreshCamera", "SetKeepModelOnHide",
-  "SetModelAlpha" }) do
+  "SetModelAlpha", "SetDesaturation", "SetGradientMask" }) do
   MODEL_ONLY[name] = function() end
 end
 local MODEL_METHODS = { SetCreature = true, GetDisplayInfo = true, ClearModel = true, SetLight = true,
   SetFogColor = true, SetFogNear = true, SetFogFar = true, SetFacing = true,
-  SetPortraitZoom = true, SetCamDistanceScale = true }
+  SetPortraitZoom = true, SetCamDistanceScale = true, SetParticlesEnabled = true, SetGlow = true,
+  SetShadowEffect = true }
 
 local world
 local artUsed = {} -- the addon's own images asked for
@@ -165,6 +166,12 @@ end
 function Mock:SetFogColor(r, g, b) self.fog = { r, g, b } end
 function Mock:SetFogNear(near) self.fogNear = near end
 function Mock:SetFogFar(far) self.fogFar = far end
+function Mock:SetParticlesEnabled(on)
+  assert(type(on) == "boolean", "SetParticlesEnabled needs a boolean")
+  self.particles = on
+end
+function Mock:SetGlow(glow) self.glow = glow end
+function Mock:SetShadowEffect(strength) self.shadow = strength end
 function Mock:SetPortraitZoom(zoom)
   assert(type(zoom) == "number" and zoom >= 0 and zoom <= 1, "SetPortraitZoom needs 0 to 1")
   self.zoom, self.light = zoom, nil -- the worst case: moving the camera resets the light
@@ -286,8 +293,8 @@ for i, file in ipairs(files) do position[file] = i end
 for _, file in ipairs(rootFiles or {}) do
   assert(position[file], file .. " is not in the toc")
 end
-local ORDER = { "GUID.lua", "Core.lua", "Pages.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua",
-  "MinimapButton.lua" }
+local ORDER = { "GUID.lua", "Core.lua", "Pages.lua", "PagesEasternKingdoms.lua", "PagesKalimdor.lua",
+  "PagesAcrossTheSea.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua", "MinimapButton.lua" }
 for i, file in ipairs(ORDER) do
   assert(position[file], "the toc lacks " .. file)
   assert(i == 1 or position[ORDER[i - 1]] < position[file], "toc load order: " .. file)
@@ -296,6 +303,8 @@ for _, file in ipairs(files) do
   local chunk = assert(loadfile(file))
   chunk(ADDON, ns)
 end
+-- The wolf these tests target stands for a creature without a page.
+ns.Pages.byNpc[299], ns.Pages.byNpc[1922] = nil, nil
 
 local eventFrame
 for _, f in ipairs(frames) do
@@ -577,21 +586,28 @@ check(report and report.npcID == 299, "the last probed NPC ID is used, got " .. 
 check(report.methods and report.methods.SetLight == true and report.methods.SetFogColor == true
   and report.methods.SetCreature == true, "present methods are saved")
 local panels = window.panels
-check(#panels == 5, "five panels")
-for i = 1, 4 do
+check(#panels == 7, "seven panels")
+for i = 1, 6 do
   check(panels[i].model and panels[i].model.creature == 299, "panel " .. i .. " shows the creature")
 end
 local tableLight = panels[2].model.light
 check(tableLight and tableLight.ambientIntensity == 0 and tableLight.diffuseIntensity == 0
   and tableLight.ambientColor.r == 0, "the table form asks for black light")
 check(report.panels.lightTable.calls.SetLight[1] == "ok", "the table form succeeds on this client")
-check(report.panels.lightPositional.calls.SetLight[1] == "error", "the positional form fails here and is recorded")
 check(panels[1].model.light == nil, "the normal panel keeps its light")
-local fogModel = panels[4].model
-check(fogModel.fog and fogModel.fog[1] == 0 and fogModel.fogNear == 0 and fogModel.fogFar < 1, "black fog close in")
+local fogModel = panels[3].model
+check(fogModel.fog and fogModel.fog[1] == 0 and fogModel.fogNear < fogModel.fogFar and fogModel.fogFar < 1
+  and fogModel.light, "black fog close in, and black light")
+check(panels[4].model.particles == false and panels[4].model.glow == 0 and panels[4].model.light, "no particles, no glow")
+check(panels[5].model.shadow == 1 and panels[5].model.light == nil, "the shadow effect on its own")
+local every = panels[6].model
+check(every.light and every.fog and every.particles == false and every.shadow == 1, "all of them together")
+check(panels[1].model.fog == nil and panels[1].model.particles == nil and panels[1].model.shadow == nil,
+  "the normal panel is left alone")
+check(report.allMethods == nil, "a client that does not list its methods is fine")
 check(report.panels.normal.loaded == true and report.panels.normal.displayID == 1299, "model load and display ID saved")
 check(panels[2].status.text:find("SetLight: |cff40ff40present"), "panel says the method is present")
-check(panels[5].icon.texture == "Interface\\Icons\\Ability_Hunter_Pet_Wolf", "the fallback shows the family icon")
+check(panels[7].icon.texture == "Interface\\Icons\\Ability_Hunter_Pet_Wolf", "the fallback shows the family icon")
 check(logged("Methods missing: none", m), "chat says no method is missing")
 
 -- Dragging a panel turns every model.
@@ -619,7 +635,7 @@ check(report.panels.fog.calls.SetFogColor[1] == "missing", "the fog panel record
 check(panels[2].status.text:find("SetLight: |cffff6060missing"), "panel says the method is missing")
 check(logged("Methods missing: SetLight, GetLight, SetFogColor, SetFogNear, SetFogFar, ClearFog", m),
   "chat lists the missing methods, got " .. since(m))
-check(panels[5].icon.texture == "Interface\\Icons\\Ability_Hunter_BeastTaming", "an unknown family gets the beast icon")
+check(panels[7].icon.texture == "Interface\\Icons\\Ability_Hunter_BeastTaming", "an unknown family gets the beast icon")
 modelMissing = {}
 
 -- A client that cannot make a PlayerModel at all. The window is made once,
@@ -636,7 +652,7 @@ check(window2 ~= window and window2.shown, "the second window opens")
 check(ns.db.model.methods == nil and ns.db.model.panels.normal.created == false, "no model is recorded as such")
 check(window2.panels[1].status.text:find("PlayerModel could not be made"), "the panel says no model could be made")
 check(logged("cannot make a PlayerModel", m), "chat says only the fallback works")
-check(window2.panels[5].icon.texture ~= nil, "the fallback panel still works")
+check(window2.panels[7].icon.texture ~= nil, "the fallback panel still works")
 world.noModel = false
 
 ---------------------------------------------------------------------------
@@ -799,17 +815,21 @@ check(journal.logged.text:find("DATE6000"), "each tab has its own first meeting"
 -- Turning pages goes round, and dragging turns the model.
 ns.Journal.Select(1)
 journal.previous:Fire("OnClick")
-local lastRow = #LOCH_MODAN.pages + 1 -- one row is the heading of the rare creatures
-check(journal.heading.label.text == "Loch Modan" and journal.rows[lastRow].mark.shown,
+local LAST, SECOND = ns.Pages.chapters[#ns.Pages.chapters], ns.Pages.chapters[2]
+local function shownRow(item)
+  for i, row in ipairs(journal.rows) do if row.shown and row.item == item then return i, row end end
+end
+local _, lastRow = shownRow(LAST.pages[#LAST.pages])
+check(journal.heading.label.text == LAST.title and lastRow and lastRow.mark.shown,
   "previous from the first page is the last page of the last chapter")
 journal.next:Fire("OnClick")
 check(journal.heading.label.text == "Dun Morogh" and journal.rows[1].mark.shown and not journal.rows[2].mark.shown,
   "next from the last page is the first")
 ns.Journal.Select(IN_DUN_MOROGH)
 journal.next:Fire("OnClick")
-check(journal.heading.label.text == "Loch Modan" and journal.zone.text == "Loch Modan" and journal.rows[1].mark.shown
+check(journal.heading.label.text == SECOND.title and journal.zone.text == SECOND.title and journal.rows[1].mark.shown
   and journal.rows[1].number.text == "1", "next from a chapter's last page opens the next chapter")
-check(journal.count.text == "0 of " .. #LOCH_MODAN.pages, "with its own count, got " .. journal.count.text)
+check(journal.count.text == "0 of " .. #SECOND.pages, "with its own count, got " .. journal.count.text)
 ns.Journal.Select(1)
 journal.rows[2]:Fire("OnClick")
 check(journal.rows[2].mark.shown, "a click on a row selects it")
@@ -838,7 +858,7 @@ ns.db.pages[timber.id], ns.charDb.pages[timber.id] = nil, nil
 select(BOAR)
 journal.rows[2]:Fire("OnClick")
 journal.list:Fire("OnMouseWheel", -1)
-check(journal.rows[1].item.index == 1, "a list that fits does not scroll")
+check(journal.rows[1].item.index == 1 and not journal.more.shown, "a list that fits does not scroll, and has no sign of more")
 
 -- The contents page: chapters under their continent, each with its count.
 local rows = journal.rows
@@ -848,24 +868,57 @@ check(journal.heading.label.text == "Contents" and journal.count.text == "3 of "
 check(rows[1].label.text == "Eastern Kingdoms" and not rows[1].mouse and not rows[1].mark.shown, "a heading is no button")
 check(rows[2].label.text == "Dun Morogh" and rows[2].count.text == "3 of " .. IN_DUN_MOROGH and rows[2].mark.shown
   and rows[2].mouse, "the chapter being read is marked")
-check(rows[3].label.text == "Loch Modan" and rows[3].count.text == "0 of " .. #LOCH_MODAN.pages
-  and not rows[3].mark.shown and not rows[4].shown, "the other chapter")
+local lochModan = shownRow(LOCH_MODAN)
+check(lochModan and rows[lochModan].label.text == "Loch Modan" and rows[lochModan].count.text == "0 of " .. #LOCH_MODAN.pages
+  and not rows[lochModan].mark.shown, "another chapter")
 check(rows[2].number.text == "" and journal.pageTitle.text ~= "", "the right page stays as it was")
 character:Fire("OnClick")
 check(journal.heading.label.text == "Contents", "changing journals keeps the contents open")
 account:Fire("OnClick")
-rows[3]:Fire("OnClick")
+rows[lochModan]:Fire("OnClick")
 check(journal.heading.label.text == "Loch Modan" and journal.contents.label.text == "Contents" and rows[1].mark.shown
   and rows[1].mouse and rows[1].count.text == "" and journal.hint.text == LOCH_MODAN.pages[1].hint,
   "a click on a chapter opens its first page")
 rows[4]:Fire("OnClick")
 journal.contents:Fire("OnClick")
-check(journal.contents.label.text == "Back" and rows[3].mark.shown, "the word Contents opens it too")
+check(journal.contents.label.text == "Back" and rows[lochModan].mark.shown, "the word Contents opens it too")
 journal.contents:Fire("OnClick")
 check(journal.heading.label.text == "Loch Modan" and rows[4].mark.shown, "and Back returns to the page")
 journal.contents:Fire("OnClick")
 rows[2]:Fire("OnClick")
 check(journal.heading.label.text == "Dun Morogh" and rows[2].mark.shown, "a chapter opens where it was left")
+
+-- A list longer than the page has a word that turns it, and stops at its end.
+local BARRENS = ns.Pages.byMap[1413]
+ns.Journal.Select(BARRENS.first)
+check(journal.heading.label.text == "The Barrens" and #BARRENS.pages > ns.Journal.ROWS and journal.more.shown
+  and journal.more.label.text == "More" and rows[1].item == BARRENS.pages[1], "a long chapter says that there is more")
+local bottom = rows[ns.Journal.ROWS].item
+journal.more:Fire("OnClick")
+check(rows[1].item == bottom, "and turns to the rest, with one row still in view")
+for _ = 1, 20 do journal.list:Fire("OnMouseWheel", -1) end
+check(rows[ns.Journal.ROWS].item == BARRENS.pages[#BARRENS.pages] and journal.more.label.text == "To the top",
+  "scrolling stops at the last page")
+journal.more:Fire("OnClick")
+check(rows[1].item == BARRENS.pages[1] and journal.more.label.text == "More", "from where it goes back to the top")
+ns.Journal.Select(BARRENS.first + #BARRENS.pages - 1)
+check(shownRow(BARRENS.pages[#BARRENS.pages]), "the selected page is in view")
+journal.heading:Fire("OnClick")
+check(shownRow(BARRENS) and rows[shownRow(BARRENS)].mark.shown and journal.more.shown, "so is its chapter in the contents")
+for _ = 1, 20 do journal.list:Fire("OnMouseWheel", 1) end
+local far = rows[ns.Journal.ROWS].item
+journal.more:Fire("OnClick")
+check(rows[1].item == far, "More turns the contents too")
+character:Fire("OnClick")
+check(rows[1].item == far, "changing journals keeps the place in the list")
+account:Fire("OnClick")
+journal.heading:Fire("OnClick")
+journal.close:Fire("OnClick")
+player.mapID = 1413
+slash("")
+check(shownRow(BARRENS.pages[#BARRENS.pages]) and journal.more.label.text == "To the top",
+  "a long chapter opens again where it was left")
+ns.Journal.Select(DUN_MOROGH.first + 1)
 
 -- Opening the journal in a zone with a chapter opens that chapter.
 local function reopen(mapID)
@@ -875,7 +928,7 @@ local function reopen(mapID)
   return journal.heading.label.text
 end
 check(reopen(1432) == "Loch Modan" and rows[4].mark.shown, "in Loch Modan it opens there, where it was left")
-check(reopen(1429) == "Loch Modan", "in a zone without pages it opens where it was left")
+check(reopen(1455) == "Loch Modan", "in a zone without pages it opens where it was left")
 player.parents = { [9001] = 9000, [9000] = 1426 }
 check(reopen(9001) == "Dun Morogh", "a cave's map leads to its zone")
 player.parents = { [9001] = 9001 }
@@ -930,6 +983,38 @@ modelMissing = { SetCreature = true }
 select(BOAR)
 check(not journal.lit.shown and journal.icon.shown and not journal.mark.shown, "a met creature's icon has no ?")
 modelMissing = {}
+
+-- A creature that glows would show through the silhouette: its locked page
+-- never asks for the model, and once met it shows like any other.
+do
+  local DROUGHT = "thousandneedles-ravaging-drought-elemental"
+  local page = ns.Pages.byID[DROUGHT]
+  select("dunmorogh-rabbit")
+  local darkAsked, litAsked = journal.dark.asked, journal.lit.asked
+  journal.box:Fire("OnEnter")
+  check(journal.help.shown, "the help line shows over a silhouette")
+  select(DROUGHT)
+  check(not journal.help.shown, "but there is nothing to turn on a page without a model")
+  journal.box:Fire("OnEnter")
+  check(not journal.help.shown, "even when the cursor comes back")
+  check(not journal.dark.shown and not journal.lit.shown and journal.icon.shown and journal.mark.shown,
+    "a locked page of a glowing creature shows the ? icon")
+  check(journal.dark.creature == nil and journal.lit.creature == nil, "and neither model keeps a creature")
+  journal:Fire("OnUpdate", 5)
+  journal.box:Fire("OnMouseWheel", 1)
+  journal.dark:Fire("OnModelLoaded")
+  check(journal.dark.asked == darkAsked and journal.lit.asked == litAsked and not journal.dark.shown and journal.mark.shown,
+    "and no model is asked for later")
+  for _, saved in ipairs({ ns.db, ns.charDb }) do
+    saved.pages[DROUGHT] = { npcID = page.model, time = 6500, name = "Ravaging Drought Elemental" }
+  end
+  select(DROUGHT)
+  check(journal.lit.shown and journal.lit.creature == page.model and journal.lit.light == nil
+    and not journal.mark.shown, "a glowing creature that was met shows in normal light")
+  ns.db.pages[DROUGHT], ns.charDb.pages[DROUGHT] = nil, nil
+  select("dunmorogh-rabbit")
+  check(journal.dark.shown and journal.dark.light and not journal.mark.shown, "the next page has its silhouette")
+end
 
 -- A model that is slow to load: the icon shows, and the client is asked again.
 local dark, lit = journal.dark, journal.lit
@@ -1061,6 +1146,7 @@ ns.db.pages = {
   [SPOTTED] = "yes",
   ["no-such-page"] = { npcID = 1 },
 }
+player.mapID = 1455 -- no chapter
 slash("")
 check(ns.Log.Count("account") == 1 and journal.pageTitle.text == "Crag Boar", "a damaged entry still opens its page")
 check(journal.lit.creature == ns.Pages.byID[BOAR].model and journal.kind.text == "" and journal.logged.text == "Logged",

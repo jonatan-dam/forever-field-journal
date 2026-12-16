@@ -74,6 +74,7 @@ local function GiveUp()
   state.shown:Hide()
   state.shown = nil
   frame.icon:Show()
+  frame.help:Hide()
 end
 
 -- Darkens the model if it is the silhouette. False if that failed: it must
@@ -156,8 +157,10 @@ end
 
 local function ShowModel(page, entry)
   local state = frame.model
-  local model, other = frame.lit, frame.dark
-  if not entry then model, other = other, model end
+  -- A creature that glows would show through the silhouette, so its locked
+  -- page has no model, only the icon.
+  local model
+  if entry then model = frame.lit elseif not page.glows then model = frame.dark end
 
   frame.icon:SetTexture(ns.Model.FamilyIcon(page.family))
   local shade = entry and 1 or 0.2
@@ -165,14 +168,20 @@ local function ShowModel(page, entry)
   frame.icon:Show()
   if entry then frame.mark:Hide() else frame.mark:Show() end
 
-  if other then
-    Call(other, "ClearModel")
-    other:Hide()
+  for _, key in ipairs({ "lit", "dark" }) do
+    local other = frame[key]
+    if other and other ~= model then
+      Call(other, "ClearModel")
+      other:Hide()
+    end
   end
   state.shown, state.npcID = model, entry and entry.npcID or page.model
   state.ready, state.called, state.tries = false, false, 0
   state.facing, state.zoom = 0, 0
-  if not model then return end
+  if not model then
+    frame.help:Hide()
+    return
+  end
   Call(model, "ClearModel")
   -- For the same creature again, the ID it left behind is the right one.
   state.before = state.loaded[model] == state.npcID and 0 or DisplayID(model)
@@ -275,6 +284,13 @@ local function RefreshList()
   frame.heading:SetLabel(contents and "Contents" or chapter.title)
   frame.contents:SetLabel(contents and "Back" or "Contents")
   frame.count:SetText(OfTotal(not contents and chapter or nil))
+  -- A list too long for the page says so, and the word turns it.
+  if #items > ROWS then
+    frame.more:SetLabel(offset < #items - ROWS and "More" or "To the top")
+    frame.more:Show()
+  else
+    frame.more:Hide()
+  end
 end
 
 local function RefreshPage()
@@ -495,6 +511,12 @@ local function CreateLeftPage(f)
     RefreshList()
   end)
   f.list = list
+  -- One row stays in view, to read on from; after the end comes the top.
+  f.more = WordButton(f, "GameFontNormal", "More", function()
+    offset = offset < #Items() - ROWS and offset + ROWS - 1 or 0
+    RefreshList()
+  end)
+  f.more:SetPoint("RIGHT", f, "TOPLEFT", LEFT_X + LEFT_W - INDENT + 4, -489)
 end
 
 local function CreateModel(parent)
@@ -528,12 +550,13 @@ local function CreateModelBox(f)
     f.model.zoom = math.max(ZOOM_OUT, math.min(ZOOM_IN, f.model.zoom + delta))
     Pose()
   end)
-  -- How to handle the creature, only while the cursor is on it.
+  -- How to handle the creature, only while the cursor is on it and it has a
+  -- model to handle.
   f.help = Ink(f, "GameFontNormalSmall", FADED)
   f.help:SetPoint("LEFT", f, "TOPLEFT", RIGHT_X + INDENT, -489)
   f.help:SetText("Drag to turn it, scroll to zoom.")
   f.help:Hide()
-  box:SetScript("OnEnter", function() f.help:Show() end)
+  box:SetScript("OnEnter", function() if f.model.shown then f.help:Show() end end)
   box:SetScript("OnLeave", function() f.help:Hide() end)
 end
 

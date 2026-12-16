@@ -17,8 +17,7 @@ These need your accounts, so only you can do them. Steps 1 and 4 are done: the r
    - game: World of Warcraft;
    - name: *Forever Field Journal*;
    - license: GPL-3.0 (the addon is GPL-3.0-or-later; see `LICENSE`);
-   - summary: the TOC's `## Notes` line works;
-   - description: the README's *What it will be* and *What this version does* work;
+   - summary and description: copy them from `CURSEFORGE.md`;
    - logo: upload `art/logo.png` (1024×1024, drawn for this addon; `art/logo.svg` is the source). If you replace it, use a PNG of at least 400×400 px and **your own artwork**. No game icons, no Blizzard art, and nothing that looks like another franchise's creature catalogue;
    - a category that fits, such as Map & Minimap or Miscellaneous.
 4. **Put the project ID in the TOC** (done). The project page shows it under *About Project*. It is this line in `ForeverFieldJournal.toc`, next to `## Version`:
@@ -75,8 +74,8 @@ For an annotated tag, use the line ending in `^{}`: that is the commit, not the 
 
 ## What the zip holds
 
-`ForeverFieldJournal/` with the TOC, its Lua files, `README.md`, `CHANGELOG.md` and `LICENSE`. `.pkgmeta` leaves out the development files (`art/`, `tests/`, `tools/`, `CLAUDE.md`, this file, the npm files), and the packager always leaves out files starting with a period (`.github/`, `.claude/`, `.gitignore`).
+`ForeverFieldJournal/` with the TOC, its Lua files, `Textures/`, `README.md`, `CHANGELOG.md` and `LICENSE`. `.pkgmeta` leaves out the development files (`art/`, `tests/`, `tools/`, `CLAUDE.md`, `CURSEFORGE.md`, this file, the npm files), and the packager always leaves out files starting with a period (`.github/`, `.claude/`, `.gitignore`).
 
 ## License and borrowed data
 
-The addon is GPL-3.0-or-later. Later versions may use creature spawn data derived from Questie's database, which is GPL-3.0: keep the attribution that comes with it (see `CLAUDE.md`), and keep the addon under a GPL-compatible license.
+The addon is GPL-3.0-or-later. The creature IDs in the `Pages*.lua` files come partly from Questie's database, which is GPL-3.0: keep the attribution in the README and those files (see `CLAUDE.md`), and keep the addon under a GPL-compatible license.

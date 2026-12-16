@@ -12,12 +12,14 @@ Each zone is a chapter. Click the zone's name, or *Contents*, to see every chapt
 
 Drag the minimap button to move it. `/fj minimap` hides it.
 
-- **Chapters so far:** Dun Morogh (18 pages) and Loch Modan (18 pages). More zones come later.
+- **Chapters:** 44 zones with 903 pages in all: the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever. Dungeons have no pages yet.
+- **Long chapters:** scroll the list, or click *More* below it.
 - **Rare creatures** have pages of their own, under a *Rare* heading at the end of their zone.
 - **Creatures found in several zones** have one page, in the chapter where you usually meet them first. Meeting one anywhere fills it in.
 - **Two journals:** *This character*, which opens first, has only the pages this character has filled in, with its own times and places. *Account* has every page any of your characters has filled in.
 - **Corpses do not count.** You have to meet a creature alive.
 - **Creatures you met before installing the addon** are not filled in. Target one again.
+- **Creatures that glow,** such as ghosts, fire and other elementals, would shine through a silhouette. Until you meet one, its page has a dark icon with a "?" instead.
 - If a creature's model cannot be shown, its page has an icon instead.
 - The game can hide who a target is from addons. The journal then logs nothing. This has not been seen for normal creatures in the open world. Rares there should work too. Rares, elites and dungeons have not been tested yet.
 
@@ -39,4 +41,4 @@ Drag the minimap button to move it. `/fj minimap` hides it.
 
 GPL-3.0-or-later. See `LICENSE`.
 
-The creature IDs in `Pages.lua` were checked against, and partly taken from, the database of [Questie](https://github.com/Questie/Questie), which is licensed under GPL-3.0. Thanks to its authors. The hints and notes are written for this addon, and so is the book's artwork.
+The creature IDs in the `Pages*.lua` files were checked against, and partly taken from, the database of [Questie](https://github.com/Questie/Questie), which is licensed under GPL-3.0. The directions in the hints were checked against it too. Thanks to its authors. The hints and notes are written for this addon, and so is the book's artwork.
