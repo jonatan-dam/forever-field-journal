@@ -59,7 +59,9 @@ local MAX_SEEN = 20
 local function Results()
   local saved = ns.db.check
   if type(saved) ~= "table" or type(saved.creatures) ~= "table" then
-    saved = { creatures = {} }
+    -- The models seen over all checks outlast damaged results.
+    local seen = type(saved) == "table" and type(saved.seen) == "table" and saved.seen or nil
+    saved = { creatures = {}, seen = seen }
     ns.db.check = saved
   end
   if type(saved.seen) ~= "table" then
@@ -75,32 +77,39 @@ local function Results()
   return saved
 end
 
--- Adds a model to the ones a creature has come with, if it is new.
+-- Adds a model to the ones a creature has come with, if it is new. Damaged
+-- entries in the list are dropped on the way.
 local function Remember(npcID, entry)
   if entry.unsure or type(entry.file) ~= "number" or type(entry.display) ~= "number" then return end
   local seen = Results().seen
-  local list = seen[npcID]
-  if type(list) ~= "table" then
-    list = {}
-    seen[npcID] = list
-  end
-  for _, old in ipairs(list) do
-    if type(old) == "table" and old.file == entry.file and old.display == entry.display then return end
-  end
-  if #list < MAX_SEEN then list[#list + 1] = { file = entry.file, display = entry.display } end
-end
-
--- How many different model files a creature has come with, over all checks.
-local function Shapes(npcID)
-  local list = Results().seen[npcID]
-  if type(list) ~= "table" then return 0 end
-  local files, count = {}, 0
-  for _, model in ipairs(list) do
-    if type(model) == "table" and type(model.file) == "number" and not files[model.file] then
-      files[model.file], count = true, count + 1
+  local list = {}
+  if type(seen[npcID]) == "table" then
+    for _, old in ipairs(seen[npcID]) do
+      if type(old) == "table" and type(old.file) == "number" and type(old.display) == "number" then
+        if old.file == entry.file and old.display == entry.display then return end
+        list[#list + 1] = old
+      end
     end
   end
-  return count
+  if #list < MAX_SEEN then list[#list + 1] = { file = entry.file, display = entry.display } end
+  seen[npcID] = list
+end
+
+-- Whether a creature has come with more than one model file over all checks.
+local function Varies(seen, npcID)
+  local list = seen[npcID]
+  if type(list) ~= "table" or #list < 2 then return false end
+  local first
+  for _, model in ipairs(list) do
+    if type(model) == "table" and type(model.file) == "number" then
+      if not first then
+        first = model.file
+      elseif model.file ~= first then
+        return true
+      end
+    end
+  end
+  return false
 end
 
 -- How the pages of some chapters came out: creatures checked, creatures
@@ -108,13 +117,14 @@ end
 -- creatures whose file is hidden or unsure, which prove nothing either way,
 -- and creatures that have come with more than one model file over all checks.
 function Check.Summary(chapters)
-  local creatures = Results().creatures
+  local saved = Results()
+  local creatures, seen = saved.creatures, saved.seen
   local checked, missing, mixed, unclear, varied = 0, 0, 0, 0, 0
   for _, chapter in ipairs(chapters) do
     for _, page in ipairs(chapter.pages) do
       local first, differ
       for _, npcID in ipairs(page.npcs) do
-        if Shapes(npcID) > 1 then varied = varied + 1 end
+        if Varies(seen, npcID) then varied = varied + 1 end
         local entry = creatures[npcID]
         if type(entry) == "table" then
           checked = checked + 1

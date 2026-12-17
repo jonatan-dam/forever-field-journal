@@ -1592,8 +1592,13 @@ do
   wait(60)
   check(type(seen[creatures[1]]) == "table" and #seen[creatures[1]] == 1 and seen[creatures[1]][1].file == 500,
     "a damaged list is replaced")
-  check(#seen[creatures[2]] == 3 and type(seen[creatures[2]][3].file) == "number"
-    and ns.Check.Summary({ chapter }) == #creatures, "damaged models in a list are passed over")
+  check(#seen[creatures[2]] == 1 and type(seen[creatures[2]][1].file) == "number"
+    and ns.Check.Summary({ chapter }) == #creatures, "damaged models in a list are dropped")
+
+  -- Damaged results do not take the models seen with them.
+  ns.db.check.creatures = 5
+  ns.Check.Summary({ chapter })
+  check(ns.db.check.seen == seen and #seen[creatures[1]] == 1, "the models seen outlast damaged results")
 
   -- Damaged results are replaced, or left out of the counts.
   ns.db.check = { creatures = 5 }
