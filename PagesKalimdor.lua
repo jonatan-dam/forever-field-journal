@@ -535,9 +535,15 @@ Pages.Add({
     },
     {
       id = "thebarrens-silithid-swarmer", title = "Silithid Swarmer",
-      npcs = { 3250, 3251, 3252, 3503 }, model = 3252,
+      npcs = { 3250, 3252, 3503 }, model = 3252,
       hint = "Far to the south, the plain has begun to blister, and the blisters have begun to hum.",
       note = "I put my ear to the mound, and something on the other side was doing the same.",
+    },
+    {
+      id = "thebarrens-silithid-grub", title = "Silithid Grub",
+      npcs = { 3251 }, model = 3251,
+      hint = "In the blistered south, the mounds have soft, pale tenants that have not grown their armour yet.",
+      note = "It was all mouth and no manners, and it was going to get bigger.",
     },
     {
       id = "thebarrens-witchwing-harpy", title = "Witchwing Harpy",
@@ -1847,9 +1853,15 @@ Pages.Add({
     },
     {
       id = "dustwallowmarsh-firemane-scalebane", title = "Firemane Scalebane",
-      npcs = { 4323, 4324, 4328, 4329, 4331, 4334 }, model = 4328,
+      npcs = { 4328, 4329, 4331, 4334 }, model = 4328,
       hint = "In the burnt south, the rocks steam when it rains, and something has laid its eggs among them.",
       note = "The guard was very large and breathed smoke, and I regret to say that he had not been smoking.",
+    },
+    {
+      id = "dustwallowmarsh-searing-whelp", title = "Searing Whelp",
+      npcs = { 4324, 4323 }, model = 4324,
+      hint = "Among the steaming rocks of the burnt south, the eggs have hatched, and the young are hungry and hot.",
+      note = "It was small enough to fit in a hat, and proved it by setting fire to mine.",
     },
     {
       id = "dustwallowmarsh-strashaz-naga", title = "Strashaz Naga",
@@ -2573,9 +2585,15 @@ Pages.Add({
     },
     {
       id = "felwood-jaedenar-cultist", title = "Jaedenar Cultist",
-      npcs = { 7112, 7113, 7114, 7115, 7118, 7120, 9862 }, model = 7112,
+      npcs = { 7112, 7113, 7114, 7115, 7118, 7120 }, model = 7112,
       hint = "In the western barrow, chanting comes up out of the ground, in shifts.",
       note = "They had a notice up with the hours of worship. Visitors were marked as offerings.",
+    },
+    {
+      id = "felwood-jaedenar-legionnaire", title = "Jaedenar Legionnaire",
+      npcs = { 9862 }, model = 9862,
+      hint = "In the western barrow, the cult has hired help from beyond, and the help stands at the door.",
+      note = "He was not a member, he said, only here on contract. I was in the small print.",
     },
     {
       id = "felwood-warpwood-treant", title = "Warpwood Treant",
@@ -2867,9 +2885,15 @@ Pages.Add({
     },
     {
       id = "winterspring-cobalt-dragonspawn", title = "Cobalt Dragonspawn",
-      npcs = { 7435, 7436, 7437, 10659, 10660, 10661 }, model = 10660,
+      npcs = { 7435, 7436, 7437 }, model = 7435,
       hint = "In a ravine in the middle of it all, the snow is blue, and it hums with something that is not the cold.",
       note = "He sniffed my pen, then my ink, and told me that there was no magic in my writing at all.",
+    },
+    {
+      id = "winterspring-cobalt-whelp", title = "Cobalt Whelp",
+      npcs = { 10659, 10660, 10661 }, model = 10659,
+      hint = "In the blue ravine, the small ones snap at loose magic the way kittens snap at moths.",
+      note = "It ate the light out of my lantern, and then looked hard at my candle.",
     },
     {
       id = "winterspring-suffering-highborne", title = "Suffering Highborne", glows = true,
@@ -2879,9 +2903,21 @@ Pages.Add({
     },
     {
       id = "winterspring-hederine-slayer", title = "Hederine Slayer",
-      npcs = { 7461, 7462, 7463 }, model = 7463,
+      npcs = { 7463 }, model = 7463,
       hint = "In the far southern gorge, the snow has melted, and what melted it is still there.",
       note = "He asked if I should like to sell my soul. I asked what they were going for.",
+    },
+    {
+      id = "winterspring-hederine-manastalker", title = "Hederine Manastalker",
+      npcs = { 7462 }, model = 7462,
+      hint = "In the far southern gorge, something on a lead sniffs out spells, and eats them.",
+      note = "It took no interest in me at all. I am told that is because I know no magic.",
+    },
+    {
+      id = "winterspring-hederine-initiate", title = "Hederine Initiate",
+      npcs = { 7461 }, model = 7461,
+      hint = "In the far southern gorge, the newest recruits are keen to prove themselves on whoever passes.",
+      note = "It had only just joined, and was eager to show me all it had learned. I did not stay for all of it.",
     },
     {
       id = "winterspring-frostmaul-giant", title = "Frostmaul Giant",

@@ -14,7 +14,7 @@ Drag the minimap button to move it. `/fj minimap` hides it.
 
 When a page fills in while the journal is closed, a slip of paper at the top of the screen says so for a few seconds. The tooltip of a creature that has a page says whether it is in your journal yet.
 
-- **Chapters:** 44 zones with 1072 pages in all: the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever. Dungeons have no pages yet.
+- **Chapters:** 44 zones with 1085 pages in all: the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever. Dungeons have no pages yet.
 - **Long chapters:** scroll the list, or click *More* below it.
 - **Critters, and many of the named elites and bosses** of the open world, stand among the other creatures of their zone.
 - **Rare creatures** have pages of their own, under a *Rare* heading at the end of their zone.

@@ -326,21 +326,27 @@ Pages.Add({
     },
     {
       id = "tirisfalglades-rattlecage-skeleton", title = "Rattlecage Skeleton",
-      npcs = { 1520, 1522, 1523, 1890 }, model = 1890,
+      npcs = { 1520, 1522, 1523, 1890, 260430, 260432 }, model = 1890,
       hint = "The battlefield was never cleared. On quiet evenings you can hear it getting dressed.",
       note = "I returned his arm. He used it to point at the gate.",
     },
     {
       id = "tirisfalglades-rotting-dead", title = "Rotting Dead",
-      npcs = { 1525, 1526, 1527, 1528, 1529 }, model = 1525,
+      npcs = { 1525, 1526, 1527, 1528, 1529, 1530 }, model = 1525,
       hint = "The farms around the old road are still being walked, though nothing has been planted in years.",
       note = "It fell apart during the interview. We agreed to finish some other day.",
     },
     {
       id = "tirisfalglades-wailing-ancestor", title = "Wailing Ancestor", glows = true,
-      npcs = { 1530, 1532, 1534 }, model = 1534,
+      npcs = { 1534 }, model = 1534,
       hint = "In the family plot by the northern manor, the family is at home.",
       note = "She wept for the whole hour. I said it was a lovely house, and that made it worse.",
+    },
+    {
+      id = "tirisfalglades-wandering-spirit", title = "Wandering Spirit", glows = true,
+      npcs = { 1532 }, model = 1532,
+      hint = "On a farm in the far east, a farmhand still walks the rows, and the rows go right through him.",
+      note = "I said good evening. He said it had not been one for a long time.",
     },
     {
       id = "tirisfalglades-rot-hide-gnoll", title = "Rot Hide Gnoll",
@@ -356,7 +362,7 @@ Pages.Add({
     },
     {
       id = "tirisfalglades-shadowvale-lurcher", title = "Shadowvale Lurcher",
-      npcs = { 260428, 260430, 260431, 260432 }, model = 260428,
+      npcs = { 260428, 260431 }, model = 260428,
       hint = "Past the last watchtower in the far west, somebody has moved into the valley and put out the lamps.",
       note = "We startled each other badly. I recovered first, and used the time to leave.",
     },
@@ -758,9 +764,15 @@ Pages.Add({
     },
     {
       id = "silverpineforest-ravenclaw-servant", title = "Ravenclaw Servant",
-      npcs = { 1865, 1866, 1868, 1869, 1973, 1974 }, model = 1868,
+      npcs = { 1866, 1868, 1974 }, model = 1868,
       hint = "Near the castle on the cliff, his lordship does not let his household retire.",
       note = "The footman took my coat, and my name, and went to announce me to an empty chair.",
+    },
+    {
+      id = "silverpineforest-ravenclaw-raider", title = "Ravenclaw Raider",
+      npcs = { 1865, 1869, 1973 }, model = 1865,
+      hint = "Here and there in the woods, his lordship's old soldiers keep watch. None of them has been relieved.",
+      note = "I asked one the way out. He pointed with his sword, and I took the hint instead.",
     },
     {
       id = "silverpineforest-lake-skulker", title = "Lake Skulker",
@@ -1570,9 +1582,27 @@ Pages.Add({
     },
     {
       id = "arathihighlands-cresting-exile", title = "Cresting Exile", glows = true,
-      npcs = { 2592, 2760, 2761, 2762 }, model = 2761,
-      hint = "Four rings of stone stand in the hills. Inside each one, a piece of the weather is serving its time.",
+      npcs = { 2761 }, model = 2761,
+      hint = "In the ring of stones to the north-east, a piece of the sea is serving its time.",
       note = "I asked what it had done. It showed me, and I am drying my notes by the fire.",
+    },
+    {
+      id = "arathihighlands-burning-exile", title = "Burning Exile", glows = true,
+      npcs = { 2760 }, model = 2760,
+      hint = "In the ring of stones to the north-west, a bonfire is serving its time.",
+      note = "I asked how long it had left. It flared up, and I took that to mean a long while.",
+    },
+    {
+      id = "arathihighlands-rumbling-exile", title = "Rumbling Exile", glows = true,
+      npcs = { 2592 }, model = 2592,
+      hint = "In the ring of stones south-west of the middle, a landslide is serving its time.",
+      note = "It did not move all afternoon. Then it did, and I moved faster.",
+    },
+    {
+      id = "arathihighlands-thundering-exile", title = "Thundering Exile", glows = true,
+      npcs = { 2762 }, model = 2762,
+      hint = "In the ring of stones at the heart of the highlands, a storm is serving its time.",
+      note = "My hair stood on end long before I saw it. My hat has not come down yet.",
     },
     {
       id = "arathihighlands-daggerspine-raider", title = "Daggerspine Raider",
@@ -2044,9 +2074,15 @@ Pages.Add({
     },
     {
       id = "swampofsorrows-green-wyrmkin", title = "Green Wyrmkin",
-      npcs = { 740, 741, 742, 743, 744, 745, 746 }, model = 742,
+      npcs = { 742, 743, 744, 745, 746 }, model = 742,
       hint = "Around the drowned temple, the guards yawn, and you would do well not to yawn back.",
       note = "It told me that I was asleep. I could not find a way to prove it wrong.",
+    },
+    {
+      id = "swampofsorrows-dreaming-whelp", title = "Dreaming Whelp",
+      npcs = { 741, 740 }, model = 741,
+      hint = "In the misty valley at the western edge, small green wings nap in the reeds. Tiptoe.",
+      note = "It sneezed in its sleep and singed my boots. I let it lie.",
     },
     {
       id = "swampofsorrows-swampwalker", title = "Swampwalker",
@@ -2152,9 +2188,15 @@ Pages.Add({
     },
     {
       id = "riverglades-cinderscale-whelp", title = "Cinderscale Whelp",
-      npcs = { 262473, 262477 }, model = 262473,
+      npcs = { 262473 }, model = 262473,
       hint = "In the south-west the soil is warm, and the farmers have given it back.",
       note = "It lit my pipe, my tobacco pouch, and my hopes of a quiet evening.",
+    },
+    {
+      id = "riverglades-cinderscale-warrior", title = "Cinderscale Warrior",
+      npcs = { 262477 }, model = 262477,
+      hint = "In the warm south-west, the little ones have a big brother, and he carries a blade.",
+      note = "He stood guard over the nest with great dignity, until one of the small ones bit his tail.",
     },
     {
       id = "riverglades-glade-viper", title = "Glade Viper",
@@ -2706,7 +2748,7 @@ Pages.Add({
     },
     {
       id = "westernplaguelands-rotting-ghoul", title = "Rotting Ghoul",
-      npcs = { 1791, 1793, 1794, 1795, 1796, 4474, 4475, 10801 }, model = 1793,
+      npcs = { 1791, 1793, 1794, 1795, 1796, 10801 }, model = 1793,
       hint = "In the blighted fields the crops were pulled up long ago. Now and then, something else comes up.",
       note = "He ate my glove, my other glove, and then looked at me as though it were I who had let him down.",
     },
@@ -2766,7 +2808,7 @@ Pages.Add({
     },
     {
       id = "westernplaguelands-fetid-zombie", title = "Fetid Zombie",
-      npcs = { 10580, 10698 }, model = 10580,
+      npcs = { 10580, 10698, 4474, 4475 }, model = 10580,
       hint = "East of the ruined market town, the late shift is very late.",
       note = "He apologised for the smell, I think. It was mostly vowels.",
     },
