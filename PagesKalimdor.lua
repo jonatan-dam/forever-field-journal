@@ -535,7 +535,7 @@ Pages.Add({
     },
     {
       id = "thebarrens-silithid-swarmer", title = "Silithid Swarmer",
-      npcs = { 3250, 3252, 3503 }, model = 3252,
+      npcs = { 3250, 3252 }, model = 3252,
       hint = "Far to the south, the plain has begun to blister, and the blisters have begun to hum.",
       note = "I put my ear to the mound, and something on the other side was doing the same.",
     },
@@ -1734,7 +1734,7 @@ Pages.Add({
     {
       id = "desolace-khan-hratha", title = "Khan Hratha",
       npcs = { 5402, 5600, 5601, 5602, 13740, 13741, 13742 }, model = 5402,
-      hint = "In the camps of the clans, the one with the best rug gives the orders.",
+      hint = "In the camps of the clans, and in the caves where the clans began, the one with the best rug gives the orders.",
       note = "He had me trot round the tent. I am told that I was nearly bought.",
     },
     {

@@ -547,6 +547,12 @@ Pages.Add({
       note = "It left a paw print on my tent. The tent is now on display, and I sleep elsewhere.",
     },
     {
+      id = "lochmodan-obsidian-golem", title = "Obsidian Golem",
+      npcs = { 4872 }, model = 4872,
+      hint = "At the southern edge of the land, by the old dig, something dark and polished minds the door.",
+      note = "I tapped it and it rang. Then something deeper inside it rang back.",
+    },
+    {
       id = "lochmodan-grizlak", title = "Grizlak", rare = true,
       npcs = { 1425 }, model = 1425,
       hint = "At the silver mine in the north-west, one little light moves as though it owns all the others.",
@@ -656,7 +662,7 @@ Pages.Add({
     },
     {
       id = "westfall-chicken", title = "Chicken",
-      npcs = { 620, 244949, 252357 }, model = 620,
+      npcs = { 620, 244949 }, model = 620,
       hint = "On any farm by the coast, something walks as if it had just been insulted.",
       note = "I clucked, to make friends. We have both agreed not to speak of it.",
     },
@@ -1617,7 +1623,7 @@ Pages.Add({
       note = "I asked the small ones what they were looking for. They said: a moment to sit down.",
     },
     {
-      id = "arathihighlands-thenan", title = "Thenan", glows = true,
+      id = "arathihighlands-thenan", title = "Thenan",
       npcs = { 2763 }, model = 2763,
       hint = "In the west, the stones of a circle have sent somebody out to walk.",
       note = "He stepped over me with great care. I felt every pound of the effort.",
@@ -1951,12 +1957,6 @@ Pages.Add({
       npcs = { 2723 }, model = 2723,
       hint = "At the northern dig there is a row of statues, and the dust lies thick on all of them but one.",
       note = "I asked it the time. It raised one arm, very slowly, and I saw that it was late.",
-    },
-    {
-      id = "badlands-obsidian-golem", title = "Obsidian Golem",
-      npcs = { 4872 }, model = 4872,
-      hint = "At the northern edge of the waste, by the old dig, something dark and polished minds the door.",
-      note = "I tapped it and it rang. Then something deeper inside it rang back.",
     },
     {
       id = "badlands-ambassador-infernus", title = "Ambassador Infernus", glows = true,
@@ -3186,9 +3186,21 @@ Pages.Add({
     },
     {
       id = "blastedlands-servant-of-razelikh", title = "Servant of Razelikh",
-      npcs = { 7668, 7669, 7670, 7671 }, model = 7668,
+      npcs = { 7668 }, model = 7668,
       hint = "By the rim of the crater a stone keeps its prisoner, and the prisoner keeps office hours.",
       note = "It asked for a sliver of my soul. I offered a library card, and it took that.",
+    },
+    {
+      id = "blastedlands-servant-of-grol", title = "Servant of Grol",
+      npcs = { 7669, 7671 }, model = 7669,
+      hint = "In the west of the blasted land, hired hands of a demon walk their master's errands, with something in their pockets.",
+      note = "He said his master would want to see me. I said I would wait for an appointment.",
+    },
+    {
+      id = "blastedlands-servant-of-allistarj", title = "Servant of Allistarj",
+      npcs = { 7670 }, model = 7670,
+      hint = "In the east of the blasted land, a hired hand of a demon guards a trinket that ought to be in pieces.",
+      note = "He grinned at me with both tusks, which was one tusk more than I found reassuring.",
     },
     {
       id = "blastedlands-doomguard-commander", title = "Doomguard Commander",
