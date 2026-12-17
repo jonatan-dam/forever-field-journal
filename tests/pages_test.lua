@@ -479,6 +479,7 @@ local IDS = {
   ["searinggorge-dark-iron-slaver"] = false,
   ["searinggorge-lava-spider"] = false,
   ["searinggorge-magma-elemental"] = false,
+  ["searinggorge-blazing-elemental"] = false,
   ["searinggorge-tempered-war-golem"] = false,
   ["searinggorge-incendosaur"] = false,
   ["searinggorge-twilight-cultist"] = false,

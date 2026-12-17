@@ -2,7 +2,7 @@
 
 A World of Warcraft: Forever addon (client 1.60.x, interface `16001`, game type `camelot`). It is a bestiary: each beast or creature has a page that starts as a dark silhouette with a cryptic hint about where it lives and a short in-world diary note, and fills in (3D model, time logged, zone) when the player targets the creature. One page can cover several NPC IDs that share a look. The user-facing description is in `README.md`.
 
-The journal has a chapter for each of 44 open-world zones, 1071 pages in all: in each chapter the common creatures (critters and named elites and bosses among them, last), then the rare ones. `Probe.lua` and `Model.lua` are from the test addon before it, and stay as tools for the *Open questions*.
+The journal has a chapter for each of 44 open-world zones, 1072 pages in all: in each chapter the common creatures (critters and named elites and bosses among them, last), then the rare ones. `Probe.lua` and `Model.lua` are from the test addon before it, and stay as tools for the *Open questions*.
 
 **Content rule:** never use "Pokémon", "PokéDex" or Blizzard artwork in names, text or the logo, and ship no game art in the addon. The journal's own wording and art only. Referring to the client's own textures by path at runtime (the TOC's `IconTexture`, creature-family icons in `Model.lua`) ships no art; keep doing that only where the user asked for it.
 

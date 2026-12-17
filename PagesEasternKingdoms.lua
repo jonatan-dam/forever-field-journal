@@ -2442,9 +2442,15 @@ Pages.Add({
     },
     {
       id = "searinggorge-magma-elemental", title = "Magma Elemental", glows = true,
-      npcs = { 5850, 5852, 5855 }, model = 5855,
-      hint = "On the sea of cinders, the bonfires get up and go for a stroll.",
+      npcs = { 5855 }, model = 5855,
+      hint = "Down in the gorge, a heap of slag has decided it is not done cooling, and walks.",
       note = "We warmed our hands at one another. I was the only one who needed a bandage.",
+    },
+    {
+      id = "searinggorge-blazing-elemental", title = "Blazing Elemental", glows = true,
+      npcs = { 5850, 5852 }, model = 5850,
+      hint = "On the sea of cinders, the bonfires get up and go for a stroll.",
+      note = "I tried to stamp one out. My boot is a sandal now.",
     },
     {
       id = "searinggorge-tempered-war-golem", title = "Tempered War Golem", glows = true,
