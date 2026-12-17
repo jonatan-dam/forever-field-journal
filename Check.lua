@@ -45,30 +45,76 @@ local function ReadID(model, method)
   return type(id) == "number" and id or 0
 end
 
--- The saved results: { time, creatures = { [npcID] = entry } }.
--- An entry has the model's `file` and `display` and how many `tries` it took;
--- without a file the model never came, and `error` says why if the client did.
--- `unsure` marks a file that was already there when the model was cleared: it
--- may be the creature before's.
+-- Distinct models kept for one creature, at most.
+local MAX_SEEN = 20
+
+-- The saved results: { time, creatures = { [npcID] = entry }, seen = { [npcID] = list } }.
+-- An entry is the last check's: the model's `file` and `display` and how many
+-- `tries` it took; without a file the model never came, and `error` says why
+-- if the client did. `unsure` marks a file that was already there when the
+-- model was cleared: it may be the creature before's.
+-- `seen` keeps every model a creature has come with, over all checks, as
+-- { file, display } pairs, because the client may give one creature another
+-- look each time, even another race. Only readable, sure files go in.
 local function Results()
   local saved = ns.db.check
   if type(saved) ~= "table" or type(saved.creatures) ~= "table" then
     saved = { creatures = {} }
     ns.db.check = saved
   end
+  if type(saved.seen) ~= "table" then
+    -- Results saved before the list existed are its first entries.
+    saved.seen = {}
+    for npcID, entry in pairs(saved.creatures) do
+      if type(npcID) == "number" and type(entry) == "table" and not entry.unsure
+          and type(entry.file) == "number" and type(entry.display) == "number" then
+        saved.seen[npcID] = { { file = entry.file, display = entry.display } }
+      end
+    end
+  end
   return saved
 end
 
+-- Adds a model to the ones a creature has come with, if it is new.
+local function Remember(npcID, entry)
+  if entry.unsure or type(entry.file) ~= "number" or type(entry.display) ~= "number" then return end
+  local seen = Results().seen
+  local list = seen[npcID]
+  if type(list) ~= "table" then
+    list = {}
+    seen[npcID] = list
+  end
+  for _, old in ipairs(list) do
+    if type(old) == "table" and old.file == entry.file and old.display == entry.display then return end
+  end
+  if #list < MAX_SEEN then list[#list + 1] = { file = entry.file, display = entry.display } end
+end
+
+-- How many different model files a creature has come with, over all checks.
+local function Shapes(npcID)
+  local list = Results().seen[npcID]
+  if type(list) ~= "table" then return 0 end
+  local files, count = {}, 0
+  for _, model in ipairs(list) do
+    if type(model) == "table" and type(model.file) == "number" and not files[model.file] then
+      files[model.file], count = true, count + 1
+    end
+  end
+  return count
+end
+
 -- How the pages of some chapters came out: creatures checked, creatures
--- without a model, pages whose creatures have different model files, and
--- creatures whose file is hidden or unsure, which prove nothing either way.
+-- without a model, pages whose creatures have different model files,
+-- creatures whose file is hidden or unsure, which prove nothing either way,
+-- and creatures that have come with more than one model file over all checks.
 function Check.Summary(chapters)
   local creatures = Results().creatures
-  local checked, missing, mixed, unclear = 0, 0, 0, 0
+  local checked, missing, mixed, unclear, varied = 0, 0, 0, 0, 0
   for _, chapter in ipairs(chapters) do
     for _, page in ipairs(chapter.pages) do
       local first, differ
       for _, npcID in ipairs(page.npcs) do
+        if Shapes(npcID) > 1 then varied = varied + 1 end
         local entry = creatures[npcID]
         if type(entry) == "table" then
           checked = checked + 1
@@ -86,7 +132,7 @@ function Check.Summary(chapters)
       if differ then mixed = mixed + 1 end
     end
   end
-  return checked, missing, mixed, unclear
+  return checked, missing, mixed, unclear, varied
 end
 
 ---------------------------------------------------------------------------
@@ -119,6 +165,7 @@ local function Finish(slot, entry)
     run.queue[#run.queue + 1] = { npcID = job.npcID, tries = entry.tries, after = run.clock + REST_SECONDS }
   else
     Results().creatures[job.npcID] = entry
+    Remember(job.npcID, entry)
     run.finished = run.finished + 1
   end
   Start(slot)
@@ -155,9 +202,10 @@ local function Stop()
 end
 
 local function Report(name, chapters)
-  local checked, missing, mixed, unclear = Check.Summary(chapters)
-  ns.Print(("%s: %d creatures checked, %d without a model, %d pages with different models%s. /reload saves it.")
-    :format(name, checked, missing, mixed, unclear > 0 and (", %d unclear"):format(unclear) or ""))
+  local checked, missing, mixed, unclear, varied = Check.Summary(chapters)
+  ns.Print(("%s: %d creatures checked, %d without a model, %d pages with different models%s%s. /reload saves it.")
+    :format(name, checked, missing, mixed, unclear > 0 and (", %d unclear"):format(unclear) or "",
+      varied > 0 and (", %d creatures with more than one model so far"):format(varied) or ""))
 end
 
 local function Update(elapsed)

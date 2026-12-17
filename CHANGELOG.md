@@ -9,6 +9,7 @@
 - More creatures fill in the page of their kind, such as the Decaying Horror on the Rotting Behemoth page.
 - Pages no longer mix creatures of different shapes. The Blazing and Inferno Elementals of Searing Gorge, the four exiles of Arathi, the whelps of Swamp of Sorrows, Dustwallow Marsh and Winterspring, the Hederine demons, the four Cauldron Lords, the Servants of Razelikh and others have pages of their own; some creatures moved to the page of their kind. Pages you filled in stay filled in; target the creature again to fill in its new page.
 - The hint on the Battleboar page in Mulgore points the right way.
+- For testing: `/fj check` keeps every model a creature has come with, so checking again shows which creatures take a different look each time.
 - If you have targeted any of these creatures before, target one again to fill in its page.
 
 ## 0.2.0-beta3

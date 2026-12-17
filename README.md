@@ -42,7 +42,7 @@ When a page fills in while the journal is closed, a slip of paper at the top of 
 | `/fj probe auto` | Turns automatic probing on or off (`/fj probe auto on`, `/fj probe auto off`): each new target is recorded. |
 | `/fj probe clear` | Deletes the recorded entries. The last 200 are kept otherwise. |
 | `/fj model [NPC ID]` | For testing. Opens the silhouette test for that creature, or for the last creature you probed. Drag a model to turn them all. Which model methods the game offers is saved too. |
-| `/fj check [zone]` | For testing. Checks that the game has a 3D model for every creature of a zone's chapter, and whether the creatures that share a page have the same shape. Without a zone it takes the one you are in; `/fj check all` takes every zone. A small window shows how far it is. Chat only gives the counts; which creatures they are is saved on `/reload`. Checking a zone again replaces its results. |
+| `/fj check [zone]` | For testing. Checks that the game has a 3D model for every creature of a zone's chapter, and whether the creatures that share a page have the same shape. Without a zone it takes the one you are in; `/fj check all` takes every zone. A small window shows how far it is. Chat only gives the counts; which creatures they are is saved on `/reload`. Checking a zone again replaces its results, but every model a creature has come with is kept, because the game may give one creature a different look each time. |
 | `/fj check stop` | Ends the check. What it found so far is kept. |
 | `/fj check clear` | Deletes the results. |
 

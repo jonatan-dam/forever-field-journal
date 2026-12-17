@@ -1490,6 +1490,20 @@ do
       "creature " .. npcID .. " is saved")
   end
 
+  -- Every model a creature comes with is kept, over all checks.
+  local other = shared.npcs[1]
+  check(#saved.seen[other] == 1 and saved.seen[other][1].file == 500 and saved.seen[other][1].display == 1000 + other,
+    "the model is kept")
+  world.files[other] = 502
+  m = slash("check Dun Morogh")
+  wait(60)
+  check(#saved.seen[other] == 2 and saved.seen[other][2].file == 502, "another model is added")
+  check(logged("1 creatures with more than one model so far", m), "and counted, got " .. since(m))
+  m = slash("check Dun Morogh")
+  wait(60)
+  check(#saved.seen[other] == 2, "a model seen before is not added again")
+  world.files[other] = nil
+
   -- Models that never come, but for one that comes late. Stopping keeps what
   -- was found, and an older result does not stay.
   world.slowModel = true
@@ -1544,6 +1558,9 @@ do
   m = slash("check Dun Morogh")
   wait(1)
   check(saved.creatures[creatures[1]].file == 777 and saved.creatures[creatures[1]].unsure, "a leftover file is marked")
+  for _, model in ipairs(saved.seen[creatures[1]]) do
+    check(model.file ~= 777, "and not kept among the creature's models")
+  end
   slash("check stop")
   check(logged("0 pages with different models, %d+ unclear", m), "and reported, got " .. since(m))
   world.slowModel, world.staleFile = false, false
@@ -1557,6 +1574,26 @@ do
   check(not window().shown and logged("stopped because of an error", m) and logged("text broke", m), "an error ends the check")
   text.SetText = nil
   reports[#reports], handlerErrors[#handlerErrors] = nil, nil
+
+  -- Results saved before the list of models existed start it, but for unsure
+  -- and hidden ones; a damaged list is replaced.
+  ns.db.check = { creatures = {
+    [creatures[1]] = { file = 600, display = 601 },
+    [creatures[2]] = { file = 602, display = 603, unsure = true },
+    [creatures[3]] = { file = "SECRET", display = "SECRET" },
+  } }
+  ns.Check.Summary({ chapter })
+  local seen = ns.db.check.seen
+  check(seen[creatures[1]] and seen[creatures[1]][1].file == 600 and seen[creatures[1]][1].display == 601,
+    "an older result starts the list")
+  check(seen[creatures[2]] == nil and seen[creatures[3]] == nil, "but not an unsure or hidden one")
+  seen[creatures[1]], seen[creatures[2]] = "x", { "y", { file = "z" } }
+  slash("check Dun Morogh")
+  wait(60)
+  check(type(seen[creatures[1]]) == "table" and #seen[creatures[1]] == 1 and seen[creatures[1]][1].file == 500,
+    "a damaged list is replaced")
+  check(#seen[creatures[2]] == 3 and type(seen[creatures[2]][3].file) == "number"
+    and ns.Check.Summary({ chapter }) == #creatures, "damaged models in a list are passed over")
 
   -- Damaged results are replaced, or left out of the counts.
   ns.db.check = { creatures = 5 }
@@ -1578,6 +1615,7 @@ do
     "a hidden ID is marked")
   check(not saved.creatures[creatures[1]].unsure and logged("pages with different models, %d+ unclear", m),
     "and counted as unclear, got " .. since(m))
+  check(#saved.seen[creatures[1]] == 1, "and not kept among the creature's models")
   model.GetModelFileID, model.GetDisplayInfo = nil, nil
   issecretvalue = oldCheck
 
