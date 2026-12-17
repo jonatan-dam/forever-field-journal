@@ -326,19 +326,19 @@ Pages.Add({
     },
     {
       id = "tirisfalglades-rattlecage-skeleton", title = "Rattlecage Skeleton",
-      npcs = { 1520, 1522, 1523, 1890, 260430, 260432 }, model = 1890,
+      npcs = { 1520, 1522, 1523, 1890, 260430, 260432, 1657 }, model = 1890,
       hint = "The battlefield was never cleared. On quiet evenings you can hear it getting dressed.",
       note = "I returned his arm. He used it to point at the gate.",
     },
     {
       id = "tirisfalglades-rotting-dead", title = "Rotting Dead",
-      npcs = { 1525, 1526, 1527, 1528, 1529, 1530 }, model = 1525,
+      npcs = { 1525, 1526, 1527, 1528, 1529, 1530, 1656 }, model = 1525,
       hint = "The farms around the old road are still being walked, though nothing has been planted in years.",
       note = "It fell apart during the interview. We agreed to finish some other day.",
     },
     {
       id = "tirisfalglades-wailing-ancestor", title = "Wailing Ancestor", glows = true,
-      npcs = { 1534 }, model = 1534,
+      npcs = { 1534, 1655 }, model = 1534,
       hint = "In the family plot by the northern manor, the family is at home.",
       note = "She wept for the whole hour. I said it was a lovely house, and that made it worse.",
     },
@@ -367,10 +367,10 @@ Pages.Add({
       note = "We startled each other badly. I recovered first, and used the time to leave.",
     },
     {
-      id = "tirisfalglades-the-agamands", title = "The Agamands",
-      npcs = { 1654, 1655, 1656, 1657 }, model = 1655,
-      hint = "At the mills in the north, the family still gathers every evening, though not for supper.",
-      note = "Four places were laid at the table. I was offered the fifth.",
+      id = "tirisfalglades-gregor-agamand", title = "Gregor Agamand",
+      npcs = { 1654 }, model = 1654,
+      hint = "At the mills in the north, one of the family still keeps the house, mostly with his teeth.",
+      note = "He asked who had let me in. I asked him the same, and neither of us had a good answer.",
     },
     {
       id = "tirisfalglades-maggot-eye", title = "Maggot Eye",
@@ -638,7 +638,7 @@ Pages.Add({
     },
     {
       id = "westfall-ghoul", title = "Ghoul",
-      npcs = { 846 }, model = 846,
+      npcs = { 846, 624, 625, 626 }, model = 846,
       hint = "In the graveyard by the western road, the gate squeaks because somebody is holding it open.",
       note = "He had a napkin. I do not know why that should be the worst part.",
     },
@@ -668,7 +668,7 @@ Pages.Add({
     },
     {
       id = "westfall-skeletal-miner", title = "Skeletal Miner",
-      npcs = { 623, 624, 625, 626 }, model = 623,
+      npcs = { 623 }, model = 623,
       hint = "Beneath the southern village there is a shaft where the shift never ended, though the workers did.",
       note = "He was still digging for gold. He showed me some ribs he had found. They were his.",
     },
@@ -2382,9 +2382,15 @@ Pages.Add({
     },
     {
       id = "thehinterlands-aerie-gryphon", title = "Aerie Gryphon",
-      npcs = { 271333, 271335, 272279, 272280, 272282 }, model = 271333,
+      npcs = { 271333, 272279, 272280, 272282 }, model = 271333,
       hint = "At the western peak, the dwarves have a stable with no floor.",
       note = "I offered it an apple. It looked at the apple, then at me, as one looks at a poor map.",
+    },
+    {
+      id = "thehinterlands-aerie-gryphon-hatchling", title = "Aerie Gryphon Hatchling",
+      npcs = { 271335 }, model = 271335,
+      hint = "At the western peak, the stable with no floor has a nursery, and the nursery has a temper.",
+      note = "It was all fluff and beak. It chose the beak for me.",
     },
     {
       id = "thehinterlands-gammerita", title = "Gammerita", family = "Turtle",
@@ -2831,10 +2837,28 @@ Pages.Add({
       note = "He had been in there since the harvest. I gave him the newspaper and closed the door.",
     },
     {
-      id = "westernplaguelands-cauldron-lord", title = "Cauldron Lord",
-      npcs = { 11075, 11076, 11077, 11078 }, model = 11075,
-      hint = "On four farms the pots are as big as barns, and each of them has a cook who hates company.",
+      id = "westernplaguelands-cauldron-lord-bilemaw", title = "Cauldron Lord Bilemaw",
+      npcs = { 11075 }, model = 11075,
+      hint = "On the westernmost of the plagued farms, a pot as big as a barn is stirred by a cook with far too many teeth.",
       note = "I asked what was in it. He asked what was in me, and took out a ladle.",
+    },
+    {
+      id = "westernplaguelands-cauldron-lord-malvinious", title = "Cauldron Lord Malvinious",
+      npcs = { 11077 }, model = 11077,
+      hint = "On the farm where the well still weeps, a cook made only of bones stirs a pot as big as a barn.",
+      note = "He has no stomach for his own cooking. He has no stomach at all.",
+    },
+    {
+      id = "westernplaguelands-cauldron-lord-razarch", title = "Cauldron Lord Razarch",
+      npcs = { 11076 }, model = 11076,
+      hint = "On the farm by the haunted house in the south, a cook mutters spells over a pot as big as a barn.",
+      note = "He added a pinch of something, and the pinch looked back at me.",
+    },
+    {
+      id = "westernplaguelands-cauldron-lord-soulwrath", title = "Cauldron Lord Soulwrath", glows = true,
+      npcs = { 11078 }, model = 11078,
+      hint = "On the easternmost of the plagued farms, the cook has no body left to feed, and stirs anyway.",
+      note = "He stirred with a hand I could see through. The soup was the more solid of the two.",
     },
     {
       id = "westernplaguelands-araj-the-summoner", title = "Araj the Summoner",
@@ -2952,7 +2976,7 @@ Pages.Add({
     },
     {
       id = "easternplaguelands-stitched-horror", title = "Stitched Horror",
-      npcs = { 8543, 8545 }, model = 8543,
+      npcs = { 8543, 8545, 12263 }, model = 8543,
       hint = "By the dead city's gate, the sentry was put together from three sentries.",
       note = "One hand waved at me. The other two did not approve.",
     },
@@ -3018,7 +3042,7 @@ Pages.Add({
     },
     {
       id = "easternplaguelands-ziggurat-protector", title = "Ziggurat Protector",
-      npcs = { 12262, 12263 }, model = 12262,
+      npcs = { 12262 }, model = 12262,
       hint = "Before the black pyramids of the north-west, nobody has slept, eaten or blinked since they were posted.",
       note = "I asked whether I could go in. Nobody had ever asked. We stood there for some time.",
     },

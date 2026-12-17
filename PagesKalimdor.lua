@@ -361,7 +361,7 @@ Pages.Add({
     },
     {
       id = "teldrassil-gnarlpine-furbolg", title = "Gnarlpine Furbolg",
-      npcs = { 1993, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2152, 7234, 7235, 7318 }, model = 2008,
+      npcs = { 1993, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2152, 7234, 7235 }, model = 2008,
       hint = "In three hollow villages below the boughs, the neighbours used to wave.",
       note = "He had been a good neighbour once. I found his old welcome mat under the skulls.",
     },
@@ -2597,9 +2597,15 @@ Pages.Add({
     },
     {
       id = "felwood-warpwood-treant", title = "Warpwood Treant",
-      npcs = { 7100, 7101, 7149 }, model = 7100,
+      npcs = { 7100, 7101 }, model = 7100,
       hint = "Trees with faces grow in the north, and they did not always have that expression.",
       note = "It wept sap, and struck me, and wept again. I could not find it in me to hold a grudge.",
+    },
+    {
+      id = "felwood-withered-protector", title = "Withered Protector",
+      npcs = { 7149 }, model = 7149,
+      hint = "In the north, one of the forest's old guardians still keeps its post, though the forest has gone bad around it.",
+      note = "It was older than my town, and angrier than my landlord.",
     },
     {
       id = "felwood-irontree-stomper", title = "Irontree Stomper",
