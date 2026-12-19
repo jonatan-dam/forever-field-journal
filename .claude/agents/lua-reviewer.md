@@ -37,7 +37,7 @@ Steps:
      - workflow changes keep the token read-only and the actions pinned, and put no untrusted `${{ }}` value inside `run:`.
    - **Content and license:** no "Pokémon", "PokéDex" or Blizzard artwork; data derived from Questie keeps its GPL attribution.
    - **Privacy:** no WTF account folder name or other personal detail in code, docs, tests or commit messages.
-   - **Correctness:** nil paths in event handlers (they run on every target change and must never error), the 200-entry cap, and stale state after `/reload`.
+   - **Correctness:** nil paths in event handlers (they run on every target change and must never error), the 1000-entry cap, and stale state after `/reload`.
 
 Report:
 

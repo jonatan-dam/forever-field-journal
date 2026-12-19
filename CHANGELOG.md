@@ -11,6 +11,7 @@
 - The hint on the Battleboar page in Mulgore points the right way.
 - If you have targeted any of these creatures before, target one again to fill in its page.
 - For testing: `/fj check` keeps every model a creature has come with, so checking again shows which creatures take a different look each time.
+- For testing: `/fj probe` keeps the last 1000 entries instead of 200, so a whole dungeon fits.
 
 ## 0.2.0-beta3
 

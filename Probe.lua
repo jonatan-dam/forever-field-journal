@@ -21,7 +21,7 @@ ns.Probe = Probe
 
 local SECRET, ERROR, MISSING, WITHHELD = "SECRET", "ERROR", "MISSING", "WITHHELD"
 Probe.SECRET, Probe.ERROR, Probe.MISSING, Probe.WITHHELD = SECRET, ERROR, MISSING, WITHHELD
-Probe.MAX_ENTRIES = 200
+Probe.MAX_ENTRIES = 1000
 
 ---------------------------------------------------------------------------
 -- Reading values safely

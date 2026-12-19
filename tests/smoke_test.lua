@@ -571,16 +571,16 @@ check(ns.db.probeAuto == false and logged('"maybe||x"', m), "a wrong auto option
 m = slash("probe nonsense")
 check(logged("unknown probe option", m), "unknown probe option")
 
-for i = 1, 205 do
+for i = 1, 1005 do
   clock = 2000 + i
   slash("probe")
 end
 list = ns.db.probe
-check(#list == 200, "at most 200 entries kept, got " .. #list)
-check(list[200].time == 2205 and list[1].time == 2006, "the newest entries are kept, newest last")
+check(#list == 1000, "at most 1000 entries kept, got " .. #list)
+check(list[1000].time == 3005 and list[1].time == 2006, "the newest entries are kept, newest last")
 
 m = slash("probe clear")
-check(#ns.db.probe == 0 and logged("cleared 200 probe entries", m), "/fj probe clear empties the list")
+check(#ns.db.probe == 0 and logged("cleared 1000 probe entries", m), "/fj probe clear empties the list")
 
 ---------------------------------------------------------------------------
 -- Model window

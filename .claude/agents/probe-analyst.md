@@ -11,7 +11,7 @@ You analyze the test results of the Forever Field Journal addon.
 
 The file defines the Lua table `ForeverFieldJournalDB`:
 
-- `probe`: a list of entries, oldest first (at most 200). Each entry has:
+- `probe`: a list of entries, oldest first (at most 1000). Each entry has:
   - `how`: `"manual"` (`/fj probe`) or `"auto"` (a target change with auto mode on);
   - target: `guid`, `kind` (`Creature`, `Vehicle`, `Pet`, `MALFORMED`...), `npcID` (parsed from a readable GUID), `name`, `creatureType`, `family`, `classification`, `level`, `identitySecret` (`C_Secrets.ShouldUnitIdentityBeSecret("target")`), `controlled` (`UnitPlayerControlled`), `isPlayer` (`UnitIsPlayer`, asked only when neither `controlled` nor the GUID proves a creature);
   - context: `mapID`, `mapName`, `zoneText`, `inCombat`, `inInstance`, `instanceType`, `time` (Unix seconds).
