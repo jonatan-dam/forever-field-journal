@@ -137,7 +137,7 @@ Pages.Add({
       id = "ruinsoflordaeron-lordaeron-captain", title = "Lordaeron Captain", rare = true,
       encounter = 3408,
       npcs = { 255699 }, model = 255699,
-      hint = "On the western side of the ruins, one soldier never heard that the war was lost.",
+      hint = "Now and then, somebody stands guard in the ruins. He never heard that the war was lost.",
       note = "He asked me for the password. It was the name of a king, and I got it right.",
     },
   },
@@ -425,17 +425,17 @@ Pages.Add({
 })
 
 Pages.Add({
-  title = "Excavation Site: Wetlands", continent = "Dungeons", instanceID = 2998,
+  title = "Excavation Site", continent = "Dungeons", instanceID = 2998,
   pages = {
     {
-      id = "excavationsitewetlands-saltspine", title = "Saltspine",
+      id = "excavationsite-saltspine", title = "Saltspine",
       encounter = 3480,
       npcs = { 260322 }, model = 260322,
       hint = "Below the old dig, in a marsh that time has mislaid, the whitest of the logs has teeth.",
       note = "I took it for driftwood. It took me for lunch. We were both a little wrong.",
     },
     {
-      id = "excavationsitewetlands-shadetooth", title = "Shadetooth",
+      id = "excavationsite-shadetooth", title = "Shadetooth",
       encounter = 3481,
       npcs = { 260325 }, model = 260325,
       hint = "In the lost thicket, the ferns whisper to each other. The violet one is giving the orders.",
@@ -443,14 +443,14 @@ Pages.Add({
     },
     {
       -- Only Alliance players on the quest for it may meet it.
-      id = "excavationsitewetlands-highland-horror", title = "Highland Horror",
+      id = "excavationsite-highland-horror", title = "Highland Horror",
       encounter = 3644,
       npcs = { 260808 }, model = 260808,
       hint = "North of the lost dig, among the oil, something has put down roots, and takes them along.",
       note = "I tied my horse to it. I am told that the horse is doing well, further north.",
     },
     {
-      id = "excavationsitewetlands-relic-guardian", title = "Relic Guardian", glows = true,
+      id = "excavationsite-relic-guardian", title = "Relic Guardian", glows = true,
       encounter = 3482,
       npcs = { 260326 }, model = 260326,
       hint = "At the last of the digging, a panel asks a question. A statue knows the answer.",
@@ -510,7 +510,7 @@ Pages.Add({
       id = "cityofdalaran-lyn-the-ignored", title = "Lyn the Ignored",
       encounter = 3310,
       npcs = { 247032 }, model = 247032,
-      hint = "Near the way in from the sewers, a square room holds a circle. The right book, read aloud, is an invitation.",
+      hint = "Somewhere in the wizards' city, a square room holds a circle. The right book, read aloud, is an invitation.",
       note = "Nobody remembered her, she said. I wrote down the name. She watched me spell it.",
     },
     {
@@ -624,15 +624,16 @@ Pages.Add({
       id = "scarletmonastery-interrogator-vishas", title = "Interrogator Vishas",
       encounter = 444,
       npcs = { 3983 }, model = 3983,
-      hint = "Past the graves of the red monastery, there is a cellar where everyone tells the truth in the end.",
+      hint = "Before the graves of the red monastery, there is a room where everyone tells the truth in the end.",
       note = "He asked if I was dead. I said no. He said that they all say that.",
     },
     {
       id = "scarletmonastery-bloodmage-thalnos", title = "Bloodmage Thalnos",
       encounter = { 445, 2779 },
       npcs = { 4543 }, model = 4543,
-      hint = "At the end of the red monks' graveyard, in the best tomb, somebody has not finished studying.",
+      hint = "Past the red monks' graves, in the best tomb, somebody has not finished studying.",
       note = "He complained that he had no rest. I offered him my pillow. He was quite rude about it.",
+      tale = "Thalnos asked for rest, and got it. I closed the tomb, and for once it stayed closed.",
     },
     {
       id = "scarletmonastery-houndmaster-loksey", title = "Houndmaster Loksey",
@@ -647,6 +648,7 @@ Pages.Add({
       npcs = { 6487 }, model = 6487,
       hint = "Behind the last shelves of the red monks' library, somebody objects to being interrupted.",
       note = "He asked for silence, and I fell silent. Then he set fire to the room, loudly.",
+      tale = "Behind Doan stood a locked box, and in it a red key. All that fire, for one small key.",
     },
     {
       id = "scarletmonastery-herod", title = "Herod",
@@ -788,7 +790,7 @@ Pages.Add({
       id = "kroldokstronghold-twilight-commander-zarmok", title = "Twilight Commander Zarmok",
       encounter = 3452,
       npcs = { 258972 }, model = 258972,
-      hint = "By the great gate in the ogres' fortress, an officer drills people who look forward to the end of the world.",
+      hint = "In a yard of the ogres' fortress, an officer drills people who look forward to the end of the world.",
       note = "He was running late, he told me, and so was the end of the world.",
     },
     {
@@ -868,7 +870,7 @@ Pages.Add({
       npcs = { 2748 }, model = 2748,
       hint = "In the deepest chamber of the vault, touch the altar. The statue has been listening.",
       note = "It asked who had woken the makers' house. All of us pointed at each other.",
-      tale = "Archaedas kept his post since before there were kings. The discs behind him still turn.",
+      tale = "Archaedas had kept his post since before any king. The discs behind him still turn.",
     },
   },
 })
@@ -1719,7 +1721,7 @@ Pages.Add({
       npcs = { 10440 }, model = 10440,
       hint = "In the last house on the dead side of the city, somebody waits with his horse saddled.",
       note = "We had forty-five minutes. I spent two of them looking at the horse.",
-      tale = "Rivendare fell, and a woman walked out of his house alive. We had been in time, for once.",
+      tale = "Rivendare fell, and the bells of the dead side stopped. His horse was still saddled.",
     },
     {
       -- He walks the streets only now and then.
@@ -1802,7 +1804,7 @@ Pages.Add({
       id = "shapersterrace-nanaya", title = "Nanaya", glows = true,
       encounter = 3502,
       npcs = { 261809 }, model = 261809,
-      hint = "At the pillar in the middle of the makers' garden, the panels have to agree to wake her.",
+      hint = "At the great pillar in the makers' garden, the panels have to agree to wake her.",
       note = "Each time that I knew what she was, a crystal lit, and she was something else.",
       tale = "When Nanaya fell, every crystal dimmed. The garden wrote it down. It is still writing.",
     },

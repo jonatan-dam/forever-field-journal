@@ -323,7 +323,7 @@ local function ChaptersNamed(name)
 end
 
 ns.AddCommand("check",
-  "/fj check [zone, all, stop or clear] - test that the creatures of a zone have models (default: the zone you are in)",
+  "/fj check [zone, dungeons, raids, all, stop or clear] - test that the creatures of a zone have models (default: the zone you are in)",
   function(rest)
     local word = rest:lower()
     if word == "stop" then
@@ -340,7 +340,7 @@ ns.AddCommand("check",
       return
     end
     if word == "all" then
-      Check.Start("every zone", ns.Pages.chapters)
+      Check.Start("every chapter", ns.Pages.chapters)
       return
     end
     local title, chapters

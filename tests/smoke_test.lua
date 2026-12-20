@@ -1776,7 +1776,7 @@ do
   for _, page in ipairs(ns.Pages.list) do all = all + #page.npcs end
   m = slash("check ALL")
   wait(300)
-  check(logged(("every zone: %d creatures checked, 0 without"):format(all), m), "all zones, got " .. since(m))
+  check(logged(("every chapter: %d creatures checked, 0 without"):format(all), m), "all zones, got " .. since(m))
   slash("check all")
   m = slash("check clear")
   check(ns.db.check == nil and not window().shown and logged("deleted", m), "/fj check clear")

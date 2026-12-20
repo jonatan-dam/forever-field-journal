@@ -1,9 +1,10 @@
 -- The journal's chapters of the raids. They work as those of the dungeons do: see
 -- PagesDungeons.lua. Every boss of a raid has a tale.
 --
--- The encounter, instance and NPC IDs were checked against the boss mod BigWigs
--- (its module for Forever) and ForeverDungeonJournal. None of them has been
--- seen in game here yet.
+-- The encounter and instance IDs come from the boss mod BigWigs (its module for
+-- Forever), the NPC IDs from there and from ForeverDungeonJournal. None of them
+-- has been seen in game here yet. Where the two name different creatures for one
+-- boss, the page has both, and shows the one ForeverDungeonJournal has a picture of.
 local _, ns = ...
 local Pages = ns.Pages
 
@@ -69,7 +70,7 @@ Pages.Add({
     {
       id = "barrowdeeps-sonya-darkhallow", title = "Sonya Darkhallow",
       encounter = 3490,
-      npcs = { 259912, 278397 }, model = 259912,
+      npcs = { 259912, 278397 }, model = 278397,
       hint = "Up the last stairs under the hill is a round room, where stone owls watch the visitors.",
       note = "Knives came from every side, and there was only her. I hid behind an owl. It told on me.",
       tale = "Darkhallow fell among her owls. Their eyes stayed lit for an hour, and then they closed.",
@@ -192,7 +193,7 @@ Pages.Add({
       -- shows the second.
       id = "hyjalsummit-the-wild-king", title = "The Wild King",
       encounter = 3349,
-      npcs = { 250079, 256409 }, model = 250079,
+      npcs = { 250079, 256409 }, model = 256409,
       hint = "At the very end of the great tree's roots, somebody has been given a crown.",
       note = "Everything in the forest bowed when he stood up. I am sorry to say that I did as well.",
       tale = "The crown of the Wild King took root where it fell. Please, leave it where it is.",

@@ -10,7 +10,7 @@
 - Pages no longer mix creatures of different shapes. The Blazing and Inferno Elementals of Searing Gorge, the four exiles of Arathi, the whelps of Swamp of Sorrows, Dustwallow Marsh and Winterspring, the Hederine demons, the four Cauldron Lords, the Servants of Razelikh and others have pages of their own; some creatures moved to the page of their kind. Pages you filled in stay filled in; target the creature again to fill in its new page.
 - The hint on the Battleboar page in Mulgore points the right way.
 - If you have targeted any of these creatures before, target one again to fill in its page.
-- Chapters for 28 dungeons and the 3 raids (Barrow Deeps, Hyjal Summit and Onyxia's Lair), with 251 pages, one for each boss fight, which makes 1343 pages in all. Win the fight to fill in its page. In dungeons the game hides from addons who a creature is, so the other creatures there have no pages.
+- Chapters for 28 dungeons and the 3 raids (Barrow Deeps, Hyjal Summit and Onyxia's Lair), with 251 pages, one for each boss fight that the game is known to report, which makes 1343 pages in all. Win the fight to fill in its page. In dungeons the game hides from addons who a creature is, so the other creatures there have no pages.
 - Great bosses: every raid boss, and the final boss of each dungeon, has a few more words on its page, which show once you have beaten it. The notice for such a page is grander, stays longer and makes a sound.
 - The Highland Horror has a page in its dungeon, the Excavation Site, instead of standing on a page in the Wetlands.
 - For testing: `/fj check dungeons` and `/fj check raids` check all the chapters of a group.
