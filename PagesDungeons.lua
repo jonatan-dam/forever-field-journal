@@ -46,7 +46,9 @@ Pages.Add({
       note = "I was offered something warm. The cup is now part of the table.",
     },
     {
-      -- Watchman Doomgrip, who comes when the last coffer is opened.
+      -- Watchman Doomgrip, who comes when the last coffer is opened. The ID is from
+      -- the user's own run (2026-12-20), and so is which fight it was:
+      -- ForeverDungeonJournal's list lacks it.
       id = "blackrockdepths-the-vault", title = "The Vault", encounter = 2791,
       npcs = { 9476 }, model = 9476,
       hint = "Twelve locked boxes stand in the dark. Open the last, and you were never alone.",
