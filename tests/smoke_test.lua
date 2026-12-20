@@ -1131,6 +1131,17 @@ do
     check(filled(AKUMAI) and filled(AKUMAI).npcID == 4829, "fight " .. encounterID .. " fills in its page")
   end
 
+  -- An ID that no list has: the name finds the page. A hidden name finds nothing.
+  local EMPEROR, SNEED = "blackrockdepths-emperor-dagran-thaurissan", "thedeadmines-sneed"
+  fire("ENCOUNTER_END", 2790, "Emperor Dagran Thaurissan", 1, 5, 1)
+  check(filled(EMPEROR), "the Emperor's fight fills in his page by the ID the game gave")
+  fire("ENCOUNTER_END", 99998, HIDDEN, 1, 5, 1)
+  fire("ENCOUNTER_END", 99998, nil, 1, 5, 1)
+  fire("ENCOUNTER_END", 99998, "Sneed", 1, 5, 0)
+  check(locked(SNEED), "an unknown fight with no name, or a lost one, fills in nothing")
+  fire("ENCOUNTER_END", 99998, "Sneed", 1, 5, 1)
+  check(filled(SNEED) and filled(SNEED).npcID == 643, "an unknown ID is looked up by the fight's name")
+
   -- A great boss has a tale. A locked page only says that there is one.
   player.instanceType, player.instanceID, player.mapName = "raid", 3052, "Barrow Deeps"
   check(reopen(nil) == "Barrow Deeps", "in a raid it opens there")
@@ -1143,7 +1154,7 @@ do
   ns.Journal.Select(ns.Pages.byID[RING].index)
   check(journal.tale.text == "", "other pages have none")
 
-  for _, id in ipairs({ GERSTAHN, RING, AKUMAI, CHILLHOWL }) do ns.db.pages[id], ns.charDb.pages[id] = nil, nil end
+  for _, id in ipairs({ GERSTAHN, RING, AKUMAI, CHILLHOWL, EMPEROR, SNEED }) do ns.db.pages[id], ns.charDb.pages[id] = nil, nil end
   player.inInstance, player.instanceType, player.instanceID = false, "none", nil
   player.mapName, player.mapID = "Dun Morogh", 1429
   target = boar()
@@ -1361,7 +1372,7 @@ end
 local zone = { title = "Zone", continent = "Continent", mapID = 1, first = 1, pages = many }
 for i, p in ipairs(many) do p.chapter, p.rare = zone, i > 10 or nil end
 local ns3 = setmetatable({ Pages = { list = many, chapters = { zone }, byNpc = {}, byID = {}, byMap = {}, byInstance = {},
-  byEncounter = {} } },
+  byEncounter = {}, byFightName = {} } },
   { __index = ns })
 assert(loadfile("Log.lua"))(ADDON, setmetatable({ OnEvent = function() end }, {
   __index = ns3, __newindex = function(_, key, value) rawset(ns3, key, value) end }))

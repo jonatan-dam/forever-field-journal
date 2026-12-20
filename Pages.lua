@@ -49,10 +49,10 @@ ns.Pages = Pages
 
 -- Filled by Pages.Add: the chapters and all the pages in order, and the page of
 -- a creature, the page with an ID, the chapter of a map or a dungeon, and the
--- page of a boss fight.
+-- page of a boss fight, by its encounter ID and by its title in lowercase.
 Pages.chapters, Pages.list = {}, {}
 Pages.byNpc, Pages.byID, Pages.byMap = {}, {}, {}
-Pages.byInstance, Pages.byEncounter = {}, {}
+Pages.byInstance, Pages.byEncounter, Pages.byFightName = {}, {}, {}
 
 -- Adds a chapter after the others. A mistake in the data is an error here, so
 -- the tests find it.
@@ -73,6 +73,11 @@ function Pages.Add(chapter)
     for _, encounterID in ipairs(fights) do
       assert(not Pages.byEncounter[encounterID], "boss fight on two pages: " .. encounterID)
       Pages.byEncounter[encounterID] = page
+    end
+    if page.encounter then
+      local name = page.title:lower()
+      assert(not Pages.byFightName[name], "two boss fights called " .. name)
+      Pages.byFightName[name] = page
     end
     for _, npcID in ipairs(page.npcs) do
       assert(not Pages.byNpc[npcID], "creature on two pages: " .. npcID)

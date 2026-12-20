@@ -1218,7 +1218,10 @@ Pages.Add({
       note = "The door before me was shut, and so, by then, was the one behind.",
     },
     {
-      id = "blackrockdepths-emperor-dagran-thaurissan", title = "Emperor Dagran Thaurissan", encounter = 245,
+      -- 2790 is what the user's won fight gave (2026-12-20, with Princess Moira
+      -- spared); the lists have only 245.
+      id = "blackrockdepths-emperor-dagran-thaurissan", title = "Emperor Dagran Thaurissan",
+      encounter = { 245, 2790 },
       npcs = { 9019 }, model = 9019,
       hint = "At the very bottom of the mountain stands a throne, and it is taken.",
       note = "I bowed as low as I could, and was still looked down on.",
