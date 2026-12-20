@@ -511,7 +511,7 @@ Pages.Add({
       encounter = 3310,
       npcs = { 247032 }, model = 247032,
       hint = "Somewhere in the wizards' city, a square room holds a circle. The right book, read aloud, is an invitation.",
-      note = "Nobody remembered her, she said. I wrote down the name. She watched me spell it.",
+      note = "Nobody remembered him, he said. I wrote down the name. He watched me spell it.",
     },
     {
       id = "cityofdalaran-shade-of-the-archmage", title = "Shade of the Archmage", glows = true,
@@ -1817,7 +1817,7 @@ Pages.Add({
       encounter = 3504,
       npcs = { 261993 }, model = 261993,
       hint = "Now and then the makers' garden has a ruler. Nobody has said where it holds court, so keep looking.",
-      note = "I bowed, to be on the safe side. It did not seem to know what that was for.",
+      note = "I bowed, and it beat its chest. I beat mine. Only one of us had the chest for it.",
     },
   },
 })
