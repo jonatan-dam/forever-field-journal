@@ -74,11 +74,16 @@ local function CreateWindow()
   box:SetWidth(WIDTH - 72)
   box:SetScript("OnTextChanged", OnTextChanged)
   box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+  -- A click would put the cursor there and leave nothing selected to copy.
+  box:SetScript("OnMouseUp", function(self) self:HighlightText() end)
   box:SetScript("OnEscapePressed", function() f:Hide() end)
   scroll:SetScrollChild(box)
   -- A click below the last line counts too.
   scroll:EnableMouse(true)
-  scroll:SetScript("OnMouseDown", function() box:SetFocus() end)
+  scroll:SetScript("OnMouseUp", function()
+    box:SetFocus()
+    box:HighlightText()
+  end)
   f.box = box
   f:SetScript("OnHide", function() box:ClearFocus() end)
   -- Last, so a window that failed halfway is not listed twice when the next

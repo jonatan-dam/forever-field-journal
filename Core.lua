@@ -57,6 +57,17 @@ function ns.IsPlainText(text)
   return text ~= "" and not text:find("[%z\1-\31\127|]")
 end
 
+-- Text in lowercase, to compare names. The game's own lower() knows only the
+-- letters of English, so the capitals of Western European languages and of
+-- Russian are turned here, byte by byte in UTF-8.
+function ns.Lower(text)
+  text = text:lower()
+  text = text:gsub("\195([\128-\150\152-\158])", function(c) return "\195" .. string.char(c:byte() + 32) end)
+  text = text:gsub("\208([\144-\159])", function(c) return "\208" .. string.char(c:byte() + 32) end)
+  text = text:gsub("\208([\160-\175])", function(c) return "\209" .. string.char(c:byte() - 32) end)
+  return (text:gsub("\208\129", "\209\145"))
+end
+
 function ns.Color(hex, text)
   return "|cff" .. hex .. text .. "|r"
 end

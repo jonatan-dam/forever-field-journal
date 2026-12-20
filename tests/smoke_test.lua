@@ -134,9 +134,14 @@ function Mock:SetFocus()
 end
 function Mock:ClearFocus()
   assert(self.kind == "EditBox", "ClearFocus is for edit boxes")
-  if focused == self then focused = nil end
+  if focused == self then
+    focused = nil
+    self:Fire("OnEditFocusLost")
+  end
 end
-function Mock:HighlightText() self.selected = self.text end
+function Mock:HighlightText(first, last)
+  if first == 0 and last == 0 then self.selected = nil else self.selected = self.text end
+end
 -- The player types over what is in the box.
 function Mock:Type(text)
   assert(focused == self, "the box has no focus")
@@ -1133,6 +1138,17 @@ do
   check(box.text == " LEOPARD " and box.selected == box.text and found():find("Snow Leopard"), "the last search is still there")
   box:Type("small crag")
   check(found() == "Creatures, Crag Boar", "it finds a page by the name of a kind met, got " .. found())
+  ns.db.pages[BOAR].met = { [1689] = { name = "НАРЁ Écaille" } }
+  box:Type("нарё é")
+  check(found() == "Creatures, Crag Boar", "in capitals of other alphabets too, got " .. found())
+  rows[2]:Fire("OnClick")
+  check(journal.lit.creature == 1689 and box.selected == nil, "and shows that kind")
+  ns.db.pages[BOAR].met[1125] = {}
+  ns.Journal.OnNewKind(ns.Pages.byID["dunmorogh-wendigo"], 1135)
+  journal.kindAfter:Fire("OnClick")
+  check(journal.lit.creature == 708, "kinds met later do not change which one is on show")
+  ns.db.pages[BOAR].met = nil
+  box:SetFocus()
   box:Type("rabbit")
   check(found() == "" and journal.nothing.text:find("Nothing found") and journal.count.text == "0 found"
     and not journal.nothing.text:lower():find("rabbit"), "a creature not met yet is not found")
@@ -1307,6 +1323,9 @@ do
     and list:find("^Forever Field Journal, 1.2.3, enUS\n"), "/fj fights shows a box to copy from, got " .. list)
   copy.box:Type("x")
   check(copy.box.text == list and copy.box.selected == list, "typing in it changes nothing")
+  copy.box.selected = nil
+  copy.box:Fire("OnMouseUp")
+  check(copy.box.selected == list, "a click keeps it all selected")
   copy.box:Fire("OnEscapePressed")
   check(not copy.shown and focused == nil, "Esc closes it")
   do
@@ -1767,6 +1786,14 @@ do
   page:Show()
   check(#page.checks == 3 and page.checks[1].checked and page.checks[2].checked and page.checks[3].checked
     and page.size.text == "Size of the journal: 100%", "everything is on at first")
+  ns.db.windowSize = 72.5
+  page:Hide()
+  page:Show()
+  check(page.size.text:find("72%%"), "a damaged size is shown whole")
+  ns.db.windowSize = 0 / 0
+  page:Hide()
+  page:Show()
+  check(page.size.text:find("100%%") and ns.db.windowSize == 100, "or reset")
   for i, key in ipairs({ "minimapHidden", "noticeHidden", "tooltipHidden" }) do
     page.checks[i].checked = false
     page.checks[i]:Fire("OnClick")

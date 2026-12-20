@@ -39,7 +39,7 @@ local Call = ns.Model.Call
 local frame
 local scope = "character" -- the journal on show, one of Log.SCOPES
 local selected = 1     -- the page on show, as its index in Pages.list
-local kind = 1         -- the kind on show, of those met on the page
+local kind             -- the NPC ID of the kind on show, or nil for the first one met
 local mode = "chapter" -- what the left page lists: "chapter", "contents" or "search"
 local query = ""       -- what is searched for, trimmed and in lowercase
 local results          -- the list found for it, until something changes
@@ -245,12 +245,15 @@ local function ChapterItems(chapter)
   return items
 end
 
+local function IsFound(name) return ns.Lower(name):find(query, 1, true) ~= nil end
+
 -- Whether a filled-in page is the one searched for: by its title, or by the
--- name of a kind met on it, which is in the client's own language.
+-- name of a kind met on it, which is in the client's own language. Then the
+-- kind's NPC ID is the second value, so the page can show it.
 local function Matches(page)
-  if page.title:lower():find(query, 1, true) then return true end
+  if IsFound(page.title) then return true end
   for _, met in ipairs(ns.Log.Kinds(scope, page)) do
-    if met.name and met.name:lower():find(query, 1, true) then return true end
+    if met.name and IsFound(met.name) then return true, met.npcID end
   end
   return false
 end
@@ -259,7 +262,7 @@ end
 -- their name. A locked page is never found, as that would give its name away.
 local function SearchItems()
   if results then return results end
-  results = { found = 0 }
+  results = { found = 0, kinds = {} } -- kinds[page]: the kind it was found by
   if query == "" then return results end
   local function Add(heading, list, Found)
     local first = true
@@ -272,8 +275,13 @@ local function SearchItems()
       end
     end
   end
-  Add("Chapters", ns.Pages.chapters, function(chapter) return chapter.title:lower():find(query, 1, true) end)
-  Add("Creatures", ns.Pages.list, function(page) return ns.Log.Entry(scope, page) and Matches(page) end)
+  Add("Chapters", ns.Pages.chapters, function(chapter) return IsFound(chapter.title) end)
+  Add("Creatures", ns.Pages.list, function(page)
+    if not ns.Log.Entry(scope, page) then return false end
+    local found, npcID = Matches(page)
+    results.kinds[page] = npcID
+    return found
+  end)
   return results
 end
 
@@ -350,18 +358,26 @@ local function RefreshList()
   end
 end
 
+-- The kinds met on the page on show, and the place of the one on show.
+local function KindsOnShow()
+  local kinds = ns.Log.Kinds(scope, ns.Pages.list[selected])
+  for i, met in ipairs(kinds) do
+    if met.npcID == kind then return kinds, i end
+  end
+  return kinds, 1
+end
+
 local function RefreshPage()
   local page = ns.Pages.list[selected]
   local entry = ns.Log.Entry(scope, page)
   -- A boss fight has no kinds: the name saved for it is the fight's, not a
   -- creature's. Nor has a page whose creature has moved to another one.
-  local kinds = ns.Log.Kinds(scope, page)
-  kind = math.max(1, math.min(kind, #kinds))
-  local met = kinds[kind]
+  local kinds, place = KindsOnShow()
+  local met = kinds[place]
   frame.pageTitle:SetText(entry and page.title or "???")
   if entry then
     local other = met and (#kinds > 1 or met.name ~= page.title) and met.name
-    frame.kind:SetText(other and (kind == 1 and "First met: " or "Also met: ") .. other or "")
+    frame.kind:SetText(other and (place == 1 and "First met: " or "Also met: ") .. other or "")
     frame.logged:SetText(LoggedLine(met or entry))
   else
     frame.kind:SetText(page.tale and "A great foe. Beat it, and there is more to read here." or "")
@@ -376,6 +392,7 @@ local function RefreshPage()
   end
   frame.zone:SetText(page.chapter.title .. (page.rare and ", rare" or "")
     .. (met and page.kinds > 1 and (", %d of %d kinds met"):format(#kinds, page.kinds) or ""))
+  frame.kind:SetWidth(#kinds > 1 and RIGHT_W - 56 or RIGHT_W) -- clear of the arrows
   frame.kindBefore:SetShown(#kinds > 1)
   frame.kindAfter:SetShown(#kinds > 1)
   frame.hint:SetText(page.hint)
@@ -422,7 +439,7 @@ end
 -- Picks a page: the first kind met on it shows.
 local function Pick(index)
   selected = math.max(1, math.min(index, #ns.Pages.list))
-  kind = 1
+  kind = nil
   lastRead[ns.Pages.list[selected].chapter] = selected
 end
 
@@ -462,15 +479,15 @@ end
 
 -- Turns to the kind so many places on, of those met on the page.
 local function TurnKind(step)
-  local count = #ns.Log.Kinds(scope, ns.Pages.list[selected])
-  if count == 0 then return end
-  kind = (kind - 1 + step) % count + 1
+  local kinds, place = KindsOnShow()
+  if #kinds == 0 then return end
+  kind = kinds[(place - 1 + step) % #kinds + 1].npcID
   RefreshPage()
 end
 
 -- Shows the account's journal or the character's, at the same page.
 function Journal.ShowTab(newScope)
-  scope, kind = newScope, 1
+  scope, kind = newScope, nil
   if frame and frame:IsShown() then Refresh() end
 end
 
@@ -558,6 +575,7 @@ local function OnRowClick(self)
   elseif mode == "search" then
     frame.searchBox:ClearFocus()
     Pick(self.item.index)
+    kind = SearchItems().kinds[self.item]
   else
     GoTo(self.item.index)
   end
@@ -620,13 +638,15 @@ local function CreateSearch(f)
   box:SetSize(LEFT_W - 2 * INDENT - 70, 24)
   box:SetPoint("LEFT", f, "TOPLEFT", LEFT_X + INDENT, -107)
   box:SetScript("OnTextChanged", function(self)
-    local text = (self:GetText() or ""):lower():match("^%s*(.-)%s*$")
+    local text = ns.Lower(self:GetText() or ""):match("^%s*(.-)%s*$")
     if text == query then return end
     query, results, offset = text, nil, 0
     if mode == "search" then RefreshList() end
   end)
+  box:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
   box:SetScript("OnEscapePressed", box.ClearFocus)
   box:SetScript("OnEnterPressed", box.ClearFocus)
+  Art(box, "BACKGROUND", "Fade", INK, 0.12):SetAllPoints(box) -- where to click to type again
   box:Hide()
   f.searchBox = box
   f.nothing = Ink(f, "GameFontNormal", FADED)
@@ -744,17 +764,24 @@ end
 -- The size in percent, from the smallest to the largest allowed.
 Journal.MIN_SIZE, Journal.MAX_SIZE = 60, 130
 
--- Puts the window where the player left it, in the size chosen. Damaged values
--- are reset; "not (a and b)" also catches NaN.
+-- The size in percent, a whole number. A damaged one is reset; "not (a and b)"
+-- also catches NaN.
+function Journal.Size()
+  local db = ns.db
+  if not (db.windowSize >= Journal.MIN_SIZE and db.windowSize <= Journal.MAX_SIZE) then
+    db.windowSize = ns.DEFAULTS.windowSize
+  end
+  return math.floor(db.windowSize)
+end
+
+-- Puts the window where the player left it, in the size chosen. A damaged
+-- place is reset.
 local function Place(f)
   local db, defaults = ns.db, ns.DEFAULTS
-  if not (db.windowSize >= Journal.MIN_SIZE and db.windowSize <= Journal.MAX_SIZE) then
-    db.windowSize = defaults.windowSize
-  end
   if not (math.abs(db.windowX) < 10000 and math.abs(db.windowY) < 10000) then
     db.windowX, db.windowY = defaults.windowX, defaults.windowY
   end
-  local scale = db.windowSize / 100
+  local scale = Journal.Size() / 100
   f:SetScale(scale)
   f:ClearAllPoints()
   -- The place is saved in the screen's units, and SetPoint takes the window's.
@@ -881,9 +908,7 @@ function Journal.OnNewKind(page, npcID)
   results = nil
   if not Journal.IsOpen() then return end
   if ns.Pages.list[selected] == page then
-    for i, met in ipairs(ns.Log.Kinds(scope, page)) do
-      if met.npcID == npcID then kind = i end
-    end
+    if ns.Log.Kind(scope, page, npcID) then kind = npcID end
     RefreshPage()
   end
   if mode == "search" then RefreshList() end

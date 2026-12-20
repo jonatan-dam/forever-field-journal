@@ -1,6 +1,7 @@
 -- A line on the tooltip of a creature that has a page: whether it, or its kind
--- among those that share the page, is in the journal yet. It never names the page or its hint, so a locked page gives
--- nothing away. /fj tooltip turns it off or on again.
+-- among those that share the page, is in the journal yet. It never names the
+-- page or its hint, so a locked page gives nothing away. /fj tooltip turns it
+-- off or on again.
 --
 -- It only tells: pointing at a creature does not fill in its page. When the
 -- game hides who the creature is, there is no line.
@@ -66,9 +67,10 @@ local function AddLine(tooltip, data)
   line = label and { page = page, npcID = npcID, text = text, label = label } or nil
 end
 
--- A page was filled in, or a kind on it met, just now. The creature was most likely clicked, so its
--- tooltip is still up: the line is put right. Only while the font string still
--- holds the line, because the game may have built the tooltip again.
+-- A page was filled in, or a kind on it met, just now. The creature was most
+-- likely clicked, so its tooltip is still up: the line is put right. Only while
+-- the font string still holds the line, because the game may have built the
+-- tooltip again.
 function Tooltip.OnNewPage(page)
   if not marked or not line or line.page ~= page then return end
   if Read(line.label.GetText, line.label) ~= line.text then return end

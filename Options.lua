@@ -40,7 +40,7 @@ end
 -- Shows the settings as they are now: a command may have changed them.
 local function Refresh()
   for _, check in ipairs(panel.checks) do check:SetChecked(not ns.db[check.hidden]) end
-  panel.size:SetText(("Size of the journal: %d%%"):format(ns.db.windowSize))
+  panel.size:SetText(("Size of the journal: %d%%"):format(ns.Journal.Size()))
 end
 
 local function CreateCheck(info, y)
@@ -58,7 +58,7 @@ local function CreateCheck(info, y)
 end
 
 local function Resize(step)
-  ns.Journal.SetSize(ns.db.windowSize + step)
+  ns.Journal.SetSize(ns.Journal.Size() + step)
   Refresh()
 end
 
