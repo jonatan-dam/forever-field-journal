@@ -1298,7 +1298,7 @@ Pages.Add({
     },
     {
       id = "wetlands-fen-creeper", title = "Fen Creeper",
-      npcs = { 1039, 1040, 1041, 260808 }, model = 1040,
+      npcs = { 1039, 1040, 1041 }, model = 1040,
       hint = "In the drowned meadows, a heap of weeds is sometimes only waiting for company.",
       note = "It had a bird's nest on one shoulder, and was walking very carefully on that side.",
     },

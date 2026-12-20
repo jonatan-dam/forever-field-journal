@@ -15,6 +15,7 @@ PagesEasternKingdoms.lua
 PagesKalimdor.lua
 PagesAcrossTheSea.lua
 PagesDungeons.lua
+PagesRaids.lua
 Probe.lua
 Model.lua
 Log.lua

@@ -8,7 +8,7 @@ end
 local Pages = ns.Pages
 
 local PLACE_WORDS = { snow = true, winter = true, ice = true, black = true,
-  the = true }
+  the = true, ["and"] = true }
 
 local failures, checks = 0, 0
 local function check(cond, msg)
@@ -30,7 +30,11 @@ for _, page in ipairs(Pages.list) do
   for _, field in ipairs({ "title", "hint", "note" }) do
     check(plain(page[field]), id .. ": " .. field .. " is plain text")
   end
-  check(#page.hint <= 120 and #page.note <= 120, id .. ": the hint and note fit on the page")
+  local longest = page.tale and 90 or 120 -- a tale needs room below them
+  check(#page.hint <= longest and #page.note <= longest, id .. ": the hint and note fit on the page ("
+    .. #page.hint .. ", " .. #page.note .. ")")
+  check(page.tale == nil or plain(page.tale) and #page.tale <= 90 and page.encounter,
+    id .. ": a tale is plain text, fits on the page, and belongs to a boss fight (" .. #(page.tale or "") .. ")")
   check(page.family == nil or plain(page.family), id .. ": family is plain text or absent")
   check(page.glows == nil or page.glows == true, id .. ": glows is true or absent")
   check(Pages.byID[page.id] == page, id .. ": found by its ID")
@@ -67,7 +71,7 @@ local index, continents, last = 0, {}, nil
 for _, chapter in ipairs(Pages.chapters) do
   local title = tostring(chapter.title)
   check(plain(chapter.title) and plain(chapter.continent), title .. ": title and continent are plain text")
-  if chapter.continent == "Dungeons" then
+  if chapter.continent == "Dungeons" or chapter.continent == "Raids" then
     check(type(chapter.instanceID) == "number" and Pages.byInstance[chapter.instanceID] == chapter
       and chapter.mapID == nil, title .. ": found by its instance")
   else
@@ -81,13 +85,18 @@ for _, chapter in ipairs(Pages.chapters) do
     continents[last] = true
   end
   local prefix = title:lower():gsub("[^a-z]", "")
-  local rare = false
+  local rare, tales = false, 0
   for _, page in ipairs(chapter.pages) do
     index = index + 1
     check(page.rare == nil or page.rare == true, page.id .. ": rare is true or absent")
     -- A dungeon hides its creatures, so only a won boss fight can fill in a page there.
     if chapter.instanceID then
-      check(type(page.encounter) == "number" and Pages.byEncounter[page.encounter] == page, page.id .. ": found by its boss fight")
+      local fights = type(page.encounter) == "table" and page.encounter or { page.encounter }
+      check(#fights > 0, page.id .. ": has a boss fight")
+      for _, fight in ipairs(fights) do
+        check(type(fight) == "number" and Pages.byEncounter[fight] == page, page.id .. ": found by its boss fight")
+      end
+      if page.tale then tales = tales + 1 end
     else
       check(page.encounter == nil, page.id .. ": no boss fight in the open world")
     end
@@ -95,6 +104,11 @@ for _, chapter in ipairs(Pages.chapters) do
     rare = page.rare or rare
     check(page.chapter == chapter and page.index == index and Pages.list[index] == page, page.id .. ": knows its place")
     check(page.id:sub(1, #prefix + 1) == prefix .. "-", page.id .. ": named after its chapter")
+  end
+  if chapter.continent == "Raids" then
+    check(tales == #chapter.pages, title .. ": every boss of a raid has a tale")
+  elseif chapter.instanceID then
+    check(tales > 0, title .. ": its final boss has a tale")
   end
 end
 check(index == #Pages.list, "every page is in a chapter")
@@ -1194,6 +1208,137 @@ local IDS = {
   ["zephrasisle-galemender-delanea"] = true,
   ["zephrasisle-mystmane"] = true,
   ["zephrasisle-teldaeor-the-stormspeaker"] = true,
+  ["ragefirechasm-oggleflint"] = false,
+  ["ragefirechasm-taragaman-the-hungerer"] = false,
+  ["ragefirechasm-jergosh-the-invoker"] = false,
+  ["ragefirechasm-bazzalan"] = false,
+  ["hallofthanes-faldrim-anvilmar"] = false,
+  ["hallofthanes-magmatus"] = false,
+  ["hallofthanes-plunder"] = false,
+  ["hallofthanes-durgen-dirgehammer"] = false,
+  ["ruinsoflordaeron-witherfang"] = false,
+  ["ruinsoflordaeron-the-baron"] = false,
+  ["ruinsoflordaeron-viktor-the-vile"] = false,
+  ["ruinsoflordaeron-the-abandoned"] = false,
+  ["ruinsoflordaeron-bjork"] = false,
+  ["ruinsoflordaeron-rathmael"] = false,
+  ["ruinsoflordaeron-lordaeron-captain"] = true,
+  ["wailingcaverns-lady-anacondra"] = false,
+  ["wailingcaverns-lord-cobrahn"] = false,
+  ["wailingcaverns-kresh"] = false,
+  ["wailingcaverns-lord-pythas"] = false,
+  ["wailingcaverns-skum"] = false,
+  ["wailingcaverns-lord-serpentis"] = false,
+  ["wailingcaverns-verdan-the-everliving"] = false,
+  ["wailingcaverns-mutanus-the-devourer"] = false,
+  ["thedeadmines-rhahkzor"] = false,
+  ["thedeadmines-sneed"] = false,
+  ["thedeadmines-gilnid"] = false,
+  ["thedeadmines-mr-smite"] = false,
+  ["thedeadmines-captain-greenskin"] = false,
+  ["thedeadmines-cookie"] = false,
+  ["thedeadmines-edwin-vancleef"] = false,
+  ["shadowfangkeep-rethilgore"] = false,
+  ["shadowfangkeep-razorclaw-the-butcher"] = false,
+  ["shadowfangkeep-baron-silverlaine"] = false,
+  ["shadowfangkeep-commander-springvale"] = false,
+  ["shadowfangkeep-odo-the-blindwatcher"] = false,
+  ["shadowfangkeep-fenrus-the-devourer"] = false,
+  ["shadowfangkeep-wolf-master-nandos"] = false,
+  ["shadowfangkeep-archmage-arugal"] = false,
+  ["blackfathomdeeps-ghamoo-ra"] = false,
+  ["blackfathomdeeps-lady-sarevess"] = false,
+  ["blackfathomdeeps-gelihast"] = false,
+  ["blackfathomdeeps-lorgus-jett"] = false,
+  ["blackfathomdeeps-old-serrakis"] = false,
+  ["blackfathomdeeps-twilight-lord-kelris"] = false,
+  ["blackfathomdeeps-akumai"] = false,
+  ["thestockade-targorr-the-dread"] = false,
+  ["thestockade-kam-deepfury"] = false,
+  ["thestockade-hamhock"] = false,
+  ["thestockade-dextren-ward"] = false,
+  ["thestockade-bazil-thredd"] = false,
+  ["excavationsite-saltspine"] = false,
+  ["excavationsite-shadetooth"] = false,
+  ["excavationsite-highland-horror"] = false,
+  ["excavationsite-relic-guardian"] = false,
+  ["cityofdalaran-atrexis-the-grave-knight"] = false,
+  ["cityofdalaran-arcane-anomaly"] = false,
+  ["cityofdalaran-fel-ancient"] = false,
+  ["cityofdalaran-mana-devourer"] = false,
+  ["cityofdalaran-unstable-sentinel"] = false,
+  ["cityofdalaran-arcanic-enigma"] = false,
+  ["cityofdalaran-lyn-the-ignored"] = false,
+  ["cityofdalaran-shade-of-the-archmage"] = false,
+  ["gnomeregan-grubbis"] = false,
+  ["gnomeregan-viscous-fallout"] = false,
+  ["gnomeregan-electrocutioner"] = false,
+  ["gnomeregan-crowd-pummeler"] = false,
+  ["gnomeregan-mekgineer-thermaplugg"] = false,
+  ["razorfenkraul-roogug"] = false,
+  ["razorfenkraul-aggem-thorncurse"] = false,
+  ["razorfenkraul-death-speaker-jargba"] = false,
+  ["razorfenkraul-overlord-ramtusk"] = false,
+  ["razorfenkraul-agathelos-the-raging"] = false,
+  ["razorfenkraul-charlga-razorflank"] = false,
+  ["scarletmonastery-interrogator-vishas"] = false,
+  ["scarletmonastery-bloodmage-thalnos"] = false,
+  ["scarletmonastery-houndmaster-loksey"] = false,
+  ["scarletmonastery-arcanist-doan"] = false,
+  ["scarletmonastery-herod"] = false,
+  ["scarletmonastery-high-inquisitor-fairbanks"] = false,
+  ["scarletmonastery-high-inquisitor-whitemane"] = false,
+  ["thedrownedcity-zulalai"] = false,
+  ["thedrownedcity-vartaka"] = false,
+  ["thedrownedcity-captain-dreadrise"] = false,
+  ["thedrownedcity-deathless-marrow"] = false,
+  ["thedrownedcity-primeval-elemental"] = false,
+  ["thedrownedcity-minloth-the-serpent"] = false,
+  ["razorfendowns-tutenkash"] = false,
+  ["razorfendowns-plaguemaw-the-rotting"] = false,
+  ["razorfendowns-mordresh-fire-eye"] = false,
+  ["razorfendowns-glutton"] = false,
+  ["razorfendowns-amnennar-the-coldbringer"] = false,
+  ["razorfendowns-ragglesnout"] = true,
+  ["kroldokstronghold-slavecrusher-grox"] = false,
+  ["kroldokstronghold-twilight-commander-zarmok"] = false,
+  ["kroldokstronghold-war-handler-ashka"] = false,
+  ["kroldokstronghold-nargurk"] = false,
+  ["kroldokstronghold-overlord-mugg"] = false,
+  ["uldaman-revelosh"] = false,
+  ["uldaman-the-lost-dwarves"] = false,
+  ["uldaman-ironaya"] = false,
+  ["uldaman-ancient-stone-keeper"] = false,
+  ["uldaman-galgann-firehammer"] = false,
+  ["uldaman-grimlok"] = false,
+  ["uldaman-archaedas"] = false,
+  ["zulfarrak-antusul"] = false,
+  ["zulfarrak-theka-the-martyr"] = false,
+  ["zulfarrak-witch-doctor-zumrah"] = false,
+  ["zulfarrak-nekrum-gutchewer"] = false,
+  ["zulfarrak-shadowpriest-sezzziz"] = false,
+  ["zulfarrak-hydromancer-velratha"] = false,
+  ["zulfarrak-gahzrilla"] = false,
+  ["zulfarrak-chief-ukorz-sandscalp"] = false,
+  ["maraudon-noxxion"] = false,
+  ["maraudon-razorlash"] = false,
+  ["maraudon-lord-vyletongue"] = false,
+  ["maraudon-celebras-the-cursed"] = false,
+  ["maraudon-landslide"] = false,
+  ["maraudon-tinkerer-gizlock"] = false,
+  ["maraudon-rotgrip"] = false,
+  ["maraudon-princess-theradras"] = false,
+  ["alcazprison-tidemistress-cazass"] = false,
+  ["alcazprison-overseer-wrex"] = false,
+  ["alcazprison-katerina-the-cleaner"] = false,
+  ["alcazprison-blazeroar"] = false,
+  ["alcazprison-the-questioner"] = false,
+  ["sunkentemple-atalalarion"] = false,
+  ["sunkentemple-jammalan-the-prophet"] = false,
+  ["sunkentemple-dreamscythe-and-weaver"] = false,
+  ["sunkentemple-morphaz-and-hazzas"] = false,
+  ["sunkentemple-avatar-of-hakkar"] = false,
+  ["sunkentemple-shade-of-eranikus"] = false,
   ["blackrockdepths-high-interrogator-gerstahn"] = false,
   ["blackrockdepths-lord-roccor"] = false,
   ["blackrockdepths-houndmaster-grebmar"] = false,
@@ -1214,6 +1359,106 @@ local IDS = {
   ["blackrockdepths-the-seven"] = false,
   ["blackrockdepths-magmus"] = false,
   ["blackrockdepths-emperor-dagran-thaurissan"] = false,
+  ["diremaul-zevrim-thornhoof"] = false,
+  ["diremaul-hydrospawn"] = false,
+  ["diremaul-lethtendris"] = false,
+  ["diremaul-alzzin-the-wildshaper"] = false,
+  ["diremaul-tendris-warpwood"] = false,
+  ["diremaul-illyanna-ravenoak"] = false,
+  ["diremaul-magister-kalendris"] = false,
+  ["diremaul-immolthar"] = false,
+  ["diremaul-prince-tortheldrin"] = false,
+  ["diremaul-guard-moldar"] = false,
+  ["diremaul-stomper-kreeg"] = false,
+  ["diremaul-guard-fengus"] = false,
+  ["diremaul-guard-slipkik"] = false,
+  ["diremaul-captain-kromcrush"] = false,
+  ["diremaul-chorush-the-observer"] = false,
+  ["diremaul-king-gordok"] = false,
+  ["blackrockspire-highlord-omokk"] = false,
+  ["blackrockspire-shadow-hunter-voshgajin"] = false,
+  ["blackrockspire-war-master-voone"] = false,
+  ["blackrockspire-mother-smolderweb"] = false,
+  ["blackrockspire-urok-doomhowl"] = false,
+  ["blackrockspire-quartermaster-zigris"] = false,
+  ["blackrockspire-halycon"] = false,
+  ["blackrockspire-gizrul-the-slavener"] = false,
+  ["blackrockspire-overlord-wyrmthalak"] = false,
+  ["blackrockspire-pyroguard-emberseer"] = false,
+  ["blackrockspire-solakar-flamewreath"] = false,
+  ["blackrockspire-warchief-rend-blackhand"] = false,
+  ["blackrockspire-the-beast"] = false,
+  ["blackrockspire-lord-valthalak"] = false,
+  ["blackrockspire-general-drakkisath"] = false,
+  ["blackmawhold-impaan-the-imprisoner"] = false,
+  ["blackmawhold-withermaw"] = false,
+  ["blackmawhold-bonesnout-the-unbroken"] = false,
+  ["blackmawhold-unbound-spirit"] = false,
+  ["blackmawhold-elder-shaman-bloodmane"] = false,
+  ["blackmawhold-blackmaw-behemoth"] = false,
+  ["blackmawhold-varrox-bleakhoof"] = false,
+  ["scholomance-kirtonos-the-herald"] = false,
+  ["scholomance-jandice-barov"] = false,
+  ["scholomance-rattlegore"] = false,
+  ["scholomance-marduk-blackpool"] = false,
+  ["scholomance-vectus"] = false,
+  ["scholomance-ras-frostwhisper"] = false,
+  ["scholomance-instructor-malicia"] = false,
+  ["scholomance-doctor-theolen-krastinov"] = false,
+  ["scholomance-lorekeeper-polkelt"] = false,
+  ["scholomance-the-ravenian"] = false,
+  ["scholomance-lord-alexei-barov"] = false,
+  ["scholomance-lady-illucia-barov"] = false,
+  ["scholomance-kormok"] = false,
+  ["scholomance-darkmaster-gandling"] = false,
+  ["stratholme-the-unforgiven"] = false,
+  ["stratholme-timmy-the-cruel"] = false,
+  ["stratholme-malor-the-zealous"] = false,
+  ["stratholme-postmaster-malown"] = false,
+  ["stratholme-cannon-master-willey"] = false,
+  ["stratholme-archivist-galford"] = false,
+  ["stratholme-balnazzar"] = false,
+  ["stratholme-baroness-anastari"] = false,
+  ["stratholme-nerubenkan"] = false,
+  ["stratholme-maleki-the-pallid"] = false,
+  ["stratholme-magistrate-barthilas"] = false,
+  ["stratholme-ramstein-the-gorger"] = false,
+  ["stratholme-baron-rivendare"] = false,
+  ["stratholme-hearthsinger-forresten"] = true,
+  ["shapersterrace-titanosaur"] = false,
+  ["shapersterrace-izharel-and-torrel"] = false,
+  ["shapersterrace-thunderhoof"] = false,
+  ["shapersterrace-venomridge"] = false,
+  ["shapersterrace-direhorn-matriarch"] = false,
+  ["shapersterrace-cinder"] = false,
+  ["shapersterrace-bolt"] = false,
+  ["shapersterrace-snowtalon"] = false,
+  ["shapersterrace-vitrix"] = false,
+  ["shapersterrace-nanaya"] = false,
+  ["shapersterrace-king-op"] = true,
+  ["barrowdeeps-chillhowl"] = false,
+  ["barrowdeeps-khalith-the-dreadspinner"] = false,
+  ["barrowdeeps-elder-tangleclaw"] = false,
+  ["barrowdeeps-amethrax"] = false,
+  ["barrowdeeps-well-of-sorrow"] = false,
+  ["barrowdeeps-ravus-and-darlissa"] = false,
+  ["barrowdeeps-dellynar-songwood"] = false,
+  ["barrowdeeps-sonya-darkhallow"] = false,
+  ["barrowdeeps-umbrinoth"] = false,
+  ["hyjalsummit-bandalar"] = false,
+  ["hyjalsummit-ancient-of-decay"] = false,
+  ["hyjalsummit-time-lost-battalion"] = false,
+  ["hyjalsummit-sylvestris-dusksong"] = false,
+  ["hyjalsummit-old-gloomlurker"] = false,
+  ["hyjalsummit-gharalis-the-abyssal"] = false,
+  ["hyjalsummit-kathris-the-haunted"] = false,
+  ["hyjalsummit-anara-chillwind"] = false,
+  ["hyjalsummit-elder-minderel"] = false,
+  ["hyjalsummit-tracker-stillwind"] = false,
+  ["hyjalsummit-council-of-thorns"] = false,
+  ["hyjalsummit-nythus-the-dreambound"] = false,
+  ["hyjalsummit-the-wild-king"] = false,
+  ["onyxiaslair-onyxia"] = false,
 }
 for id, rare in pairs(IDS) do
   local page = Pages.byID[id]

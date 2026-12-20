@@ -328,7 +328,8 @@ for _, file in ipairs(rootFiles or {}) do
   assert(position[file], file .. " is not in the toc")
 end
 local ORDER = { "GUID.lua", "Core.lua", "Pages.lua", "PagesEasternKingdoms.lua", "PagesKalimdor.lua",
-  "PagesAcrossTheSea.lua", "PagesDungeons.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua", "Notice.lua", "Tooltip.lua",
+  "PagesAcrossTheSea.lua", "PagesDungeons.lua", "PagesRaids.lua",
+  "Probe.lua", "Model.lua", "Log.lua", "Journal.lua", "Notice.lua", "Tooltip.lua",
   "Check.lua", "MinimapButton.lua" }
 for i, file in ipairs(ORDER) do
   assert(position[file], "the toc lacks " .. file)
@@ -793,6 +794,26 @@ ns.Notice.Show(ns.Pages.byID["elwynnforest-mother-fang"], { account = true }, 1,
 check(notice.shown and notice.kind.text == "New page, a rare one", "a rare page says so")
 notice:Fire("OnUpdate", 60)
 check(not notice.shown, "a long wait between frames ends it too")
+do -- a great boss: larger, longer, with a sound
+  local sound, realPlay = nil, PlaySound
+  PlaySound = function(id) sound = id end
+  ns.Notice.Show(ns.Pages.byID["onyxiaslair-onyxia"], { account = true, character = true }, 1, 1)
+  check(notice.greatTitle.text == "Onyxia" and notice.title.text == "" and notice.kind.text == "A great foe is beaten"
+    and notice.count.text == "Onyxia's Lair, 1 of 1. There is more to read." and type(sound) == "number",
+    "a great boss has a grander notice")
+  notice:Fire("OnUpdate", 7)
+  check(notice.shown and notice.alpha == 1, "that stays longer")
+  notice:Fire("OnUpdate", 3)
+  check(not notice.shown, "but not for good")
+  sound = nil
+  ns.Notice.Show(ns.Pages.byID["onyxiaslair-onyxia"], { character = true }, 1, 1)
+  check(notice.kind.text:find("new for this character"), "and says when it is only the character's")
+  sound = nil
+  ns.Notice.Show(ns.Pages.byID["elwynnforest-mother-fang"], { account = true }, 1, 2)
+  check(notice.title.text == "Mother Fang" and notice.greatTitle.text == "" and sound == nil, "the next one is an ordinary one")
+  notice:Fire("OnUpdate", 60)
+  PlaySound = realPlay
+end
 ns.charDb = firstCharacter
 ns.Journal.ShowTab("account")
 
@@ -1102,7 +1123,38 @@ do
   check(reopen(1426) == "Dun Morogh", "and so does a client without the function")
   GetInstanceInfo = realInfo
 
-  for _, id in ipairs({ GERSTAHN, RING }) do ns.db.pages[id], ns.charDb.pages[id] = nil, nil end
+  -- The game may know one fight by several IDs: each of them fills the page in.
+  local AKUMAI, CHILLHOWL = "blackfathomdeeps-akumai", "barrowdeeps-chillhowl"
+  for _, encounterID in ipairs({ 226, 2767, 2910 }) do
+    ns.db.pages[AKUMAI], ns.charDb.pages[AKUMAI] = nil, nil
+    fire("BOSS_KILL", encounterID, "Aku'mai")
+    check(filled(AKUMAI) and filled(AKUMAI).npcID == 4829, "fight " .. encounterID .. " fills in its page")
+  end
+
+  -- An ID that no list has: the name finds the page. A hidden name finds nothing.
+  local EMPEROR, SNEED = "blackrockdepths-emperor-dagran-thaurissan", "thedeadmines-sneed"
+  fire("ENCOUNTER_END", 2790, "Emperor Dagran Thaurissan", 1, 5, 1)
+  check(filled(EMPEROR), "the Emperor's fight fills in his page by the ID the game gave")
+  fire("ENCOUNTER_END", 99998, HIDDEN, 1, 5, 1)
+  fire("ENCOUNTER_END", 99998, nil, 1, 5, 1)
+  fire("ENCOUNTER_END", 99998, "Sneed", 1, 5, 0)
+  check(locked(SNEED), "an unknown fight with no name, or a lost one, fills in nothing")
+  fire("ENCOUNTER_END", 99998, "Sneed", 1, 5, 1)
+  check(filled(SNEED) and filled(SNEED).npcID == 643, "an unknown ID is looked up by the fight's name")
+
+  -- A great boss has a tale. A locked page only says that there is one.
+  player.instanceType, player.instanceID, player.mapName = "raid", 3052, "Barrow Deeps"
+  check(reopen(nil) == "Barrow Deeps", "in a raid it opens there")
+  local great = ns.Pages.byID[CHILLHOWL]
+  ns.Journal.Select(great.index)
+  check(journal.kind.text:find("more to read") and journal.tale.text == "", "a locked page keeps its tale back")
+  fire("ENCOUNTER_END", 3491, "Chillhowl", 1, 10, 1)
+  check(journal.pageTitle.text == "Chillhowl" and journal.tale.text == great.tale and journal.kind.text == "",
+    "once the boss is beaten, the tale shows")
+  ns.Journal.Select(ns.Pages.byID[RING].index)
+  check(journal.tale.text == "", "other pages have none")
+
+  for _, id in ipairs({ GERSTAHN, RING, AKUMAI, CHILLHOWL, EMPEROR, SNEED }) do ns.db.pages[id], ns.charDb.pages[id] = nil, nil end
   player.inInstance, player.instanceType, player.instanceID = false, "none", nil
   player.mapName, player.mapID = "Dun Morogh", 1429
   target = boar()
@@ -1320,7 +1372,7 @@ end
 local zone = { title = "Zone", continent = "Continent", mapID = 1, first = 1, pages = many }
 for i, p in ipairs(many) do p.chapter, p.rare = zone, i > 10 or nil end
 local ns3 = setmetatable({ Pages = { list = many, chapters = { zone }, byNpc = {}, byID = {}, byMap = {}, byInstance = {},
-  byEncounter = {} } },
+  byEncounter = {}, byFightName = {} } },
   { __index = ns })
 assert(loadfile("Log.lua"))(ADDON, setmetatable({ OnEvent = function() end }, {
   __index = ns3, __newindex = function(_, key, value) rawset(ns3, key, value) end }))
@@ -1569,6 +1621,21 @@ do
       "creature " .. npcID .. " is saved")
   end
 
+  -- The name of a group checks all its chapters.
+  local raiders = 0
+  for _, chapter in ipairs(ns.Pages.chapters) do
+    if chapter.continent == "Raids" then
+      for _, page in ipairs(chapter.pages) do raiders = raiders + #page.npcs end
+    end
+  end
+  m = slash("check raids")
+  check(raiders > 0 and logged(("models of %d creatures of Raids"):format(raiders), m), "a group is checked whole, got " .. since(m))
+  wait(60)
+  check(logged(("Raids: %d creatures checked"):format(raiders), m), "to its end")
+  for npcID in pairs(saved.creatures) do
+    if ns.Pages.byNpc[npcID].encounter then saved.creatures[npcID], saved.seen[npcID] = nil, nil end
+  end
+
   -- Every model a creature comes with is kept, over all checks.
   local other = shared.npcs[1]
   check(#saved.seen[other] == 1 and saved.seen[other][1].file == 500 and saved.seen[other][1].display == 1000 + other,
@@ -1720,7 +1787,7 @@ do
   for _, page in ipairs(ns.Pages.list) do all = all + #page.npcs end
   m = slash("check ALL")
   wait(300)
-  check(logged(("every zone: %d creatures checked, 0 without"):format(all), m), "all zones, got " .. since(m))
+  check(logged(("every chapter: %d creatures checked, 0 without"):format(all), m), "all zones, got " .. since(m))
   slash("check all")
   m = slash("check clear")
   check(ns.db.check == nil and not window().shown and logged("deleted", m), "/fj check clear")

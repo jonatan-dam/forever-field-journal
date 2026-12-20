@@ -109,9 +109,14 @@ end
 -- Logs a boss fight that was won, by the encounter ID and name the game gave,
 -- and returns what Save does. Nobody can tell which creatures were in it, so
 -- the page shows its own.
+--
+-- The game has given IDs that no list had (the Emperor of Blackrock Depths), so
+-- a fight with an unknown ID is looked up by its name. That works only where
+-- the client's language is English.
 function Log.Beaten(encounterID, name)
   if not ns.Readable(encounterID) or type(encounterID) ~= "number" then return nil end
   local page = ns.Pages.byEncounter[encounterID]
+  if not page and Text(name) then page = ns.Pages.byFightName[name:lower()] end
   if page then return Save(page, page.model, name) end
 end
 
