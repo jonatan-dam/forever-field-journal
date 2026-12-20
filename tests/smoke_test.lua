@@ -1083,6 +1083,11 @@ do
   check(journal.pageTitle.text == "High Interrogator Gerstahn" and journal.lit.creature == 9018
     and journal.logged.text == "Logged DATE9000, Blackrock Depths" and journal.kind.text == "", "the journal opens at the page")
 
+  -- A client in another language names the fight in it.
+  ns.charDb.pages[GERSTAHN].name, ns.db.pages[GERSTAHN].name = "Grossinquisitorin", "Grossinquisitorin"
+  ns.Journal.Select(ns.Pages.byID[GERSTAHN].index)
+  check(journal.pageTitle.text == "High Interrogator Gerstahn" and journal.kind.text == "", "a fight is not somebody first met")
+
   -- BOSS_KILL alone is enough, and so is a fight whose name is hidden.
   fire("BOSS_KILL", 230, HIDDEN)
   check(filled(RING) and filled(RING).name == nil and filled(RING).npcID == 10096 and journal.pageTitle.text == "Ring of Law"

@@ -298,7 +298,9 @@ local function RefreshPage()
   local entry = ns.Log.Entry(scope, page)
   frame.pageTitle:SetText(entry and page.title or "???")
   if entry then
-    frame.kind:SetText(entry.name and entry.name ~= page.title and "First met: " .. entry.name or "")
+    -- The name saved for a boss fight is the fight's, not a creature's.
+    local other = not page.encounter and entry.name ~= page.title and entry.name
+    frame.kind:SetText(other and "First met: " .. other or "")
     frame.logged:SetText(LoggedLine(entry))
   else
     frame.kind:SetText("")

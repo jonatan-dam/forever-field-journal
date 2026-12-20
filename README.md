@@ -12,7 +12,7 @@ Each zone is a chapter. Click the zone's name, or *Contents*, to see every chapt
 
 Drag the minimap button to move it. `/fj minimap` hides it.
 
-When a page fills in while the journal is closed, a slip of paper at the top of the screen says so for a few seconds. The tooltip of a creature that has a page says whether it is in your journal yet.
+When a page fills in while the journal is closed, a slip of paper at the top of the screen says so for a few seconds. The tooltip of a creature that has a page says whether it is in your journal yet, except in dungeons.
 
 - **Chapters:** 45, with 1112 pages in all: 44 zones (the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever) and, as a trial, one dungeon.
 - **Blackrock Depths** has a page for each of 20 boss fights. Win the fight to fill in its page. The other creatures there have no pages, because in a dungeon the game hides from addons who a creature is. For the same reason the *Ring of Law* page shows the arena's judge, not the champion you fought. Fights you won before this version are not filled in.
