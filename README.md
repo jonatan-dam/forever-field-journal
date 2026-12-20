@@ -8,24 +8,25 @@ Each beast or creature has a page in the journal. A page starts as a dark silhou
 
 Click the book on the minimap's edge, or type `/fj`, to open the journal. Drag a creature to turn it and scroll over it to zoom, silhouettes too. *Previous* and *Next* turn the pages.
 
-Each zone is a chapter. Click the zone's name, or *Contents*, to see every chapter and how much of it you have filled in, and click a zone to go there. The journal opens at the zone you are in, if it has a chapter, or at a page you filled in while it was closed.
+Each zone is a chapter. Click the zone's name, or *Contents*, to see every chapter and how much of it you have filled in, and click a zone to go there. The journal opens at the zone or dungeon you are in, if it has a chapter, or at a page you filled in while it was closed.
 
 Drag the minimap button to move it. `/fj minimap` hides it.
 
 When a page fills in while the journal is closed, a slip of paper at the top of the screen says so for a few seconds. The tooltip of a creature that has a page says whether it is in your journal yet.
 
-- **Chapters:** 44 zones with 1092 pages in all: the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever. Dungeons have no pages yet.
+- **Chapters:** 45, with 1112 pages in all: 44 zones (the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever) and, as a trial, one dungeon.
+- **Blackrock Depths** has a page for each of 20 boss fights. Win the fight to fill in its page. The other creatures there have no pages, because in a dungeon the game hides from addons who a creature is. For the same reason the *Ring of Law* page shows the arena's judge, not the champion you fought. Fights you won before this version are not filled in.
 - **Long chapters:** scroll the list, or click *More* below it.
 - **Critters, and many of the named elites and bosses** of the open world, stand among the other creatures of their zone.
 - **Rare creatures** have pages of their own, under a *Rare* heading at the end of their zone.
 - **Creatures found in several zones** have one page, in the chapter where you usually meet them first. Meeting one anywhere fills it in.
 - **Two journals:** *This character*, which opens first, has only the pages this character has filled in, with its own times and places. *Account* has every page any of your characters has filled in.
-- **Not every target has a page.** Townspeople, guards and most human camps have none. Nor have some elites, among them those whose kind is not known yet, and critters that live only in dungeons.
+- **Not every target has a page.** Townspeople, guards and most human camps have none. Nor have some elites, among them those whose kind is not known yet, and the creatures of dungeons, apart from the bosses of Blackrock Depths.
 - **Corpses do not count.** You have to meet a creature alive.
 - **Creatures you met before installing the addon** are not filled in. Target one again.
 - **Creatures that glow,** such as ghosts, fire and other elementals, would shine through a silhouette. Until you meet one, its page has a dark icon with a "?" instead.
 - If a creature's model cannot be shown, its page has an icon instead.
-- The game can hide who a target is from addons. The journal then logs nothing. This has not been seen for normal creatures in the open world. Rares there should work too. Rares, elites and dungeons have not been tested yet.
+- The game can hide who a target is from addons. The journal then logs nothing. This has not been seen in the open world, where normal creatures, some elites and a rare have been tested. In dungeons every creature is hidden.
 
 ## Commands
 

@@ -10,6 +10,7 @@
 - Pages no longer mix creatures of different shapes. The Blazing and Inferno Elementals of Searing Gorge, the four exiles of Arathi, the whelps of Swamp of Sorrows, Dustwallow Marsh and Winterspring, the Hederine demons, the four Cauldron Lords, the Servants of Razelikh and others have pages of their own; some creatures moved to the page of their kind. Pages you filled in stay filled in; target the creature again to fill in its new page.
 - The hint on the Battleboar page in Mulgore points the right way.
 - If you have targeted any of these creatures before, target one again to fill in its page.
+- A trial dungeon chapter: Blackrock Depths, with 20 pages, one for each boss fight. Win the fight to fill in its page. In dungeons the game hides from addons who a creature is, so the other creatures there have no pages.
 - For testing: `/fj check` keeps every model a creature has come with, so checking again shows which creatures take a different look each time.
 - For testing: `/fj probe` keeps the last 1000 entries instead of 200, so a whole dungeon fits.
 

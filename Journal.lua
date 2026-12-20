@@ -1,6 +1,6 @@
 -- The journal window (/fj): an open book. The left page lists the creatures
--- of a chapter (a zone), or on the contents page the chapters; the right page
--- is the selected creature's. The words at the top left choose the account's
+-- of a chapter (a zone or a dungeon), or on the contents page the chapters; the
+-- right page is the selected creature's. The words at the top left choose the account's
 -- journal or the character's. A locked page shows a black silhouette, the
 -- hint and the note; a filled-in page shows the creature, its name, and when
 -- and where it was logged.
@@ -302,8 +302,14 @@ local function RefreshPage()
     frame.logged:SetText(LoggedLine(entry))
   else
     frame.kind:SetText("")
-    frame.logged:SetText(scope == "account" and "Not yet met. Target one alive to fill in this page."
-      or "Not yet met by this character. Target one alive.")
+    local account = scope == "account"
+    if page.encounter then
+      frame.logged:SetText(account and "Not yet beaten. Win the fight to fill in this page."
+        or "Not yet beaten by this character. Win the fight.")
+    else
+      frame.logged:SetText(account and "Not yet met. Target one alive to fill in this page."
+        or "Not yet met by this character. Target one alive.")
+    end
   end
   frame.zone:SetText(page.chapter.title .. (page.rare and ", rare" or ""))
   frame.hint:SetText(page.hint)
@@ -368,9 +374,14 @@ function Journal.ShowTab(newScope)
   if frame and frame:IsShown() then Refresh() end
 end
 
--- The chapter of the zone the player is in, or nil. A cave or a town may have
--- a map of its own, so the maps around it are looked at as well.
+local function InstanceID() return (select(8, GetInstanceInfo())) end
+
+-- The chapter of the dungeon or zone the player is in, or nil. A dungeon is
+-- known by its instance ID, as it has no map. A cave or a town may have a map
+-- of its own, so the maps around it are looked at as well.
 function Journal.PlayerChapter()
+  local instanceID = ns.Probe.Read(InstanceID)
+  if type(instanceID) == "number" and ns.Pages.byInstance[instanceID] then return ns.Pages.byInstance[instanceID] end
   local mapID = ns.Probe.Read(C_Map and C_Map.GetBestMapForUnit, "player")
   for _ = 1, 5 do
     if type(mapID) ~= "number" then return nil end
