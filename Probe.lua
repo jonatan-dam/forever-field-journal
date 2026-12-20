@@ -241,4 +241,4 @@ ns.AddCommand("probe",
     else
       ns.Print("unknown probe option " .. ns.Quote(sub) .. ": use /fj probe, /fj probe auto or /fj probe clear.")
     end
-  end)
+  end, true)

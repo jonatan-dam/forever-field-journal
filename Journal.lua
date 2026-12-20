@@ -377,14 +377,12 @@ function Journal.ShowTab(newScope)
   if frame and frame:IsShown() then Refresh() end
 end
 
-local function InstanceID() return (select(8, GetInstanceInfo())) end
-
 -- The chapter of the dungeon or zone the player is in, or nil. A dungeon is
 -- known by its instance ID, as it has no map. A cave or a town may have a map
 -- of its own, so the maps around it are looked at as well.
 function Journal.PlayerChapter()
-  local instanceID = ns.Probe.Read(InstanceID)
-  if type(instanceID) == "number" and ns.Pages.byInstance[instanceID] then return ns.Pages.byInstance[instanceID] end
+  local instanceID = ns.Log.InstanceID()
+  if instanceID and ns.Pages.byInstance[instanceID] then return ns.Pages.byInstance[instanceID] end
   local mapID = ns.Probe.Read(C_Map and C_Map.GetBestMapForUnit, "player")
   for _ = 1, 5 do
     if type(mapID) ~= "number" then return nil end

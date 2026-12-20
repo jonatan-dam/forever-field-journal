@@ -15,7 +15,7 @@ ns.DEFAULTS = DEFAULTS
 
 -- Saved lists that must be tables; anything else is dropped at load. The
 -- first are the account's, the second the character's.
-local SAVED_TABLES = { "probe", "model", "check", "pages" }
+local SAVED_TABLES = { "probe", "model", "check", "pages", "fights" }
 local CHAR_SAVED_TABLES = { "pages" }
 
 ---------------------------------------------------------------------------
@@ -84,23 +84,32 @@ end
 -- Slash commands
 ---------------------------------------------------------------------------
 
--- ns.AddCommand(name, usage, run): "/fj <name> ..." calls run(rest), where
--- rest is the trimmed text after the name. Help lists commands in the order
--- they were added.
+-- ns.AddCommand(name, usage, run, testing): "/fj <name> ..." calls run(rest),
+-- where rest is the trimmed text after the name. Help lists commands in the
+-- order they were added; those for testing only in /fj help testing.
 local commands, commandOrder = {}, {}
-function ns.AddCommand(name, usage, run)
+function ns.AddCommand(name, usage, run, testing)
   assert(not commands[name], "command added twice: " .. name)
   commands[name] = run
-  commandOrder[#commandOrder + 1] = { name = name, usage = usage }
+  commandOrder[#commandOrder + 1] = { usage = usage, testing = testing or false }
 end
 
-local function PrintHelp()
+local function PrintUsages(testing)
+  for _, command in ipairs(commandOrder) do
+    if command.testing == testing then DEFAULT_CHAT_FRAME:AddMessage("  " .. command.usage) end
+  end
+end
+
+local function PrintHelp(topic)
+  if topic == "testing" then
+    ns.Print("commands for testing:")
+    PrintUsages(true)
+    return
+  end
   ns.Print("commands (/fj or /fieldjournal):")
   DEFAULT_CHAT_FRAME:AddMessage("  /fj - open or close the journal")
-  DEFAULT_CHAT_FRAME:AddMessage("  /fj help - this list")
-  for _, command in ipairs(commandOrder) do
-    DEFAULT_CHAT_FRAME:AddMessage("  " .. command.usage)
-  end
+  DEFAULT_CHAT_FRAME:AddMessage("  /fj help - this list; /fj help testing lists the commands for testing")
+  PrintUsages(false)
 end
 
 SLASH_FIELDJOURNAL1 = "/fj"
@@ -116,7 +125,7 @@ SlashCmdList.FIELDJOURNAL = function(msg)
   if cmd == "" then
     ns.Try(ns.Journal.Toggle)
   elseif cmd == "help" then
-    PrintHelp()
+    PrintHelp(rest:lower())
   elseif commands[cmd] then
     ns.Try(commands[cmd], rest)
   else

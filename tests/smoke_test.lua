@@ -379,13 +379,14 @@ local m = slash("probe")
 check(logged("not loaded yet", m) and ns.db == nil, "commands wait for the saved variables")
 
 -- Saved variables from an older or damaged file: wrong types are reset.
-ForeverFieldJournalDB = { probeAuto = "yes", probe = 5, model = "x", check = 1, pages = true, keep = 1 }
+ForeverFieldJournalDB = { probeAuto = "yes", probe = 5, model = "x", check = 1, pages = true, fights = "x", keep = 1 }
 ForeverFieldJournalCharDB = { pages = "x", keep = 2 }
 fire("ADDON_LOADED", "SomeOtherAddon")
 check(ns.db == nil, "another addon's ADDON_LOADED is ignored")
 fire("ADDON_LOADED", ADDON)
 check(ns.db == ForeverFieldJournalDB, "settings loaded")
-check(ns.db.probeAuto == false and ns.db.probe == nil and ns.db.model == nil and ns.db.check == nil and ns.db.pages == nil,
+check(ns.db.probeAuto == false and ns.db.probe == nil and ns.db.model == nil and ns.db.check == nil and ns.db.pages == nil
+  and ns.db.fights == nil,
   "damaged saved values are reset")
 check(ns.charDb == ForeverFieldJournalCharDB and ns.charDb.pages == nil and ns.charDb.keep == 2,
   "the character's saved values too")
@@ -393,8 +394,12 @@ check(eventFrame.events.PLAYER_TARGET_CHANGED == true, "PLAYER_TARGET_CHANGED re
 check(eventFrame.events.ADDON_LOADED == nil, "ADDON_LOADED unregistered once loaded")
 
 m = slash("  HELP  ")
-check(logged("/fj %- open", m) and logged("/fj help", m) and logged("/fj probe", m) and logged("/fj model", m),
+check(logged("/fj %- open", m) and logged("/fj help", m) and logged("/fj notice", m) and logged("/fj fights", m),
   "/fj help lists the commands")
+check(not logged("/fj probe", m) and not logged("/fj model", m) and not logged("/fj check", m), "but not those for testing")
+m = slash("help Testing")
+check(logged("/fj probe", m) and logged("/fj model", m) and logged("/fj check", m) and not logged("/fj notice", m),
+  "/fj help testing lists those")
 m = slash("bogus|cffff0000")
 check(logged('unknown command "bogus||cffff0000"', m), "unknown commands are echoed quoted, got " .. since(m))
 
@@ -1088,8 +1093,35 @@ do
   fire("BOSS_KILL", HIDDEN, HIDDEN)
   fire("BOSS_KILL")
   fire("BOSS_KILL", "227", "High Interrogator Gerstahn")
+  check(locked(GERSTAHN) and #output < m, "a target, a lost fight and hidden values fill in nothing")
+
+  -- A won fight that no page knows is kept once, so the player can report it.
+  m = slash("fights")
+  check(logged("knows every boss fight", m) and ns.db.fights == nil, "at first there is none")
+  clock, m = 8900, #output + 1
+  fire("ENCOUNTER_END", 99999, "Somebody", 1, 5, 0)
+  check(ns.db.fights == nil and #output < m, "a lost fight is not kept")
   fire("ENCOUNTER_END", 99999, "Somebody", 1, 5, 1)
-  check(locked(GERSTAHN) and #output < m, "a target, a lost fight, hidden values and unknown fights fill in nothing")
+  local kept = ns.db.fights[99999]
+  check(kept and kept.name == "Somebody" and kept.zone == "Blackrock Depths" and kept.instanceID == 230 and kept.time == 8900,
+    "a won one is kept")
+  check(logged("does not know. /fj fights", m), "and the player is told")
+  m = #output + 1
+  fire("BOSS_KILL", 99999, "Somebody")
+  check(ns.db.fights[99999] == kept and #output < m, "once for each fight")
+  fire("BOSS_KILL", 99990, HIDDEN)
+  check(ns.db.fights[99990] and ns.db.fights[99990].name == nil, "a hidden name is left out")
+  ns.db.fights.x, ns.db.fights[5], ns.db.fights[227] = {}, "damaged", { name = "Known by now" }
+  ns.db.fights[6] = { name = "|cff", zone = 5, instanceID = {} }
+  m = slash("fights")
+  local list = since(m)
+  check(list:find("99990 %(no name%), Blackrock Depths %(230%).*99999 Somebody, Blackrock Depths %(230%)") and list:find("  6 %(no name%)")
+    and not list:find("damaged") and not list:find("Known by now") and not list:find("|cff|"), "/fj fights lists them, got " .. list)
+  ns.db.fights = {}
+  for i = 1, 100 do ns.db.fights[i + 100000] = {} end
+  fire("BOSS_KILL", 99999, "Somebody")
+  check(ns.db.fights[99999] == nil, "there is an end to it")
+  ns.db.fights = nil
 
   clock = 9000
   fire("ENCOUNTER_END", 227, "High Interrogator Gerstahn", 1, 5, 1)
@@ -1141,6 +1173,12 @@ do
   check(locked(SNEED), "an unknown fight with no name, or a lost one, fills in nothing")
   fire("ENCOUNTER_END", 99998, "Sneed", 1, 5, 1)
   check(filled(SNEED) and filled(SNEED).npcID == 643, "an unknown ID is looked up by the fight's name")
+  ns.db.fights, ns.db.pages[SNEED], ns.charDb.pages[SNEED] = nil, nil, nil
+  m = #output + 1
+  fire("ENCOUNTER_END", 99998, "Sneed", 1, 5, 1)
+  check(filled(SNEED) and ns.db.fights[99998].name == "Sneed" and logged("new page: Sneed", m) and not logged("does not know", m),
+    "its ID is kept, without asking for a report")
+  ns.db.fights = nil
 
   -- A great boss has a tale. A locked page only says that there is one.
   player.instanceType, player.instanceID, player.mapName = "raid", 3052, "Barrow Deeps"
@@ -1374,7 +1412,7 @@ for i, p in ipairs(many) do p.chapter, p.rare = zone, i > 10 or nil end
 local ns3 = setmetatable({ Pages = { list = many, chapters = { zone }, byNpc = {}, byID = {}, byMap = {}, byInstance = {},
   byEncounter = {}, byFightName = {} } },
   { __index = ns })
-assert(loadfile("Log.lua"))(ADDON, setmetatable({ OnEvent = function() end }, {
+assert(loadfile("Log.lua"))(ADDON, setmetatable({ OnEvent = function() end, AddCommand = function() end }, {
   __index = ns3, __newindex = function(_, key, value) rawset(ns3, key, value) end }))
 assert(loadfile("Journal.lua"))(ADDON, ns3)
 ns3.Journal.Toggle()

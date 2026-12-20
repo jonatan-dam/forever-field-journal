@@ -9,6 +9,9 @@
 --
 -- A hidden identity logs nothing. Values from the game go through Probe.Read,
 -- which replaces a hidden one before anything else looks at it.
+--
+-- A won fight whose ID no page has is kept in ForeverFieldJournalDB.fights, so
+-- the player can report it (/fj fights) and the page can learn the ID.
 local _, ns = ...
 
 local Log = {}
@@ -106,18 +109,73 @@ function Log.Target()
   if page then return Save(page, npcID, (Read(UnitName, "target"))) end
 end
 
--- Logs a boss fight that was won, by the encounter ID and name the game gave,
--- and returns what Save does. Nobody can tell which creatures were in it, so
--- the page shows its own.
---
+-- The page of a boss fight, by the encounter ID and name the game gave, or nil.
 -- The game has given IDs that no list had (the Emperor of Blackrock Depths), so
 -- a fight with an unknown ID is looked up by its name. That works only where
 -- the client's language is English.
-function Log.Beaten(encounterID, name)
+function Log.BossPage(encounterID, name)
   if not ns.Readable(encounterID) or type(encounterID) ~= "number" then return nil end
-  local page = ns.Pages.byEncounter[encounterID]
-  if not page and Text(name) then page = ns.Pages.byFightName[name:lower()] end
+  return ns.Pages.byEncounter[encounterID] or Text(name) and ns.Pages.byFightName[name:lower()] or nil
+end
+
+-- Logs a boss fight that was won, and returns what Save does. Nobody can tell
+-- which creatures were in it, so the page shows its own.
+function Log.Beaten(encounterID, name)
+  local page = Log.BossPage(encounterID, name)
   if page then return Save(page, page.model, name) end
+end
+
+local function InstanceID() return (select(8, GetInstanceInfo())) end
+
+-- The ID of the dungeon or raid the player is in, or nil when it cannot be told.
+function Log.InstanceID()
+  local id = Read(InstanceID)
+  if type(id) == "number" then return id end
+end
+
+local MAX_FIGHTS = 100
+
+-- Keeps a won fight whose ID no page has, as fights[encounter ID] = { name,
+-- zone, instanceID, time }, once for each ID. True if it is a new one.
+function Log.KeepUnknown(encounterID, name)
+  if not ns.Readable(encounterID) or type(encounterID) ~= "number" or ns.Pages.byEncounter[encounterID] then return false end
+  local fights = ns.db.fights or {}
+  if type(fights[encounterID]) == "table" then return false end
+  local count = 0
+  for _ in pairs(fights) do count = count + 1 end
+  if count >= MAX_FIGHTS then return false end
+  local now = Read(time)
+  ns.db.fights = fights
+  fights[encounterID] = {
+    name = Text(name),
+    zone = Text((Read(GetRealZoneText))),
+    instanceID = Log.InstanceID(),
+    time = type(now) == "number" and now or nil,
+  }
+  return true
+end
+
+-- "2790 Emperor Dagran Thaurissan, Blackrock Depths (230)", with what is known.
+local function FightLine(encounterID, saved)
+  local line = ("%d %s"):format(encounterID, Text(saved.name) or "(no name)")
+  if Text(saved.zone) then line = line .. ", " .. saved.zone end
+  if type(saved.instanceID) == "number" then line = ("%s (%d)"):format(line, saved.instanceID) end
+  return line
+end
+
+-- The saved fights that no page knows, as lines of text in the order of their
+-- IDs. A fight that a newer version of the journal knows is left out.
+function Log.UnknownFights()
+  local ids, lines = {}, {}
+  for encounterID, saved in pairs(ns.db.fights or {}) do
+    if type(encounterID) == "number" and encounterID == math.floor(encounterID) and type(saved) == "table"
+      and not ns.Pages.byEncounter[encounterID] then
+      ids[#ids + 1] = encounterID
+    end
+  end
+  table.sort(ids)
+  for i, encounterID in ipairs(ids) do lines[i] = FightLine(encounterID, ns.db.fights[encounterID]) end
+  return lines
 end
 
 -- Tells the player about a page that was filled in, if one was.
@@ -137,12 +195,31 @@ ns.OnEvent("PLAYER_TARGET_CHANGED", function()
   if ns.db then Announce(Log.Target()) end
 end)
 
+-- A fight found by its name alone is kept too, but without a word: its page
+-- works. Only a fight without a page asks to be reported.
+local function OnWon(encounterID, name)
+  if not ns.db then return end
+  local known = Log.BossPage(encounterID, name) ~= nil
+  Announce(Log.Beaten(encounterID, name))
+  if Log.KeepUnknown(encounterID, name) and not known then
+    ns.Print("you won a boss fight that the journal does not know. /fj fights shows it, so you can report it.")
+  end
+end
+
 -- The game may tell of a won fight by either event, or by both: the second
 -- finds the page filled in. ENCOUNTER_END also comes when the fight is lost.
 ns.OnEvent("ENCOUNTER_END", function(_, encounterID, name, _, _, success)
-  if not ns.db or not ns.Readable(success) then return end
-  if success == 1 or success == true then Announce(Log.Beaten(encounterID, name)) end
+  if not ns.Readable(success) then return end
+  if success == 1 or success == true then OnWon(encounterID, name) end
 end)
-ns.OnEvent("BOSS_KILL", function(_, encounterID, name)
-  if ns.db then Announce(Log.Beaten(encounterID, name)) end
+ns.OnEvent("BOSS_KILL", function(_, encounterID, name) OnWon(encounterID, name) end)
+
+ns.AddCommand("fights", "/fj fights - list the boss fights you won that the journal does not know, to report them", function()
+  local lines = Log.UnknownFights()
+  if #lines == 0 then
+    ns.Print("the journal knows every boss fight you have won since it began to keep them.")
+    return
+  end
+  ns.Print("boss fights the journal does not know. Please report them on its CurseForge page:")
+  for _, line in ipairs(lines) do DEFAULT_CHAT_FRAME:AddMessage("  " .. line) end
 end)
