@@ -423,4 +423,4 @@ ns.AddCommand("model",
       end
     end
     Model.Show(npcID)
-  end)
+  end, true)

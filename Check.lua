@@ -357,4 +357,4 @@ ns.AddCommand("check",
     else
       ns.Print("the journal has no chapter called " .. ns.Quote(rest) .. ".")
     end
-  end)
+  end, true)
