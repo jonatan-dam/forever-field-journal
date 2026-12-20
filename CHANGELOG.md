@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0-beta4
+
+- 185 new pages, 1092 in all, for creatures you could target without getting a page:
+  - Critters, such as deer, squirrels, sheep, toads and rats. Each kind has one page, in the zone where you usually meet it first.
+  - Monsters and beasts that were missing, such as the Flesh Golem and the Carrion Vulture of the Western Plaguelands.
+  - Many of the named elites and bosses of the open world, such as Hogger, Araj the Summoner, King Mukla and Lord Kazzak.
+- More creatures fill in the page of their kind, such as the Decaying Horror on the Rotting Behemoth page.
+- Pages no longer mix creatures of different shapes. The Blazing and Inferno Elementals of Searing Gorge, the four exiles of Arathi, the whelps of Swamp of Sorrows, Dustwallow Marsh and Winterspring, the Hederine demons, the four Cauldron Lords, the Servants of Razelikh and others have pages of their own; some creatures moved to the page of their kind. Pages you filled in stay filled in; target the creature again to fill in its new page.
+- The hint on the Battleboar page in Mulgore points the right way.
+- If you have targeted any of these creatures before, target one again to fill in its page.
+- For testing: `/fj check` keeps every model a creature has come with, so checking again shows which creatures take a different look each time.
+- For testing: `/fj probe` keeps the last 1000 entries instead of 200, so a whole dungeon fits.
+
 ## 0.2.0-beta3
 
 - Four new pages, 907 in all, for creatures that stood on the page of another kind: the Living Decay (and the Rotting Sludge), the Deviate Coiler (and the Deviate Stinglash), the Deviate Lurker and the Bristleback Snortsnout. Pages you have filled in stay filled in; meet one of these creatures again to fill in its new page.

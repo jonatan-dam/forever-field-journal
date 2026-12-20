@@ -20,7 +20,7 @@ Pages.Add({
     },
     {
       id = "zephrasisle-cirrusfly", title = "Cirrusfly",
-      npcs = { 251169, 251402 }, model = 251169,
+      npcs = { 251169, 251402, 251404 }, model = 251169,
       hint = "In the north of the island, the clouds have come down to bite.",
       note = "It had a sting like a darning needle and no sense of when to stop darning.",
     },
@@ -50,7 +50,7 @@ Pages.Add({
     },
     {
       id = "zephrasisle-hippogryph", title = "Hippogryph",
-      npcs = { 251284, 251291 }, model = 251284,
+      npcs = { 251261, 251284, 251291 }, model = 251284,
       hint = "On the highest ledges, the young ones are learning to fly, and the old ones to look away.",
       note = "One of them landed on me. I was congratulated by its mother, with one hoof.",
     },
@@ -104,6 +104,12 @@ Pages.Add({
       npcs = { 255830, 256250 }, model = 256250,
       hint = "Toward the eastern side of the island, a cloud has come down to the grass and will not be walked around.",
       note = "It asked for me by name. It had the wrong name, but it was not weather to argue with.",
+    },
+    {
+      id = "zephrasisle-shadowgale-squirrel", title = "Shadowgale Squirrel",
+      npcs = { 271368 }, model = 271368,
+      hint = "In the east of the island, something small leaps between branches, and lands a little too late.",
+      note = "It stole a nut from my left pocket, and I heard it from the right one.",
     },
     {
       id = "zephrasisle-the-lost-one", title = "The Lost One", rare = true,

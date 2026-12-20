@@ -571,16 +571,16 @@ check(ns.db.probeAuto == false and logged('"maybe||x"', m), "a wrong auto option
 m = slash("probe nonsense")
 check(logged("unknown probe option", m), "unknown probe option")
 
-for i = 1, 205 do
+for i = 1, 1005 do
   clock = 2000 + i
   slash("probe")
 end
 list = ns.db.probe
-check(#list == 200, "at most 200 entries kept, got " .. #list)
-check(list[200].time == 2205 and list[1].time == 2006, "the newest entries are kept, newest last")
+check(#list == 1000, "at most 1000 entries kept, got " .. #list)
+check(list[1000].time == 3005 and list[1].time == 2006, "the newest entries are kept, newest last")
 
 m = slash("probe clear")
-check(#ns.db.probe == 0 and logged("cleared 200 probe entries", m), "/fj probe clear empties the list")
+check(#ns.db.probe == 0 and logged("cleared 1000 probe entries", m), "/fj probe clear empties the list")
 
 ---------------------------------------------------------------------------
 -- Model window
@@ -907,7 +907,6 @@ check(heading and journal.rows[heading].label.text == "Rare" and not journal.row
   and journal.rows[heading].number.text == "" and not journal.rows[heading].mark.shown, "a heading before the rare creatures")
 check(heading and not journal.rows[heading - 1].item.rare and journal.rows[heading + 1].item.rare
   and journal.rows[heading + 1].number.text == tostring(heading), "right before the first, and not counted as a page")
-check(#DUN_MOROGH.pages + 1 <= ns.Journal.ROWS and #LOCH_MODAN.pages + 1 <= ns.Journal.ROWS, "the chapters fit without scrolling")
 select(timber.id)
 check(journal.zone.text == "Dun Morogh, rare" and journal.pageTitle.text == "???" and journal.dark.creature == 1132,
   "a rare creature's page says so, and keeps its name to itself")
@@ -919,9 +918,13 @@ check(journal.pageTitle.text == "Timber" and journal.lit.creature == 1132 and lo
   "meeting it fills its page in")
 ns.db.pages[timber.id], ns.charDb.pages[timber.id] = nil, nil
 select(BOAR)
-journal.rows[2]:Fire("OnClick")
+local HILLSBRAD = ns.Pages.byMap[1424]
+ns.Journal.Select(HILLSBRAD.first)
+check(#HILLSBRAD.pages + 1 <= ns.Journal.ROWS, "a chapter that fits without scrolling")
 journal.list:Fire("OnMouseWheel", -1)
-check(journal.rows[1].item.index == 1 and not journal.more.shown, "a list that fits does not scroll, and has no sign of more")
+check(journal.rows[1].item == HILLSBRAD.pages[1] and not journal.more.shown, "a list that fits does not scroll, and has no sign of more")
+select(BOAR)
+journal.rows[2]:Fire("OnClick")
 
 -- The contents page: chapters under their continent, each with its count.
 local rows = journal.rows
@@ -990,7 +993,9 @@ local function reopen(mapID)
   slash("")
   return journal.heading.label.text
 end
-check(reopen(1432) == "Loch Modan" and rows[4].mark.shown, "in Loch Modan it opens there, where it was left")
+check(reopen(1432) == "Loch Modan", "in Loch Modan it opens there")
+local left = shownRow(LOCH_MODAN.pages[4])
+check(left and rows[left].mark.shown, "where it was left")
 check(reopen(1455) == "Loch Modan", "in a zone without pages it opens where it was left")
 player.parents = { [9001] = 9000, [9000] = 1426 }
 check(reopen(9001) == "Dun Morogh", "a cave's map leads to its zone")
@@ -1485,6 +1490,20 @@ do
       "creature " .. npcID .. " is saved")
   end
 
+  -- Every model a creature comes with is kept, over all checks.
+  local other = shared.npcs[1]
+  check(#saved.seen[other] == 1 and saved.seen[other][1].file == 500 and saved.seen[other][1].display == 1000 + other,
+    "the model is kept")
+  world.files[other] = 502
+  m = slash("check Dun Morogh")
+  wait(60)
+  check(#saved.seen[other] == 2 and saved.seen[other][2].file == 502, "another model is added")
+  check(logged("1 creatures with more than one model so far", m), "and counted, got " .. since(m))
+  m = slash("check Dun Morogh")
+  wait(60)
+  check(#saved.seen[other] == 2, "a model seen before is not added again")
+  world.files[other] = nil
+
   -- Models that never come, but for one that comes late. Stopping keeps what
   -- was found, and an older result does not stay.
   world.slowModel = true
@@ -1539,6 +1558,9 @@ do
   m = slash("check Dun Morogh")
   wait(1)
   check(saved.creatures[creatures[1]].file == 777 and saved.creatures[creatures[1]].unsure, "a leftover file is marked")
+  for _, model in ipairs(saved.seen[creatures[1]]) do
+    check(model.file ~= 777, "and not kept among the creature's models")
+  end
   slash("check stop")
   check(logged("0 pages with different models, %d+ unclear", m), "and reported, got " .. since(m))
   world.slowModel, world.staleFile = false, false
@@ -1552,6 +1574,31 @@ do
   check(not window().shown and logged("stopped because of an error", m) and logged("text broke", m), "an error ends the check")
   text.SetText = nil
   reports[#reports], handlerErrors[#handlerErrors] = nil, nil
+
+  -- Results saved before the list of models existed start it, but for unsure
+  -- and hidden ones; a damaged list is replaced.
+  ns.db.check = { creatures = {
+    [creatures[1]] = { file = 600, display = 601 },
+    [creatures[2]] = { file = 602, display = 603, unsure = true },
+    [creatures[3]] = { file = "SECRET", display = "SECRET" },
+  } }
+  ns.Check.Summary({ chapter })
+  local seen = ns.db.check.seen
+  check(seen[creatures[1]] and seen[creatures[1]][1].file == 600 and seen[creatures[1]][1].display == 601,
+    "an older result starts the list")
+  check(seen[creatures[2]] == nil and seen[creatures[3]] == nil, "but not an unsure or hidden one")
+  seen[creatures[1]], seen[creatures[2]] = "x", { "y", { file = "z" } }
+  slash("check Dun Morogh")
+  wait(60)
+  check(type(seen[creatures[1]]) == "table" and #seen[creatures[1]] == 1 and seen[creatures[1]][1].file == 500,
+    "a damaged list is replaced")
+  check(#seen[creatures[2]] == 1 and type(seen[creatures[2]][1].file) == "number"
+    and ns.Check.Summary({ chapter }) == #creatures, "damaged models in a list are dropped")
+
+  -- Damaged results do not take the models seen with them.
+  ns.db.check.creatures = 5
+  ns.Check.Summary({ chapter })
+  check(ns.db.check.seen == seen and #seen[creatures[1]] == 1, "the models seen outlast damaged results")
 
   -- Damaged results are replaced, or left out of the counts.
   ns.db.check = { creatures = 5 }
@@ -1573,6 +1620,7 @@ do
     "a hidden ID is marked")
   check(not saved.creatures[creatures[1]].unsure and logged("pages with different models, %d+ unclear", m),
     "and counted as unclear, got " .. since(m))
+  check(#saved.seen[creatures[1]] == 1, "and not kept among the creature's models")
   model.GetModelFileID, model.GetDisplayInfo = nil, nil
   issecretvalue = oldCheck
 
