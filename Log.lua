@@ -135,14 +135,31 @@ end
 
 local MAX_FIGHTS = 100
 
+-- Whether a readable value can be an ID: a whole number that %d can print.
+local function IsID(id)
+  return type(id) == "number" and id >= 0 and id < 2 ^ 31 and id == math.floor(id)
+end
+
 -- Keeps a won fight whose ID no page has, as fights[encounter ID] = { name,
--- zone, instanceID, time }, once for each ID. True if it is a new one.
+-- zone, instanceID, time }, once for each ID. True if it is a new one. Saved
+-- entries that are damaged, or whose fight a page knows by now, make room.
 function Log.KeepUnknown(encounterID, name)
-  if not ns.Readable(encounterID) or type(encounterID) ~= "number" or ns.Pages.byEncounter[encounterID] then return false end
+  if not ns.Readable(encounterID) or not IsID(encounterID) or ns.Pages.byEncounter[encounterID] then return false end
   local fights = ns.db.fights or {}
-  if type(fights[encounterID]) == "table" then return false end
+  local saved = fights[encounterID]
+  if type(saved) == "table" then
+    -- The fight's other event may bring the name that the first one lacked.
+    if not Text(saved.name) then saved.name = Text(name) end
+    return false
+  end
   local count = 0
-  for _ in pairs(fights) do count = count + 1 end
+  for id, entry in pairs(fights) do
+    if type(entry) ~= "table" or not IsID(id) or ns.Pages.byEncounter[id] then
+      fights[id] = nil
+    else
+      count = count + 1
+    end
+  end
   if count >= MAX_FIGHTS then return false end
   local now = Read(time)
   ns.db.fights = fights
@@ -159,7 +176,7 @@ end
 local function FightLine(encounterID, saved)
   local line = ("%d %s"):format(encounterID, Text(saved.name) or "(no name)")
   if Text(saved.zone) then line = line .. ", " .. saved.zone end
-  if type(saved.instanceID) == "number" then line = ("%s (%d)"):format(line, saved.instanceID) end
+  if IsID(saved.instanceID) then line = ("%s (%d)"):format(line, saved.instanceID) end
   return line
 end
 
@@ -168,8 +185,7 @@ end
 function Log.UnknownFights()
   local ids, lines = {}, {}
   for encounterID, saved in pairs(ns.db.fights or {}) do
-    if type(encounterID) == "number" and encounterID == math.floor(encounterID) and type(saved) == "table"
-      and not ns.Pages.byEncounter[encounterID] then
+    if IsID(encounterID) and type(saved) == "table" and not ns.Pages.byEncounter[encounterID] then
       ids[#ids + 1] = encounterID
     end
   end
@@ -199,9 +215,9 @@ end)
 -- works. Only a fight without a page asks to be reported.
 local function OnWon(encounterID, name)
   if not ns.db then return end
-  local known = Log.BossPage(encounterID, name) ~= nil
+  local new = Log.KeepUnknown(encounterID, name)
   Announce(Log.Beaten(encounterID, name))
-  if Log.KeepUnknown(encounterID, name) and not known then
+  if new and not Log.BossPage(encounterID, name) then
     ns.Print("you won a boss fight that the journal does not know. /fj fights shows it, so you can report it.")
   end
 end
@@ -214,12 +230,12 @@ ns.OnEvent("ENCOUNTER_END", function(_, encounterID, name, _, _, success)
 end)
 ns.OnEvent("BOSS_KILL", function(_, encounterID, name) OnWon(encounterID, name) end)
 
-ns.AddCommand("fights", "/fj fights - list the boss fights you won that the journal does not know, to report them", function()
+ns.AddCommand("fights", "/fj fights - list the boss fights you won whose number the journal does not know, to report them", function()
   local lines = Log.UnknownFights()
   if #lines == 0 then
-    ns.Print("the journal knows every boss fight you have won since it began to keep them.")
+    ns.Print("no won boss fight whose number the journal does not know. If a boss filled in no page, please leave its name on the addon's CurseForge page.")
     return
   end
-  ns.Print("boss fights the journal does not know. Please report them on its CurseForge page:")
+  ns.Print("boss fights whose number the journal does not know. Please report them on the addon's CurseForge page:")
   for _, line in ipairs(lines) do DEFAULT_CHAT_FRAME:AddMessage("  " .. line) end
 end)

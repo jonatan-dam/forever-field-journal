@@ -377,6 +377,10 @@ local function since(mark) return table.concat(output, "\n", mark) end
 check(SLASH_FIELDJOURNAL1 == "/fj" and SLASH_FIELDJOURNAL2 == "/fieldjournal", "both slash commands registered")
 local m = slash("probe")
 check(logged("not loaded yet", m) and ns.db == nil, "commands wait for the saved variables")
+m = #output + 1
+fire("ENCOUNTER_END", 99999, "Somebody", 1, 5, 1)
+fire("BOSS_KILL", 227, "High Interrogator Gerstahn")
+check(ns.db == nil and #output < m, "so do won boss fights")
 
 -- Saved variables from an older or damaged file: wrong types are reset.
 ForeverFieldJournalDB = { probeAuto = "yes", probe = 5, model = "x", check = 1, pages = true, fights = "x", keep = 1 }
@@ -1097,7 +1101,7 @@ do
 
   -- A won fight that no page knows is kept once, so the player can report it.
   m = slash("fights")
-  check(logged("knows every boss fight", m) and ns.db.fights == nil, "at first there is none")
+  check(logged("no won boss fight", m) and ns.db.fights == nil, "at first there is none")
   clock, m = 8900, #output + 1
   fire("ENCOUNTER_END", 99999, "Somebody", 1, 5, 0)
   check(ns.db.fights == nil and #output < m, "a lost fight is not kept")
@@ -1111,16 +1115,25 @@ do
   check(ns.db.fights[99999] == kept and #output < m, "once for each fight")
   fire("BOSS_KILL", 99990, HIDDEN)
   check(ns.db.fights[99990] and ns.db.fights[99990].name == nil, "a hidden name is left out")
+  fire("ENCOUNTER_END", 99991, nil, 1, 5, 1)
+  fire("BOSS_KILL", 99991, "Late Name")
+  check(ns.db.fights[99991].name == "Late Name", "the second event can bring the name")
+  ns.db.fights[99991] = nil
   ns.db.fights.x, ns.db.fights[5], ns.db.fights[227] = {}, "damaged", { name = "Known by now" }
   ns.db.fights[6] = { name = "|cff", zone = 5, instanceID = {} }
+  ns.db.fights[7], ns.db.fights[math.huge], ns.db.fights[7.5] = { name = "Half", instanceID = 230.5 }, {}, {}
   m = slash("fights")
   local list = since(m)
   check(list:find("99990 %(no name%), Blackrock Depths %(230%).*99999 Somebody, Blackrock Depths %(230%)") and list:find("  6 %(no name%)")
+    and list:find("  7 Half") and not list:find("230.5") and not list:find("inf") and not list:find("7%.5")
     and not list:find("damaged") and not list:find("Known by now") and not list:find("|cff|"), "/fj fights lists them, got " .. list)
   ns.db.fights = {}
   for i = 1, 100 do ns.db.fights[i + 100000] = {} end
   fire("BOSS_KILL", 99999, "Somebody")
   check(ns.db.fights[99999] == nil, "there is an end to it")
+  ns.db.fights[100001], ns.db.fights[227] = "damaged", {}
+  fire("BOSS_KILL", 99999, "Somebody")
+  check(ns.db.fights[99999] and not ns.db.fights[100001] and not ns.db.fights[227], "damaged and known ones make room")
   ns.db.fights = nil
 
   clock = 9000

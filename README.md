@@ -39,7 +39,7 @@ When a page fills in while the journal is closed, a slip of paper at the top of 
 | `/fj minimap` | Hides the minimap button, or shows it again. |
 | `/fj notice` | Turns the notice for a new page off, or on again. The line in chat stays. |
 | `/fj tooltip` | Turns the journal's line on creature tooltips off, or on again. |
-| `/fj fights` | Lists the boss fights you won that the journal does not know, with the number the game gives each. Please report them on the addon's CurseForge page, so they can get a page or fill in the one they have. |
+| `/fj fights` | Lists the boss fights you won whose number the journal does not know. Please report them on the addon's CurseForge page, so they can get a page or so the page they have fills in for everyone. The game does not report every fight: if the list is empty and a boss filled in no page, report its name. |
 | `/fj help` | Lists the commands. `/fj help testing` lists the ones for testing. |
 | `/fj probe` | For testing. Records what the game reports about your target: its ID, name, creature type and family, classification and level, plus your zone, whether you are in combat or in an instance, and the time. Prints one line; values the game hides show as *hidden*. Players and their pets are skipped; when the game hides whether the target is a player's, the entry is kept without its name. |
 | `/fj probe auto` | Turns automatic probing on or off (`/fj probe auto on`, `/fj probe auto off`): each new target is recorded. |
