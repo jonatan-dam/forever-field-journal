@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.2.0-beta4
+## 1.0.0
+
+The first full release: 1343 pages, for 44 open-world zones, 28 dungeons and 3 raids. Since 0.2.0-beta3:
 
 - 185 new pages in the open world, for creatures you could target without getting a page:
   - Critters, such as deer, squirrels, sheep, toads and rats. Each kind has one page, in the zone where you usually meet it first.
