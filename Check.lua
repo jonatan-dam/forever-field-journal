@@ -308,10 +308,18 @@ end
 -- The command
 ---------------------------------------------------------------------------
 
-local function ChapterNamed(name)
+-- The chapter with a name in lowercase, or all those of a group on the contents
+-- page, such as "raids": what to call them, and a list. Nil for neither.
+local function ChaptersNamed(name)
+  local group, title = {}, nil
   for _, chapter in ipairs(ns.Pages.chapters) do
-    if chapter.title:lower() == name then return chapter end
+    if chapter.title:lower() == name then return chapter.title, { chapter } end
+    if chapter.continent:lower() == name then
+      title = chapter.continent
+      group[#group + 1] = chapter
+    end
   end
+  if title then return title, group end
 end
 
 ns.AddCommand("check",
@@ -335,10 +343,15 @@ ns.AddCommand("check",
       Check.Start("every zone", ns.Pages.chapters)
       return
     end
-    local chapter
-    if word == "" then chapter = ns.Journal.PlayerChapter() else chapter = ChapterNamed(word) end
-    if chapter then
-      Check.Start(chapter.title, { chapter })
+    local title, chapters
+    if word == "" then
+      local chapter = ns.Journal.PlayerChapter()
+      if chapter then title, chapters = chapter.title, { chapter } end
+    else
+      title, chapters = ChaptersNamed(word)
+    end
+    if title then
+      Check.Start(title, chapters)
     elseif word == "" then
       ns.Print("the journal has no chapter for this zone. Name one, such as /fj check Dun Morogh, or /fj check all.")
     else

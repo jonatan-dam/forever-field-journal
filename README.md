@@ -14,14 +14,15 @@ Drag the minimap button to move it. `/fj minimap` hides it.
 
 When a page fills in while the journal is closed, a slip of paper at the top of the screen says so for a few seconds. The tooltip of a creature that has a page says whether it is in your journal yet, except in dungeons.
 
-- **Chapters:** 45, with 1112 pages in all: 44 zones (the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever) and, as a trial, one dungeon.
-- **Blackrock Depths** has a page for each of 20 boss fights. Win the fight to fill in its page. The other creatures there have no pages, because in a dungeon the game hides from addons who a creature is. For the same reason the *Ring of Law* page shows the arena's judge, not the champion you fought. Fights you won before this version are not filled in.
+- **Chapters:** 75, with 1343 pages in all: 44 zones (the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever), 28 dungeons and 3 raids.
+- **Dungeons and raids** have a page for each boss fight. Win the fight to fill in its page. The other creatures there have no pages, because in a dungeon the game hides from addons who a creature is. For the same reason the *Ring of Law* page in Blackrock Depths shows the arena's judge, not the champion you fought. Fights you won before this version are not filled in. A few bosses have no page, because it is not known how the game reports their fights. Some can only be fought by one faction, such as the Lost Dwarves of Uldaman.
+- **Great bosses:** every raid boss, and the final boss of each dungeon, has a few more words on its page. They show once you have beaten it. The notice for such a page is grander, stays longer and makes a sound.
 - **Long chapters:** scroll the list, or click *More* below it.
 - **Critters, and many of the named elites and bosses** of the open world, stand among the other creatures of their zone.
 - **Rare creatures** have pages of their own, under a *Rare* heading at the end of their zone.
 - **Creatures found in several zones** have one page, in the chapter where you usually meet them first. Meeting one anywhere fills it in.
 - **Two journals:** *This character*, which opens first, has only the pages this character has filled in, with its own times and places. *Account* has every page any of your characters has filled in.
-- **Not every target has a page.** Townspeople, guards and most human camps have none. Nor have some elites, among them those whose kind is not known yet, and the creatures of dungeons, apart from the bosses of Blackrock Depths.
+- **Not every target has a page.** Townspeople, guards and most human camps have none. Nor have some elites, among them those whose kind is not known yet, and the creatures of dungeons and raids, apart from the bosses.
 - **Corpses do not count.** You have to meet a creature alive.
 - **Creatures you met before installing the addon** are not filled in. Target one again.
 - **Creatures that glow,** such as ghosts, fire and other elementals, would shine through a silhouette. Until you meet one, its page has a dark icon with a "?" instead.
@@ -43,7 +44,7 @@ When a page fills in while the journal is closed, a slip of paper at the top of 
 | `/fj probe auto` | Turns automatic probing on or off (`/fj probe auto on`, `/fj probe auto off`): each new target is recorded. |
 | `/fj probe clear` | Deletes the recorded entries. The last 1000 are kept otherwise. |
 | `/fj model [NPC ID]` | For testing. Opens the silhouette test for that creature, or for the last creature you probed. Drag a model to turn them all. Which model methods the game offers is saved too. |
-| `/fj check [zone]` | For testing. Checks that the game has a 3D model for every creature of a zone's chapter, and whether the creatures that share a page have the same shape. Without a zone it takes the one you are in; `/fj check all` takes every zone. A small window shows how far it is. Chat only gives the counts; which creatures they are is saved on `/reload`. Checking a zone again replaces its results, but every model a creature has come with is kept, because the game may give one creature a different look each time. |
+| `/fj check [zone]` | For testing. Checks that the game has a 3D model for every creature of a zone's chapter, and whether the creatures that share a page have the same shape. Without a zone it takes the one you are in; `/fj check all` takes every chapter, and `/fj check dungeons` or `/fj check raids` all of a group. A small window shows how far it is. Chat only gives the counts; which creatures they are is saved on `/reload`. Checking a zone again replaces its results, but every model a creature has come with is kept, because the game may give one creature a different look each time. |
 | `/fj check stop` | Ends the check. What it found so far is kept. |
 | `/fj check clear` | Deletes the results. |
 

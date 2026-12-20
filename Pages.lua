@@ -14,7 +14,8 @@
 --   title      the zone's name
 --   continent  the heading it stands under on the contents page
 --   mapID      the zone's map, so the journal can open where the player is
---   instanceID for a dungeon, instead of mapID: the game gives no map inside one
+--   instanceID for a dungeon or raid, instead of mapID: the game gives no map
+--              inside one
 --   pages      its pages, in order, the rare creatures last
 --
 -- A creature found in several zones has one page, in the chapter where
@@ -34,8 +35,13 @@
 --   hint    where it lives, without naming it
 --   note    the author's diary, without naming it either: both show while
 --           the page is still locked
---   encounter  in a dungeon, the ID of a boss fight: winning it fills in the
---           page, and targeting the boss does not
+--   encounter  in a dungeon or raid, the ID of a boss fight, or a list when the
+--           game has several for it: winning it fills in the page, and targeting
+--           the boss does not
+--   tale    for a great boss (every one of a raid, the final one of a dungeon or
+--           wing): a few more words, which show only once the page is filled in,
+--           so they may name it. Its hint, note and tale are at most 90
+--           characters each, to fit the page together
 local _, ns = ...
 
 local Pages = {}
@@ -62,9 +68,11 @@ function Pages.Add(chapter)
     Pages.byID[page.id] = page
     Pages.list[#Pages.list + 1] = page
     page.chapter, page.index = chapter, #Pages.list
-    if page.encounter then
-      assert(not Pages.byEncounter[page.encounter], "boss fight on two pages: " .. page.encounter)
-      Pages.byEncounter[page.encounter] = page
+    local fights = page.encounter or {}
+    if type(fights) == "number" then fights = { fights } end
+    for _, encounterID in ipairs(fights) do
+      assert(not Pages.byEncounter[encounterID], "boss fight on two pages: " .. encounterID)
+      Pages.byEncounter[encounterID] = page
     end
     for _, npcID in ipairs(page.npcs) do
       assert(not Pages.byNpc[npcID], "creature on two pages: " .. npcID)

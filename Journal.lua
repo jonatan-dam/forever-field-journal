@@ -3,7 +3,7 @@
 -- right page is the selected creature's. The words at the top left choose the account's
 -- journal or the character's. A locked page shows a black silhouette, the
 -- hint and the note; a filled-in page shows the creature, its name, and when
--- and where it was logged.
+-- and where it was logged, and for a great boss the tale.
 --
 -- Display only: plain frames and PlayerModels, nothing secure, nothing that
 -- touches action bars. Every model call runs under pcall.
@@ -303,7 +303,7 @@ local function RefreshPage()
     frame.kind:SetText(other and "First met: " .. other or "")
     frame.logged:SetText(LoggedLine(entry))
   else
-    frame.kind:SetText("")
+    frame.kind:SetText(page.tale and "A great foe. Beat it, and there is more to read here." or "")
     local account = scope == "account"
     if page.encounter then
       frame.logged:SetText(account and "Not yet beaten. Win the fight to fill in this page."
@@ -316,6 +316,7 @@ local function RefreshPage()
   frame.zone:SetText(page.chapter.title .. (page.rare and ", rare" or ""))
   frame.hint:SetText(page.hint)
   frame.note:SetText(page.note)
+  frame.tale:SetText(entry and page.tale or "")
   ShowModel(page, entry)
 end
 
@@ -595,6 +596,9 @@ local function CreateRightPage(f)
   f.note = Ink(f, "GameFontNormal", FADED)
   f.note:SetPoint("TOP", f.hint, "BOTTOM", 0, -10)
   f.note:SetWidth(RIGHT_W)
+  f.tale = Ink(f, "GameFontNormal", INK)
+  f.tale:SetPoint("TOP", f.note, "BOTTOM", 0, -10)
+  f.tale:SetWidth(RIGHT_W)
 end
 
 local function CreateWindow()
