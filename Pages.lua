@@ -14,6 +14,7 @@
 --   title      the zone's name
 --   continent  the heading it stands under on the contents page
 --   mapID      the zone's map, so the journal can open where the player is
+--   instanceID for a dungeon, instead of mapID: the game gives no map inside one
 --   pages      its pages, in order, the rare creatures last
 --
 -- A creature found in several zones has one page, in the chapter where
@@ -33,21 +34,27 @@
 --   hint    where it lives, without naming it
 --   note    the author's diary, without naming it either: both show while
 --           the page is still locked
+--   encounter  in a dungeon, the ID of a boss fight: winning it fills in the
+--           page, and targeting the boss does not
 local _, ns = ...
 
 local Pages = {}
 ns.Pages = Pages
 
 -- Filled by Pages.Add: the chapters and all the pages in order, and the page of
--- a creature, the page with an ID and the chapter of a map.
+-- a creature, the page with an ID, the chapter of a map or a dungeon, and the
+-- page of a boss fight.
 Pages.chapters, Pages.list = {}, {}
 Pages.byNpc, Pages.byID, Pages.byMap = {}, {}, {}
+Pages.byInstance, Pages.byEncounter = {}, {}
 
 -- Adds a chapter after the others. A mistake in the data is an error here, so
 -- the tests find it.
 function Pages.Add(chapter)
-  assert(not Pages.byMap[chapter.mapID], "two chapters for map " .. chapter.mapID)
-  Pages.byMap[chapter.mapID] = chapter
+  local places, place = Pages.byMap, chapter.mapID
+  if chapter.instanceID then places, place = Pages.byInstance, chapter.instanceID end
+  assert(not places[place], "two chapters for map or dungeon " .. place)
+  places[place] = chapter
   Pages.chapters[#Pages.chapters + 1] = chapter
   chapter.first = #Pages.list + 1
   for _, page in ipairs(chapter.pages) do
@@ -55,6 +62,10 @@ function Pages.Add(chapter)
     Pages.byID[page.id] = page
     Pages.list[#Pages.list + 1] = page
     page.chapter, page.index = chapter, #Pages.list
+    if page.encounter then
+      assert(not Pages.byEncounter[page.encounter], "boss fight on two pages: " .. page.encounter)
+      Pages.byEncounter[page.encounter] = page
+    end
     for _, npcID in ipairs(page.npcs) do
       assert(not Pages.byNpc[npcID], "creature on two pages: " .. npcID)
       Pages.byNpc[npcID] = page

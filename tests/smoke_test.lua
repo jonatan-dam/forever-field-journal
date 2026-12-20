@@ -289,6 +289,10 @@ function UnitLevel() return target.level end
 function UnitAffectingCombat(unit) assert(unit == "player") return player.combat end
 function IsInInstance() return player.inInstance, player.instanceType end
 function GetRealZoneText() return player.mapName end
+-- The instance ID is the 8th value; outside instances it is the continent's.
+function GetInstanceInfo()
+  return player.mapName, player.instanceType, 1, "Normal", 5, 0, false, player.instanceID or 0, 5
+end
 C_Map = {
   GetBestMapForUnit = function(unit) assert(unit == "player") return player.mapID end,
   GetMapInfo = function(id)
@@ -324,7 +328,7 @@ for _, file in ipairs(rootFiles or {}) do
   assert(position[file], file .. " is not in the toc")
 end
 local ORDER = { "GUID.lua", "Core.lua", "Pages.lua", "PagesEasternKingdoms.lua", "PagesKalimdor.lua",
-  "PagesAcrossTheSea.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua", "Notice.lua", "Tooltip.lua",
+  "PagesAcrossTheSea.lua", "PagesDungeons.lua", "Probe.lua", "Model.lua", "Log.lua", "Journal.lua", "Notice.lua", "Tooltip.lua",
   "Check.lua", "MinimapButton.lua" }
 for i, file in ipairs(ORDER) do
   assert(position[file], "the toc lacks " .. file)
@@ -1031,6 +1035,80 @@ check(reopen(1432) == "Loch Modan", "but only once")
 ns.db.pages["dunmorogh-black-bear"], ns.charDb.pages["dunmorogh-black-bear"] = nil, nil
 player.mapID = 1429
 
+-- In a dungeon the game hides every creature, and gives no map. The pages are
+-- boss fights, and winning one fills its page in.
+do
+  local DEPTHS = ns.Pages.byInstance[230]
+  local GERSTAHN, RING = "blackrockdepths-high-interrogator-gerstahn", "blackrockdepths-ring-of-law"
+  local function filled(id) return ns.db.pages[id], ns.charDb.pages[id] end
+  local function locked(id)
+    local a, c = filled(id)
+    return a == nil and c == nil
+  end
+  player.inInstance, player.instanceType, player.instanceID = true, "party", 230
+  player.mapName = "Blackrock Depths"
+  check(reopen(nil) == "Blackrock Depths", "in the dungeon it opens there, without a map")
+  ns.Journal.Select(ns.Pages.byID[GERSTAHN].index)
+  check(journal.pageTitle.text == "???" and journal.logged.text:find("Win the fight") and journal.dark.creature == 9018,
+    "a locked boss page says how to fill it in")
+  character:Fire("OnClick")
+  check(journal.logged.text:find("by this character. Win the fight"), "in the character's journal too")
+  account:Fire("OnClick")
+  journal.close:Fire("OnClick")
+
+  -- What must not fill in a page.
+  m = #output + 1
+  target = boar(9018, "High Interrogator Gerstahn")
+  fire("PLAYER_TARGET_CHANGED")
+  fire("ENCOUNTER_END", 227, "High Interrogator Gerstahn", 1, 5, 0)
+  fire("ENCOUNTER_END", 227, "High Interrogator Gerstahn", 1, 5)
+  fire("ENCOUNTER_END", 227, "High Interrogator Gerstahn", 1, 5, HIDDEN)
+  fire("ENCOUNTER_END", HIDDEN, HIDDEN, HIDDEN, HIDDEN, 1)
+  fire("BOSS_KILL", HIDDEN, HIDDEN)
+  fire("BOSS_KILL")
+  fire("BOSS_KILL", "227", "High Interrogator Gerstahn")
+  fire("ENCOUNTER_END", 99999, "Somebody", 1, 5, 1)
+  check(locked(GERSTAHN) and #output < m, "a target, a lost fight, hidden values and unknown fights fill in nothing")
+
+  clock = 9000
+  fire("ENCOUNTER_END", 227, "High Interrogator Gerstahn", 1, 5, 1)
+  local a, c = filled(GERSTAHN)
+  check(a and c and a.npcID == 9018 and a.time == 9000 and a.name == "High Interrogator Gerstahn"
+    and a.zone == "Blackrock Depths" and c.npcID == 9018, "a won fight fills its page in, in both journals")
+  check(logged(("new page: High Interrogator Gerstahn %%(Blackrock Depths, 1 of %d%%)"):format(#DEPTHS.pages), m), "and says so")
+  m, clock = #output + 1, 9100
+  fire("BOSS_KILL", 227, "High Interrogator Gerstahn")
+  check(filled(GERSTAHN).time == 9000 and #output < m, "the second event for one fight changes nothing")
+  slash("")
+  check(journal.pageTitle.text == "High Interrogator Gerstahn" and journal.lit.creature == 9018
+    and journal.logged.text == "Logged DATE9000, Blackrock Depths" and journal.kind.text == "", "the journal opens at the page")
+
+  -- A client in another language names the fight in it.
+  ns.charDb.pages[GERSTAHN].name, ns.db.pages[GERSTAHN].name = "Grossinquisitorin", "Grossinquisitorin"
+  ns.Journal.Select(ns.Pages.byID[GERSTAHN].index)
+  check(journal.pageTitle.text == "High Interrogator Gerstahn" and journal.kind.text == "", "a fight is not somebody first met")
+
+  -- BOSS_KILL alone is enough, and so is a fight whose name is hidden.
+  fire("BOSS_KILL", 230, HIDDEN)
+  check(filled(RING) and filled(RING).name == nil and filled(RING).npcID == 10096 and journal.pageTitle.text == "Ring of Law"
+    and journal.lit.creature == 10096, "a hidden name is left out, and the open journal turns to the page")
+
+  -- A hidden instance, or a client that cannot tell, falls back on the map.
+  ns.Journal.Select(1)
+  player.instanceID = HIDDEN
+  check(reopen(1432) == "Loch Modan", "a hidden instance falls back on the map")
+  local realInfo = GetInstanceInfo
+  GetInstanceInfo = nil
+  check(reopen(1426) == "Dun Morogh", "and so does a client without the function")
+  GetInstanceInfo = realInfo
+
+  for _, id in ipairs({ GERSTAHN, RING }) do ns.db.pages[id], ns.charDb.pages[id] = nil, nil end
+  player.inInstance, player.instanceType, player.instanceID = false, "none", nil
+  player.mapName, player.mapID = "Dun Morogh", 1429
+  target = boar()
+  ns.Journal.Select(DUN_MOROGH.first + 1)
+end
+
 -- The help line shows only while the cursor is on the creature.
 check(not journal.help.shown, "no help line at first")
 journal.box:Fire("OnEnter")
@@ -1241,7 +1319,8 @@ for i = 1, 40 do
 end
 local zone = { title = "Zone", continent = "Continent", mapID = 1, first = 1, pages = many }
 for i, p in ipairs(many) do p.chapter, p.rare = zone, i > 10 or nil end
-local ns3 = setmetatable({ Pages = { list = many, chapters = { zone }, byNpc = {}, byID = {}, byMap = {} } },
+local ns3 = setmetatable({ Pages = { list = many, chapters = { zone }, byNpc = {}, byID = {}, byMap = {}, byInstance = {},
+  byEncounter = {} } },
   { __index = ns })
 assert(loadfile("Log.lua"))(ADDON, setmetatable({ OnEvent = function() end }, {
   __index = ns3, __newindex = function(_, key, value) rawset(ns3, key, value) end }))

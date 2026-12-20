@@ -67,7 +67,13 @@ local index, continents, last = 0, {}, nil
 for _, chapter in ipairs(Pages.chapters) do
   local title = tostring(chapter.title)
   check(plain(chapter.title) and plain(chapter.continent), title .. ": title and continent are plain text")
-  check(type(chapter.mapID) == "number" and Pages.byMap[chapter.mapID] == chapter, title .. ": found by its map")
+  if chapter.continent == "Dungeons" then
+    check(type(chapter.instanceID) == "number" and Pages.byInstance[chapter.instanceID] == chapter
+      and chapter.mapID == nil, title .. ": found by its instance")
+  else
+    check(type(chapter.mapID) == "number" and Pages.byMap[chapter.mapID] == chapter
+      and chapter.instanceID == nil, title .. ": found by its map")
+  end
   check(#chapter.pages > 0 and chapter.first == index + 1, title .. ": has pages, and knows the first")
   if chapter.continent ~= last then
     last = chapter.continent
@@ -79,6 +85,12 @@ for _, chapter in ipairs(Pages.chapters) do
   for _, page in ipairs(chapter.pages) do
     index = index + 1
     check(page.rare == nil or page.rare == true, page.id .. ": rare is true or absent")
+    -- A dungeon hides its creatures, so only a won boss fight can fill in a page there.
+    if chapter.instanceID then
+      check(type(page.encounter) == "number" and Pages.byEncounter[page.encounter] == page, page.id .. ": found by its boss fight")
+    else
+      check(page.encounter == nil, page.id .. ": no boss fight in the open world")
+    end
     check(page.rare or not rare, page.id .. ": common creatures stand before the rare ones")
     rare = page.rare or rare
     check(page.chapter == chapter and page.index == index and Pages.list[index] == page, page.id .. ": knows its place")
@@ -1182,6 +1194,26 @@ local IDS = {
   ["zephrasisle-galemender-delanea"] = true,
   ["zephrasisle-mystmane"] = true,
   ["zephrasisle-teldaeor-the-stormspeaker"] = true,
+  ["blackrockdepths-high-interrogator-gerstahn"] = false,
+  ["blackrockdepths-lord-roccor"] = false,
+  ["blackrockdepths-houndmaster-grebmar"] = false,
+  ["blackrockdepths-ring-of-law"] = false,
+  ["blackrockdepths-pyromancer-loregrain"] = false,
+  ["blackrockdepths-the-vault"] = false,
+  ["blackrockdepths-warder-stilgiss"] = false,
+  ["blackrockdepths-fineous-darkvire"] = false,
+  ["blackrockdepths-lord-incendius"] = false,
+  ["blackrockdepths-baelgar"] = false,
+  ["blackrockdepths-general-angerforge"] = false,
+  ["blackrockdepths-golem-lord-argelmach"] = false,
+  ["blackrockdepths-hurley-blackbreath"] = false,
+  ["blackrockdepths-phalanx"] = false,
+  ["blackrockdepths-ribbly-screwspigot"] = false,
+  ["blackrockdepths-plugger-spazzring"] = false,
+  ["blackrockdepths-ambassador-flamelash"] = false,
+  ["blackrockdepths-the-seven"] = false,
+  ["blackrockdepths-magmus"] = false,
+  ["blackrockdepths-emperor-dagran-thaurissan"] = false,
 }
 for id, rare in pairs(IDS) do
   local page = Pages.byID[id]

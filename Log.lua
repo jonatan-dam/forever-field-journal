@@ -1,5 +1,7 @@
 -- Fills in pages: targeting a living creature that has a page logs it, once
--- for the account and once for each character. The two journals are kept apart:
+-- for the account and once for each character. In a dungeon the game hides who
+-- every creature is, so there the pages are those of boss fights, and winning
+-- the fight fills one in. The two journals are kept apart:
 --   "account"    ForeverFieldJournalDB.pages, shared by all characters
 --   "character"  ForeverFieldJournalCharDB.pages, this character's own
 -- Each holds pages[page id] = { npcID, time, name, zone }. name and zone are
@@ -23,9 +25,10 @@ local function Store(scope)
   return ns.charDb
 end
 
--- Plain text from the game, or nil.
+-- Plain text from the game, or nil. The value may be hidden, so whether it is
+-- readable is asked first.
 local function Text(value)
-  if not IsMarker(value) and ns.IsPlainText(value) then return value end
+  if ns.IsPlainText(value) and not IsMarker(value) then return value end
 end
 
 -- A copy of what a journal holds for a page, each field checked, or nil while
@@ -66,21 +69,19 @@ function Log.PageOf(guid)
 end
 
 -- The same for the target. A corpse does not count: the creature has to be
--- met alive.
+-- met alive. Nor does a boss whose fight has to be won.
 local function TargetPage()
   local guid = Read(UnitGUID, "target")
   if IsMarker(guid) then return nil end
   local page, npcID = Log.PageOf(guid)
-  if not page or Read(UnitIsDead, "target") == true then return nil end
+  if not page or page.encounter or Read(UnitIsDead, "target") == true then return nil end
   return page, npcID
 end
 
--- Logs the target in each journal where its page is still locked. Returns the
--- page and the journals it is new in, as { account = true, character = true },
--- or nil when it is new in neither.
-function Log.Target()
-  local page, npcID = TargetPage()
-  if not page then return nil end
+-- Fills in a page in each journal where it is still locked. `name` may be
+-- hidden. Returns the page and the journals it is new in, as
+-- { account = true, character = true }, or nil when it is new in neither.
+local function Save(page, npcID, name)
   local new
   for _, scope in ipairs(Log.SCOPES) do
     if not Log.Entry(scope, page) then
@@ -89,7 +90,7 @@ function Log.Target()
       store.pages[page.id] = {
         npcID = npcID,
         time = type(now) == "number" and now or nil,
-        name = Text((Read(UnitName, "target"))),
+        name = Text(name),
         zone = Text((Read(GetRealZoneText))),
       }
       new = new or {}
@@ -99,9 +100,23 @@ function Log.Target()
   if new then return page, new end
 end
 
-ns.OnEvent("PLAYER_TARGET_CHANGED", function()
-  if not ns.db then return end
-  local page, new = Log.Target()
+-- Logs the target, and returns what Save does.
+function Log.Target()
+  local page, npcID = TargetPage()
+  if page then return Save(page, npcID, (Read(UnitName, "target"))) end
+end
+
+-- Logs a boss fight that was won, by the encounter ID and name the game gave,
+-- and returns what Save does. Nobody can tell which creatures were in it, so
+-- the page shows its own.
+function Log.Beaten(encounterID, name)
+  if not ns.Readable(encounterID) or type(encounterID) ~= "number" then return nil end
+  local page = ns.Pages.byEncounter[encounterID]
+  if page then return Save(page, page.model, name) end
+end
+
+-- Tells the player about a page that was filled in, if one was.
+local function Announce(page, new)
   if not page then return end
   local scope = new.account and "account" or "character"
   local filled, total = Log.Count(scope, page.chapter)
@@ -111,4 +126,18 @@ ns.OnEvent("PLAYER_TARGET_CHANGED", function()
   ns.Tooltip.OnNewPage(page)
   -- The open journal turns to the page itself.
   if not ns.Journal.IsOpen() then ns.Notice.Show(page, new, filled, total) end
+end
+
+ns.OnEvent("PLAYER_TARGET_CHANGED", function()
+  if ns.db then Announce(Log.Target()) end
+end)
+
+-- The game may tell of a won fight by either event, or by both: the second
+-- finds the page filled in. ENCOUNTER_END also comes when the fight is lost.
+ns.OnEvent("ENCOUNTER_END", function(_, encounterID, name, _, _, success)
+  if not ns.db or not ns.Readable(success) then return end
+  if success == 1 or success == true then Announce(Log.Beaten(encounterID, name)) end
+end)
+ns.OnEvent("BOSS_KILL", function(_, encounterID, name)
+  if ns.db then Announce(Log.Beaten(encounterID, name)) end
 end)
