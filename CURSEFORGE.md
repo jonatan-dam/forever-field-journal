@@ -33,7 +33,7 @@ Click the book on the edge of your minimap, or type `/fj`. The journal opens at 
 
 ## Good to know
 
-- **This is a beta.** The pages were checked against a creature database, and only some of them in the game. If a hint leads you the wrong way, or a silhouette does not match its page, please leave a comment with the name of the page.
+- The pages were checked against a creature database, and only some of them in the game. The raids have not been tried in the game yet. If a hint leads you the wrong way, or a silhouette does not match its page, please leave a comment with the name of the page.
 - Creatures that you met before installing the addon are not filled in. Target one again.
 - In dungeons the game hides from addons who a creature is, so the chapters of dungeons and raids have only the boss fights. Some bosses, and most rare ones, have no page yet. If you beat a boss and no page fills in, type `/fj fights` and leave a comment with what it lists, or with the name of the boss if it lists nothing.
 - The game can hide from addons who your target is. The journal then logs nothing.
