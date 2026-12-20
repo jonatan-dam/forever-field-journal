@@ -1621,6 +1621,9 @@ do
   check(raiders > 0 and logged(("models of %d creatures of Raids"):format(raiders), m), "a group is checked whole, got " .. since(m))
   wait(60)
   check(logged(("Raids: %d creatures checked"):format(raiders), m), "to its end")
+  for npcID in pairs(saved.creatures) do
+    if ns.Pages.byNpc[npcID].encounter then saved.creatures[npcID], saved.seen[npcID] = nil, nil end
+  end
 
   -- Every model a creature comes with is kept, over all checks.
   local other = shared.npcs[1]
