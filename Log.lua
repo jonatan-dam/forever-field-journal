@@ -4,8 +4,10 @@
 -- the fight fills one in. The two journals are kept apart:
 --   "account"    ForeverFieldJournalDB.pages, shared by all characters
 --   "character"  ForeverFieldJournalCharDB.pages, this character's own
--- Each holds pages[page id] = { npcID, time, name, zone }. name and zone are
--- absent when the game hid them or gave no plain text.
+-- Each holds pages[page id] = { npcID, time, name, zone, met }, the first
+-- meeting. name and zone are absent when the game hid them or gave no plain
+-- text. When a page covers several kinds of creature, met[npcID] = { time,
+-- name, zone } is the first meeting with each of the others.
 --
 -- A hidden identity logs nothing. Values from the game go through Probe.Read,
 -- which replaces a hidden one before anything else looks at it.
@@ -51,6 +53,43 @@ function Log.Entry(scope, page)
   }
 end
 
+-- The kinds of creature met on a page, in a journal: a list of { npcID, time,
+-- name, zone }, each field checked, the first one met first and the others in
+-- the page's order. A creature that has moved to another page is left out, and
+-- a boss fight has no kinds: which creatures were in it is hidden.
+function Log.Kinds(scope, page)
+  local pages = Store(scope).pages
+  local saved = pages and pages[page.id]
+  local kinds, seen = {}, {}
+  if type(saved) ~= "table" or page.encounter then return kinds end
+  local function Add(npcID, meeting)
+    if type(npcID) ~= "number" or type(meeting) ~= "table" or ns.Pages.byNpc[npcID] ~= page then return end
+    local kind = ns.Pages.KindOf(page, npcID)
+    if seen[kind] then return end
+    seen[kind] = true
+    kinds[#kinds + 1] = {
+      npcID = npcID,
+      time = type(meeting.time) == "number" and meeting.time or nil,
+      name = Text(meeting.name),
+      zone = Text(meeting.zone),
+    }
+  end
+  Add(saved.npcID, saved)
+  if type(saved.met) == "table" then
+    for _, npcID in ipairs(page.npcs) do Add(npcID, saved.met[npcID]) end
+  end
+  return kinds
+end
+
+-- What a journal holds about a creature of a page, as Log.Kinds gives it, or
+-- nil while its kind has not been met.
+function Log.Kind(scope, page, npcID)
+  local kind = ns.Pages.KindOf(page, npcID)
+  for _, met in ipairs(Log.Kinds(scope, page)) do
+    if ns.Pages.KindOf(page, met.npcID) == kind then return met end
+  end
+end
+
 -- How many pages are filled in in a journal, and how many there are: in a
 -- chapter, or without one in the whole journal.
 function Log.Count(scope, chapter)
@@ -81,26 +120,40 @@ local function TargetPage()
   return page, npcID
 end
 
--- Fills in a page in each journal where it is still locked. `name` may be
--- hidden. Returns the page and the journals it is new in, as
--- { account = true, character = true }, or nil when it is new in neither.
+-- A meeting that happens now. `name` may be hidden.
+local function Meeting(name)
+  local now = Read(time)
+  return {
+    time = type(now) == "number" and now or nil,
+    name = Text(name),
+    zone = Text((Read(GetRealZoneText))),
+  }
+end
+
+-- Fills in a page in each journal where it is still locked, and where it is
+-- not, adds the creature to the kinds met on it. `name` may be hidden. Returns
+-- nil when nothing is new, or else the page, the journals where the page is new,
+-- as { account = true, character = true }, or nil when it is new in neither, and
+-- the NPC ID with the journals where only its kind is new, in the same way.
 local function Save(page, npcID, name)
-  local new
+  local new, newKind
   for _, scope in ipairs(Log.SCOPES) do
     if not Log.Entry(scope, page) then
-      local store, now = Store(scope), Read(time)
+      local store, meeting = Store(scope), Meeting(name)
       store.pages = store.pages or {}
-      store.pages[page.id] = {
-        npcID = npcID,
-        time = type(now) == "number" and now or nil,
-        name = Text(name),
-        zone = Text((Read(GetRealZoneText))),
-      }
+      meeting.npcID = npcID
+      store.pages[page.id] = meeting
       new = new or {}
       new[scope] = true
+    elseif not page.encounter and not Log.Kind(scope, page, npcID) then
+      local saved = Store(scope).pages[page.id]
+      if type(saved.met) ~= "table" then saved.met = {} end
+      saved.met[npcID] = Meeting(name)
+      newKind = newKind or {}
+      newKind[scope] = true
     end
   end
-  if new then return page, new end
+  if new or newKind then return page, new, npcID, newKind end
 end
 
 -- Logs the target, and returns what Save does.
@@ -194,9 +247,21 @@ function Log.UnknownFights()
   return lines
 end
 
--- Tells the player about a page that was filled in, if one was.
-local function Announce(page, new)
+-- Tells the player about another kind met on a page that was filled in before:
+-- a line in chat, and no notice, because there are many.
+local function AnnounceKind(page, npcID, new)
+  local scope = new.account and "account" or "character"
+  local met = Log.Kind(scope, page, npcID)
+  ns.Print(("%s: %s (%s, %d of %d)."):format(new.account and "new kind" or "new kind for this character",
+    met and met.name or "another one", page.title, #Log.Kinds(scope, page), page.kinds))
+  ns.Journal.OnNewKind(page, npcID)
+  ns.Tooltip.OnNewPage(page)
+end
+
+-- Tells the player about a page that was filled in, or a kind that was met.
+local function Announce(page, new, npcID, newKind)
   if not page then return end
+  if not new then return AnnounceKind(page, npcID, newKind) end
   local scope = new.account and "account" or "character"
   local filled, total = Log.Count(scope, page.chapter)
   ns.Print(("%s: %s (%s, %d of %d). Type /fj to read it."):format(
@@ -230,12 +295,17 @@ ns.OnEvent("ENCOUNTER_END", function(_, encounterID, name, _, _, success)
 end)
 ns.OnEvent("BOSS_KILL", function(_, encounterID, name) OnWon(encounterID, name) end)
 
-ns.AddCommand("fights", "/fj fights - list the boss fights you won whose number the journal does not know, to report them", function()
+-- Shows the fights to report in a window to copy them from.
+function Log.ShowUnknownFights()
   local lines = Log.UnknownFights()
   if #lines == 0 then
     ns.Print("no won boss fight whose number the journal does not know. If a boss filled in no page, please leave its name on the addon's CurseForge page.")
     return
   end
-  ns.Print("boss fights whose number the journal does not know. Please report them on the addon's CurseForge page:")
-  for _, line in ipairs(lines) do DEFAULT_CHAT_FRAME:AddMessage("  " .. line) end
-end)
+  ns.CopyBox.Show("Boss fights to report",
+    "Press Ctrl+C to copy, and please leave the text on the addon's CurseForge page. Press Esc to close.",
+    ns.CopyBox.About() .. "\n" .. table.concat(lines, "\n"))
+end
+
+ns.AddCommand("fights", "/fj fights - show the boss fights you won whose number the journal does not know, to copy and report them",
+  Log.ShowUnknownFights)

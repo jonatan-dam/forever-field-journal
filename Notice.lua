@@ -95,9 +95,14 @@ function Notice.Hide()
   if frame then frame:Hide() end
 end
 
+-- Turns the notices on or off.
+function Notice.Enable(on)
+  ns.db.noticeHidden = not on
+  if not on then Notice.Hide() end
+end
+
 ns.AddCommand("notice", "/fj notice - turn the notice for a new page off or on", function()
-  ns.db.noticeHidden = not ns.db.noticeHidden
-  if ns.db.noticeHidden then Notice.Hide() end
+  Notice.Enable(ns.db.noticeHidden)
   ns.Print(ns.db.noticeHidden and "no notice for new pages, only a line in chat. /fj notice turns it on again."
     or "new pages show a notice.")
 end)

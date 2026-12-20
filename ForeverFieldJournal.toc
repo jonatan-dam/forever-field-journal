@@ -24,3 +24,5 @@ Notice.lua
 Tooltip.lua
 Check.lua
 MinimapButton.lua
+CopyBox.lua
+Options.lua

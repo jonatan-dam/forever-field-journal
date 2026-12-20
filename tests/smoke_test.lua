@@ -55,6 +55,7 @@ for _, name in ipairs({
   "SetJustifyH", "SetVertexColor", "SetWidth", "SetAllPoints", "SetTextColor", "SetShadowColor", "SetColorTexture",
   "EnableMouseWheel", "SetFrameLevel", "SetHighlightTexture",
   "SetFixedFrameStrata", "SetFixedFrameLevel", "SetHeight", "SetWordWrap",
+  "SetAutoFocus", "SetFontObject", "SetMaxLetters", "SetMultiLine", "SetScrollChild", "SetDontSavePosition",
 }) do NO_OP[name] = function() end end
 
 -- What a PlayerModel offers here beyond the Mock methods: every method the
@@ -107,10 +108,46 @@ function Mock:Hide()
   end
 end
 function Mock:IsShown() return self.shown end
+function Mock:SetShown(shown)
+  assert(type(shown) == "boolean", "SetShown needs a boolean")
+  if shown then self:Show() else self:Hide() end
+end
+function Mock:SetScale(scale)
+  assert(type(scale) == "number" and scale > 0, "SetScale needs a number above 0")
+  self.scale = scale
+end
+function Mock:GetScale() return self.scale or 1 end
+-- Where the test dropped it, in its own scale.
+function Mock:GetCenter() return self.centerX, self.centerY end
+function Mock:SetUserPlaced(placed) self.userPlaced = placed end
+function Mock:SetChecked(on)
+  assert(type(on) == "boolean", "SetChecked needs a boolean")
+  self.checked = on
+end
+function Mock:GetChecked() return self.checked end
+-- An edit box: one has the keyboard at a time.
+local focused
+function Mock:SetFocus()
+  assert(self.kind == "EditBox" and self.shown, "only a shown edit box can be typed in")
+  focused = self
+  self:Fire("OnEditFocusGained")
+end
+function Mock:ClearFocus()
+  assert(self.kind == "EditBox", "ClearFocus is for edit boxes")
+  if focused == self then focused = nil end
+end
+function Mock:HighlightText() self.selected = self.text end
+-- The player types over what is in the box.
+function Mock:Type(text)
+  assert(focused == self, "the box has no focus")
+  self.text = text
+  self:Fire("OnTextChanged", true)
+end
 function Mock:GetName() return self.name end
 function Mock:SetText(text)
   assert(text == nil or type(text) == "string" or type(text) == "number", "SetText got " .. type(text))
   self.text = text
+  if self.kind == "EditBox" then self:Fire("OnTextChanged", false) end
 end
 function Mock:GetText() return self.text end
 function Mock:SetAlpha(alpha)
@@ -197,6 +234,23 @@ end
 ---------------------------------------------------------------------------
 
 UIParent = NewObject("Frame", "UIParent")
+UIParent.centerX, UIParent.centerY = 800, 450
+C_AddOns = { GetAddOnMetadata = function(addon, field)
+  assert(addon == ADDON and field == "Version", "unknown metadata")
+  return "1.2.3"
+end }
+function GetLocale() return "enUS" end
+-- The game's options: the page given, and the one opened.
+local optionsPage, optionsOpened, inLockdown
+Settings = {
+  RegisterCanvasLayoutCategory = function(panel, name)
+    assert(type(panel) == "table" and type(name) == "string", "a page needs a frame and a name")
+    return { panel = panel, GetID = function() return 77 end }
+  end,
+  RegisterAddOnCategory = function(category) optionsPage = category.panel end,
+  OpenToCategory = function(id) optionsOpened = id end,
+}
+function InCombatLockdown() return inLockdown or false end
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) log(text) end }
 UISpecialFrames = {}
 SlashCmdList = {}
@@ -330,7 +384,7 @@ end
 local ORDER = { "GUID.lua", "Core.lua", "Pages.lua", "PagesEasternKingdoms.lua", "PagesKalimdor.lua",
   "PagesAcrossTheSea.lua", "PagesDungeons.lua", "PagesRaids.lua",
   "Probe.lua", "Model.lua", "Log.lua", "Journal.lua", "Notice.lua", "Tooltip.lua",
-  "Check.lua", "MinimapButton.lua" }
+  "Check.lua", "MinimapButton.lua", "CopyBox.lua", "Options.lua" }
 for i, file in ipairs(ORDER) do
   assert(position[file], "the toc lacks " .. file)
   assert(i == 1 or position[ORDER[i - 1]] < position[file], "toc load order: " .. file)
@@ -383,14 +437,15 @@ fire("BOSS_KILL", 227, "High Interrogator Gerstahn")
 check(ns.db == nil and #output < m, "so do won boss fights")
 
 -- Saved variables from an older or damaged file: wrong types are reset.
-ForeverFieldJournalDB = { probeAuto = "yes", probe = 5, model = "x", check = 1, pages = true, fights = "x", keep = 1 }
+ForeverFieldJournalDB = { probeAuto = "yes", probe = 5, model = "x", check = 1, pages = true, fights = "x", keep = 1,
+  tab = 5, windowX = "left", windowSize = {} }
 ForeverFieldJournalCharDB = { pages = "x", keep = 2 }
 fire("ADDON_LOADED", "SomeOtherAddon")
 check(ns.db == nil, "another addon's ADDON_LOADED is ignored")
 fire("ADDON_LOADED", ADDON)
 check(ns.db == ForeverFieldJournalDB, "settings loaded")
 check(ns.db.probeAuto == false and ns.db.probe == nil and ns.db.model == nil and ns.db.check == nil and ns.db.pages == nil
-  and ns.db.fights == nil,
+  and ns.db.fights == nil and ns.db.tab == "character" and ns.db.windowX == 0 and ns.db.windowSize == 100,
   "damaged saved values are reset")
 check(ns.charDb == ForeverFieldJournalCharDB and ns.charDb.pages == nil and ns.charDb.keep == 2,
   "the character's saved values too")
@@ -777,8 +832,39 @@ check(mine and mine ~= page and mine.npcID == 708 and mine.time == 5000, "the ch
 m, clock = #output + 1, 6000
 target = boar(1125)
 fire("PLAYER_TARGET_CHANGED")
-check(ns.db.pages[BOAR] == page and page.time == 5000 and page.npcID == 708 and mine.time == 5000 and #output == m - 1,
+check(ns.db.pages[BOAR] == page and page.time == 5000 and page.npcID == 708 and mine.time == 5000,
   "a lookalike does not log the page again")
+
+-- But it is another kind, and the page covers five.
+do
+  local function kinds(scope) return #ns.Log.Kinds(scope or "account", ns.Pages.byID[BOAR]) end
+  check(kinds() == 2 and kinds("character") == 2 and page.met[1125].time == 6000 and page.met[1125].name == "Crag Boar"
+    and page.met[1125].zone == "Dun Morogh" and mine.met[1125], "it is added to the kinds met")
+  check(since(m):find("new kind: Crag Boar (Crag Boar, 2 of 5).", 1, true) and not since(m):find("new page"),
+    "which chat says, got " .. since(m))
+  check(not notice.shown, "without a notice")
+  m = #output + 1
+  fire("PLAYER_TARGET_CHANGED")
+  check(kinds() == 2 and #output < m, "once")
+  target.name = HIDDEN
+  mine.met = "damaged"
+  check(kinds("character") == 1, "a damaged list is left out")
+  fire("PLAYER_TARGET_CHANGED")
+  check(kinds("character") == 2 and mine.met[1125].name == nil
+    and logged("new kind for this character: another one %(Crag Boar, 2 of 5%)", m), "and replaced, got " .. since(m))
+  mine.met[1126], mine.met[299], mine.met.x = "damaged", { time = 1 }, {}
+  check(kinds("character") == 2, "damaged kinds and strangers are not counted")
+  -- Three IDs of one creature are one kind.
+  local HORSE = ns.Pages.byID["elwynnforest-horse"]
+  check(HORSE.kinds == 2 and ns.Pages.byID[BOAR].kinds == 5, "a creature with several IDs is one kind")
+  ns.charDb.pages[HORSE.id] = { npcID = 252087, met = { [385] = {}, [269691] = {}, [270310] = { name = "Farholde Steed" } } }
+  local met = ns.Log.Kinds("character", HORSE)
+  check(#met == 2 and met[1].npcID == 252087 and met[2].name == "Farholde Steed" and ns.Log.Kind("character", HORSE, 385),
+    "also when it was met under two of them")
+  ns.charDb.pages[HORSE.id] = nil
+  ns.db.pages[BOAR].met, ns.charDb.pages[BOAR].met = nil, nil
+end
+target = boar(1125)
 
 -- Another character: the account's page stays as it was, its own fills in.
 local firstCharacter = ns.charDb
@@ -788,7 +874,9 @@ target.dead = true
 fire("PLAYER_TARGET_CHANGED")
 check(countsAre(1, 0), "a corpse does not count for it either")
 target.dead = false
+m = #output + 1
 fire("PLAYER_TARGET_CHANGED")
+ns.db.pages[BOAR].met = nil
 check(countsAre(1, 1) and ns.charDb.pages[BOAR].npcID == 1125 and ns.charDb.pages[BOAR].time == 6000
   and ns.db.pages[BOAR] == page and page.npcID == 708, "it logs its own first meeting")
 check(logged("new page for this character: Crag Boar %(Dun Morogh, 1 of " .. IN_DUN_MOROGH .. "%)", m), "and says so, got " .. since(m))
@@ -884,6 +972,36 @@ fire("PLAYER_TARGET_CHANGED")
 check(journal.pageTitle.text == "Wendigo" and journal.kind.text == "" and journal.lit.creature == 1135,
   "the open journal turns to the new page")
 check(not notice.shown, "and no notice covers it")
+
+-- A page with several kinds: the arrows turn to the others that were met.
+do
+  select(BOAR)
+  check(not journal.kindBefore.shown and not journal.kindAfter.shown and journal.zone.text == "Dun Morogh, 1 of 5 kinds met",
+    "one kind met, nothing to turn to, got " .. journal.zone.text)
+  clock, target = 6100, boar(1689, "Scarred Crag Boar")
+  fire("PLAYER_TARGET_CHANGED")
+  check(journal.zone.text == "Dun Morogh, 2 of 5 kinds met" and journal.lit.creature == 1689
+    and journal.kind.text == "Also met: Scarred Crag Boar" and journal.logged.text == "Logged DATE6100, Dun Morogh",
+    "the open page shows the new kind, got " .. journal.kind.text)
+  check(journal.kindBefore.shown and journal.kindAfter.shown, "and the arrows")
+  journal.kindAfter:Fire("OnClick")
+  check(journal.lit.creature == 708 and journal.kind.text == "First met: Small Crag Boar"
+    and journal.logged.text == "Logged DATE5000, Dun Morogh", "they go round to the first")
+  journal.kindBefore:Fire("OnClick")
+  check(journal.lit.creature == 1689, "and back")
+  select("dunmorogh-wendigo")
+  check(not journal.kindAfter.shown, "another page has none")
+  target = boar(1126, "Large Crag Boar")
+  fire("PLAYER_TARGET_CHANGED")
+  check(journal.pageTitle.text == "Wendigo", "a new kind of a page that is not open turns no page")
+  select(BOAR)
+  check(journal.lit.creature == 708 and journal.zone.text:find("3 of 5"), "a page opens at the first kind")
+  select("dunmorogh-rabbit")
+  check(journal.zone.text == "Dun Morogh" and not journal.kindAfter.shown, "a locked page does not say how many kinds it has")
+  ns.db.pages[BOAR].met, ns.charDb.pages[BOAR].met = nil, nil
+  clock, target = 6000, boar(1135, "Wendigo")
+  select("dunmorogh-wendigo")
+end
 
 -- The two tabs: a page the account has and this character has not.
 local character, account = journal.tabs[1], journal.tabs[2]
@@ -987,6 +1105,66 @@ check(journal.heading.label.text == "Loch Modan" and rows[4].mark.shown, "and Ba
 journal.contents:Fire("OnClick")
 rows[2]:Fire("OnClick")
 check(journal.heading.label.text == "Dun Morogh" and rows[2].mark.shown, "a chapter opens where it was left")
+
+-- The search: zones, and only creatures that are in the journal on show.
+do
+  local box, search = journal.searchBox, journal.search
+  local function found()
+    local titles = {}
+    for _, row in ipairs(rows) do
+      if row.shown then titles[#titles + 1] = row.label.text end
+    end
+    return table.concat(titles, ", ")
+  end
+  check(not box.shown and search.label.text == "Search", "no search at first")
+  search:Fire("OnClick")
+  check(box.shown and focused == box and not journal.heading.shown and search.label.text == "Back" and found() == ""
+    and journal.nothing.text:find("Write the name") and journal.count.text == "", "the word Search opens it, ready to type in")
+  local title = journal.pageTitle.text
+  box:Type(" LEOPARD ")
+  check(found() == "Creatures, Snow Leopard" and rows[2].count.text == "Dun Morogh" and journal.count.text == "1 found"
+    and journal.nothing.text == "" and journal.pageTitle.text == title, "it finds a page by its title, got " .. found())
+  rows[2]:Fire("OnClick")
+  check(journal.pageTitle.text == "Snow Leopard" and box.shown and rows[2].mark.shown and focused == nil,
+    "a click shows the page beside the list, and gives the keyboard back")
+  search:Fire("OnClick")
+  check(not box.shown and journal.heading.shown and journal.heading.label.text == "Dun Morogh", "Back goes to its chapter")
+  search:Fire("OnClick")
+  check(box.text == " LEOPARD " and box.selected == box.text and found():find("Snow Leopard"), "the last search is still there")
+  box:Type("small crag")
+  check(found() == "Creatures, Crag Boar", "it finds a page by the name of a kind met, got " .. found())
+  box:Type("rabbit")
+  check(found() == "" and journal.nothing.text:find("Nothing found") and journal.count.text == "0 found"
+    and not journal.nothing.text:lower():find("rabbit"), "a creature not met yet is not found")
+  ns.db.pages["dunmorogh-rabbit"] = {}
+  character:Fire("OnClick")
+  check(found() == "" and box.shown, "nor one that only the other journal has")
+  account:Fire("OnClick")
+  check(found() == "Creatures, Rabbit", "which the other journal finds")
+  ns.db.pages["dunmorogh-rabbit"] = nil
+  box:Type("%a.[")
+  check(found() == "", "what is typed is no pattern")
+  box:Type("loch m")
+  check(found() == "Chapters, Loch Modan" and not rows[1].mouse and rows[2].count.text == "0 of " .. #LOCH_MODAN.pages,
+    "it finds chapters, got " .. found())
+  rows[2]:Fire("OnClick")
+  check(not box.shown and journal.heading.label.text == "Loch Modan", "and a click opens one")
+  search:Fire("OnClick")
+  box:Fire("OnEscapePressed")
+  check(focused == nil and journal.shown, "Esc first gives the keyboard back")
+  box:SetFocus()
+  journal.contents:Fire("OnClick")
+  check(not box.shown and focused == nil and journal.heading.label.text == "Contents", "the contents end the search")
+  search:Fire("OnClick")
+  journal.close:Fire("OnClick")
+  check(focused == nil, "closing the journal gives the keyboard back")
+  player.mapID = 1455
+  slash("")
+  check(not box.shown and journal.heading.shown, "and it never opens at the search")
+  box.text, player.mapID = "", 1429
+  box:Fire("OnTextChanged", false)
+  select(BOAR)
+end
 
 -- A list longer than the page has a word that turns it, and stops at its end.
 local BARRENS = ns.Pages.byMap[1413]
@@ -1122,11 +1300,24 @@ do
   ns.db.fights.x, ns.db.fights[5], ns.db.fights[227] = {}, "damaged", { name = "Known by now" }
   ns.db.fights[6] = { name = "|cff", zone = 5, instanceID = {} }
   ns.db.fights[7], ns.db.fights[math.huge], ns.db.fights[7.5] = { name = "Half", instanceID = 230.5 }, {}, {}
-  m = slash("fights")
-  local list = since(m)
-  check(list:find("99990 %(no name%), Blackrock Depths %(230%).*99999 Somebody, Blackrock Depths %(230%)") and list:find("  6 %(no name%)")
-    and list:find("  7 Half") and not list:find("230.5") and not list:find("inf") and not list:find("7%.5")
-    and not list:find("damaged") and not list:find("Known by now") and not list:find("|cff|"), "/fj fights lists them, got " .. list)
+  slash("fights")
+  local copy = _G.ForeverFieldJournalCopyBox
+  local list = copy.box.text
+  check(copy.shown and focused == copy.box and copy.box.selected == list
+    and list:find("^Forever Field Journal, 1.2.3, enUS\n"), "/fj fights shows a box to copy from, got " .. list)
+  copy.box:Type("x")
+  check(copy.box.text == list and copy.box.selected == list, "typing in it changes nothing")
+  copy.box:Fire("OnEscapePressed")
+  check(not copy.shown and focused == nil, "Esc closes it")
+  do
+    local realLocale, realAddOns = GetLocale, C_AddOns
+    GetLocale, C_AddOns = function() return HIDDEN end, nil
+    check(ns.CopyBox.About() == "Forever Field Journal", "a client that does not tell its version or language")
+    GetLocale, C_AddOns = realLocale, realAddOns
+  end
+  check(list:find("99990 %(no name%), Blackrock Depths %(230%).*99999 Somebody, Blackrock Depths %(230%)") and list:find("\n6 %(no name%)")
+    and list:find("\n7 Half") and not list:find("230.5") and not list:find("inf") and not list:find("7%.5")
+    and not list:find("damaged") and not list:find("Known by now") and not list:find("|cff|"), "it lists them, got " .. list)
   ns.db.fights = {}
   for i = 1, 100 do ns.db.fights[i + 100000] = {} end
   fire("BOSS_KILL", 99999, "Somebody")
@@ -1421,9 +1612,10 @@ for i = 1, 40 do
   many[i] = { id = "page-" .. i, title = "Title " .. i, npcs = { i }, model = i, hint = "h", note = "n", index = i }
 end
 local zone = { title = "Zone", continent = "Continent", mapID = 1, first = 1, pages = many }
-for i, p in ipairs(many) do p.chapter, p.rare = zone, i > 10 or nil end
+for i, p in ipairs(many) do p.chapter, p.rare, p.kinds = zone, i > 10 or nil, 1 end
 local ns3 = setmetatable({ Pages = { list = many, chapters = { zone }, byNpc = {}, byID = {}, byMap = {}, byInstance = {},
-  byEncounter = {}, byFightName = {} } },
+  byEncounter = {}, byFightName = {}, KindOf = ns.Pages.KindOf },
+  OnEvent = function() end, AddCommand = function() end },
   { __index = ns })
 assert(loadfile("Log.lua"))(ADDON, setmetatable({ OnEvent = function() end, AddCommand = function() end }, {
   __index = ns3, __newindex = function(_, key, value) rawset(ns3, key, value) end }))
@@ -1521,6 +1713,101 @@ for _, bad in ipairs({ -5, 360, 0 / 0, 1 / 0 }) do
 end
 
 ---------------------------------------------------------------------------
+-- The window's place and size, and the options page
+---------------------------------------------------------------------------
+
+do
+  check(optionsPage and optionsPage.name == "Forever Field Journal", "the options page is made at login")
+  slash("")
+  check(journal.scale == 1 and journal.x == 0 and journal.y == 0, "the journal starts in the middle")
+  -- Dropped with its center at 700, 500; the screen's is at 800, 450.
+  journal.centerX, journal.centerY = 700, 500
+  journal:Fire("OnDragStop")
+  check(ns.db.windowX == -100 and ns.db.windowY == 50 and journal.x == -100 and journal.y == 50 and journal.userPlaced == false,
+    "where it is dropped is kept")
+  m = slash("size 80%")
+  check(ns.db.windowSize == 80 and journal.scale == 0.8 and math.abs(journal.x + 125) < 0.001 and math.abs(journal.y - 62.5) < 0.001
+    and logged("80 percent", m), "/fj size keeps its center in place, got " .. tostring(journal.x))
+  journal.centerX, journal.centerY = 875, 625 -- the same place, in its own scale
+  journal:Fire("OnDragStop")
+  check(ns.db.windowX == -100 and ns.db.windowY == 50, "a smaller window is measured in its own scale")
+  slash("size 500")
+  check(ns.db.windowSize == 130, "no larger than fits")
+  slash("size 1")
+  check(ns.db.windowSize == 60, "no smaller than can be read")
+  m = slash("size big|x")
+  check(ns.db.windowSize == 60 and logged('not "big||x"', m), "a wrong size is refused and quoted")
+  slash("size")
+  check(ns.db.windowSize == 100 and ns.db.windowX == 0 and journal.scale == 1 and journal.x == 0, "/fj size alone puts it back")
+  ns.db.windowX, ns.db.windowY, ns.db.windowSize = 0 / 0, 1 / 0, 0 / 0
+  ns.Journal.SetSize(100)
+  check(ns.db.windowX == 0 and ns.db.windowY == 0 and journal.x == 0, "a damaged place is reset")
+
+  -- The tab the player chose opens first at the next login.
+  journal.tabs[1]:Fire("OnClick")
+  check(ns.db.tab == "character", "the tab is kept")
+  ns.db.tab = "account"
+  fire("PLAYER_LOGIN")
+  slash("")
+  slash("")
+  check(journal.tabs[2].line.shown, "and opens first")
+  ns.db.tab = "bogus"
+  fire("PLAYER_LOGIN")
+  check(journal.shown, "a damaged one changes nothing")
+  journal.tabs[2]:Fire("OnClick")
+  slash("")
+
+  local page = optionsPage
+  m = slash("options")
+  check(optionsOpened == 77 and #output < m, "/fj options opens the page")
+  optionsOpened, inLockdown = nil, true
+  m = slash("options")
+  check(optionsOpened == nil and logged("cannot open in combat", m), "but not in combat")
+  inLockdown = false
+  page:Show()
+  check(#page.checks == 3 and page.checks[1].checked and page.checks[2].checked and page.checks[3].checked
+    and page.size.text == "Size of the journal: 100%", "everything is on at first")
+  for i, key in ipairs({ "minimapHidden", "noticeHidden", "tooltipHidden" }) do
+    page.checks[i].checked = false
+    page.checks[i]:Fire("OnClick")
+    check(ns.db[key] == true, key .. " is set")
+  end
+  check(not mini.shown, "the minimap button goes at once")
+  slash("notice")
+  page:Hide()
+  page:Show()
+  check(page.checks[2].checked and not page.checks[1].checked, "the page shows what a command changed")
+  for i = 1, 3 do
+    page.checks[i].checked = true
+    page.checks[i]:Fire("OnClick")
+  end
+  check(mini.shown and not ns.db.noticeHidden and not ns.db.tooltipHidden, "and they go on again")
+  page.larger:Fire("OnClick")
+  check(ns.db.windowSize == 110 and page.size.text:find("110%%"), "Larger")
+  page.smaller:Fire("OnClick")
+  page.smaller:Fire("OnClick")
+  check(ns.db.windowSize == 90 and journal.scale == 0.9, "Smaller")
+  page.reset:Fire("OnClick")
+  check(ns.db.windowSize == 100 and page.size.text:find("100%%"), "Reset")
+  m = #output + 1
+  page.fights:Fire("OnClick")
+  check(logged("no won boss fight", m), "the boss fights to report")
+
+  -- A client without such options.
+  local realSettings, open = Settings, nil
+  Settings = nil
+  local login
+  local ns5 = setmetatable({ OnEvent = function(_, fn) login = fn end, AddCommand = function(_, _, fn) open = fn end },
+    { __index = ns })
+  assert(loadfile("Options.lua"))(ADDON, ns5)
+  login()
+  m = #output + 1
+  open()
+  check(logged("no options page", m), "a client without options pages says so")
+  Settings = realSettings
+end
+
+---------------------------------------------------------------------------
 -- The tooltip line
 ---------------------------------------------------------------------------
 
@@ -1545,7 +1832,15 @@ do
   ns.db.pages = filled
   check(tip({ guid = guidOf(1125) }) == "Not in this character's field journal yet", "met by another character")
   ns.charDb.pages = filled
-  check(tip({ guid = guidOf(708) }) == "In your field journal", "met, as one of its kind")
+  check(tip({ guid = guidOf(1125) }) == "In your field journal", "met")
+  check(tip({ guid = guidOf(708) }) == "This kind is not in your field journal yet", "another kind on its page")
+  ns.db.pages = { [BOAR] = { npcID = 1125, met = { [708] = {} } } }
+  check(tip({ guid = guidOf(708) }) == "This kind is not in this character's field journal yet", "met by another character")
+  target = boar(708, "Small Crag Boar")
+  fire("PLAYER_TARGET_CHANGED")
+  check(_G.GameTooltipTextLeft1.text == "In your field journal", "a click puts the tooltip right")
+  filled[BOAR].met, ns.db.pages = nil, filled
+  target = boar()
   check(tip({ guid = guidOf(721) }) == "Not in your field journal yet" and not ns.Log.Entry("account", ns.Pages.byID[RABBIT]),
     "another creature is not")
 
@@ -1867,7 +2162,7 @@ end
 
 local allowed = { ForeverFieldJournalDB = true, SLASH_FIELDJOURNAL1 = true, SLASH_FIELDJOURNAL2 = true,
   ForeverFieldJournalCharDB = true, ForeverFieldJournalModelTest = true, ForeverFieldJournalFrame = true,
-  ForeverFieldJournalMinimapButton = true,
+  ForeverFieldJournalMinimapButton = true, ForeverFieldJournalCopyBox = true,
   issecretvalue = true, issecrettable = true }
 for key in pairs(_G) do
   if not before[key] and not allowed[key] then check(false, "unexpected global: " .. tostring(key)) end

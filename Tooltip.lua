@@ -1,5 +1,5 @@
--- A line on the tooltip of a creature that has a page: whether it is in the
--- journal yet. It never names the page or its hint, so a locked page gives
+-- A line on the tooltip of a creature that has a page: whether it, or its kind
+-- among those that share the page, is in the journal yet. It never names the page or its hint, so a locked page gives
 -- nothing away. /fj tooltip turns it off or on again.
 --
 -- It only tells: pointing at a creature does not fill in its page. When the
@@ -16,13 +16,19 @@ local DONE, MISSING = { 0.62, 0.55, 0.42 }, { 0.96, 0.80, 0.48 }
 -- Whether the tooltip on show has the line: the game can build a tooltip again
 -- without clearing it first.
 local marked = false
--- The line itself, as { page, text, label }: label is the game's font string.
+-- The line itself, as { page, npcID, text, label }: label is the game's font string.
 local line
 
--- What the line says for a page, and its color.
-function Tooltip.Text(page)
+-- What the line says for a creature of a page, and its color.
+function Tooltip.Text(page, npcID)
   if not ns.Log.Entry("account", page) then return "Not in your field journal yet", MISSING end
   if not ns.Log.Entry("character", page) then return "Not in this character's field journal yet", MISSING end
+  if not page.encounter then
+    if not ns.Log.Kind("account", page, npcID) then return "This kind is not in your field journal yet", MISSING end
+    if not ns.Log.Kind("character", page, npcID) then
+      return "This kind is not in this character's field journal yet", MISSING
+    end
+  end
   return "In your field journal", DONE
 end
 
@@ -50,23 +56,23 @@ end
 local function AddLine(tooltip, data)
   if marked or tooltip ~= GameTooltip or not ns.db or ns.db.tooltipHidden then return end
   if tooltip.IsForbidden and tooltip:IsForbidden() then return end
-  local page = ns.Log.PageOf(TooltipGUID(tooltip, data))
+  local page, npcID = ns.Log.PageOf(TooltipGUID(tooltip, data))
   if not page then return end
-  local text, color = Tooltip.Text(page)
+  local text, color = Tooltip.Text(page, npcID)
   tooltip:AddLine(text, color[1], color[2], color[3])
   marked = true
   local count = Read(tooltip.NumLines, tooltip)
   local label = type(count) == "number" and _G["GameTooltipTextLeft" .. count]
-  line = label and { page = page, text = text, label = label } or nil
+  line = label and { page = page, npcID = npcID, text = text, label = label } or nil
 end
 
--- A page was filled in just now. The creature was most likely clicked, so its
+-- A page was filled in, or a kind on it met, just now. The creature was most likely clicked, so its
 -- tooltip is still up: the line is put right. Only while the font string still
 -- holds the line, because the game may have built the tooltip again.
 function Tooltip.OnNewPage(page)
   if not marked or not line or line.page ~= page then return end
   if Read(line.label.GetText, line.label) ~= line.text then return end
-  local text, color = Tooltip.Text(page)
+  local text, color = Tooltip.Text(page, line.npcID)
   line.label:SetText(text)
   line.label:SetTextColor(color[1], color[2], color[3])
   line.text = text
@@ -81,8 +87,11 @@ ns.OnEvent("PLAYER_LOGIN", function()
   TooltipDataProcessor.AddTooltipPostCall(kind, function(...) ns.Try(AddLine, ...) end)
 end)
 
+-- Turns the line on or off.
+function Tooltip.Enable(on) ns.db.tooltipHidden = not on end
+
 ns.AddCommand("tooltip", "/fj tooltip - turn the journal's line on creature tooltips off or on", function()
-  ns.db.tooltipHidden = not ns.db.tooltipHidden
+  Tooltip.Enable(ns.db.tooltipHidden)
   ns.Print(ns.db.tooltipHidden and "no line on creature tooltips. /fj tooltip turns it on again."
     or "creature tooltips say whether the creature is in your journal.")
 end)

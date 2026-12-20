@@ -242,6 +242,7 @@ Pages.Add({
     {
       id = "mulgore-prairie-dog", title = "Prairie Dog",
       npcs = { 2620, 252429 }, model = 2620,
+      same = { [252429] = 2620 },
       hint = "On the open grass, somebody is always standing up to see who is coming. It is you.",
       note = "It whistled, and forty holes closed. I have had the same effect on dinner parties.",
     },
@@ -1662,6 +1663,7 @@ Pages.Add({
       npcs = {
         4638, 4639, 4640, 4641, 4642, 4643, 4644, 4645, 253272, 253274, 255238, 255560, 262838,
       }, model = 255560,
+      same = { [255238] = 4639, [262838] = 4644 },
       hint = "One clan in the south-east has sworn to trample another. Do ask which, before you cheer.",
       note = "I was asked to choose a side. I chose the outside.",
     },
@@ -2376,6 +2378,7 @@ Pages.Add({
     {
       id = "azshara-haldarr-satyr", title = "Haldarr Satyr",
       npcs = { 6125, 6126, 6127, 6200, 6201, 6202, 255347, 272307, 280427 }, model = 6125,
+      same = { [272307] = 6200, [280427] = 6200 },
       hint = "In the far west and the far north, there is giggling among the pillars, and the wine is free. Do not.",
       note = "I had one glass and signed something.",
     },
@@ -2388,6 +2391,7 @@ Pages.Add({
     {
       id = "azshara-blackmaw-furbolg", title = "Blackmaw Furbolg",
       npcs = { 237733, 237734, 247237, 250023, 250027, 255394, 280422, 280424, 280425 }, model = 237733,
+      same = { [280422] = 255394, [280424] = 250027, [280425] = 247237 },
       hint = "On the hills in the north-west, there is a tribe that the tunnel folk do not invite to anything.",
       note = "They showed me what they had done to the last one who took notes.",
     },
@@ -2514,18 +2518,21 @@ Pages.Add({
     {
       id = "azshara-magister-hawkhelm", title = "Magister Hawkhelm", rare = true,
       npcs = { 6647, 246991 }, model = 6647,
+      same = { [246991] = 6647 },
       hint = "At the red-cloaked camp in the north, a man with burning eyes has read your letters.",
       note = "He offered me a position. I asked what had happened to the last man, and he pointed to the lamp.",
     },
     {
       id = "azshara-master-feardred", title = "Master Feardred", rare = true,
       npcs = { 6652, 236496 }, model = 6652,
+      same = { [236496] = 6652 },
       hint = "When the giggling stops in the northern ruins, a hoof taps on the marble.",
       note = "He told me that he would haunt my dreams. He did, but he was mostly looking for the way out.",
     },
     {
       id = "azshara-scalebeard", title = "Scalebeard", family = "Turtle", rare = true,
       npcs = { 13896, 244188 }, model = 13896,
+      same = { [244188] = 13896 },
       hint = "In the cave by the middle of the bay, the oldest of them all sleeps on his treasure under a coat of weed.",
       note = "He opened one eye. It took him so long that I had finished the portrait.",
     },
@@ -2706,6 +2713,7 @@ Pages.Add({
     {
       id = "ungorocrater-ravasaur", title = "Ravasaur", family = "Raptor",
       npcs = { 6505, 6506, 6507, 6508, 9683, 269206 }, model = 6505,
+      same = { [269206] = 6508 },
       hint = "Ferns rustle in three places at once in the eastern jungle, and it is the fourth that matters.",
       note = "They let me pass. I think that I had been marked down for a colleague.",
     },
@@ -3300,6 +3308,7 @@ Pages.Add({
     {
       id = "mounthyjal-skunk", title = "Skunk",
       npcs = { 249476, 249746 }, model = 249746,
+      same = { [249746] = 249476 },
       hint = "On the green slopes in the west, follow your nose. Then, very quickly, stop.",
       note = "My coat has been buried with full honours.",
     },

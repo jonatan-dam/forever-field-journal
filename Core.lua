@@ -9,6 +9,10 @@ local DEFAULTS = {
   noticeHidden = false, -- /fj notice
   tooltipHidden = false, -- /fj tooltip
   minimapAngle = 200, -- where the minimap button sits, in degrees
+  tab = "character", -- the journal that opens first, one of Log.SCOPES
+  windowX = 0, -- how far the journal's center lies from the screen's
+  windowY = 0,
+  windowSize = 100, -- /fj size: the journal's size in percent
 }
 
 ns.DEFAULTS = DEFAULTS

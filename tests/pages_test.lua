@@ -49,6 +49,12 @@ for _, page in ipairs(Pages.list) do
     if npcID == page.model then hasModel = true end
   end
   check(hasModel, id .. ": the silhouette is one of its creatures")
+  local same = 0
+  for npcID in pairs(page.same or {}) do
+    same = same + 1
+    check(Pages.KindOf(page, npcID) ~= npcID, id .. ": " .. npcID .. " counts as another")
+  end
+  check(page.kinds == #page.npcs - same and page.kinds > 0, id .. ": its kinds are counted")
 
   -- The hint and note show while the page is locked, so they use no word of
   -- the title or family, except those that only describe the place, "the" and "of".

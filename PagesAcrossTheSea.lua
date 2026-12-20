@@ -45,6 +45,7 @@ Pages.Add({
     {
       id = "zephrasisle-skyhopper", title = "Skyhopper",
       npcs = { 251314, 251727 }, model = 251314,
+      same = { [251727] = 251314 },
       hint = "Along the windy cliffs, something steps off the edge, thinks better of it, and steps back on.",
       note = "I held my breath every time. It never once held its own.",
     },

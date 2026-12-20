@@ -111,8 +111,13 @@ ns.OnEvent("PLAYER_LOGIN", function()
   if ns.db then MinimapButton.Update() end
 end)
 
-ns.AddCommand("minimap", "/fj minimap - show or hide the button on the minimap", function()
-  ns.db.minimapHidden = not ns.db.minimapHidden
+-- Turns the button on or off.
+function MinimapButton.Enable(on)
+  ns.db.minimapHidden = not on
   MinimapButton.Update()
+end
+
+ns.AddCommand("minimap", "/fj minimap - show or hide the button on the minimap", function()
+  MinimapButton.Enable(ns.db.minimapHidden)
   ns.Print(ns.db.minimapHidden and "minimap button hidden. /fj minimap shows it again." or "minimap button shown.")
 end)
