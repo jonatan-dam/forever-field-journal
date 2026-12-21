@@ -3,7 +3,9 @@
 -- right page is the selected creature's. The words at the top left choose the account's
 -- journal or the character's. A locked page shows a black silhouette, the
 -- hint and the note; a filled-in page shows the creature, its name, and when
--- and where it was logged, and for a great boss the tale.
+-- and where it was logged, and for a great boss the tale. When several kinds
+-- of creature share the page, "<" and ">" turn to the others that were met.
+-- The left page can also search: the zones, and the creatures already met.
 --
 -- Display only: plain frames and PlayerModels, nothing secure, nothing that
 -- touches action bars. Every model call runs under pcall.
@@ -37,7 +39,10 @@ local Call = ns.Model.Call
 local frame
 local scope = "character" -- the journal on show, one of Log.SCOPES
 local selected = 1     -- the page on show, as its index in Pages.list
-local contents = false -- whether the left page is the contents page
+local kind             -- the NPC ID of the kind on show, or nil for the first one met
+local mode = "chapter" -- what the left page lists: "chapter", "contents" or "search"
+local query = ""       -- what is searched for, trimmed and in lowercase
+local results          -- the list found for it, until something changes
 local offset = 0       -- rows of the left page scrolled past
 local lastRead = {}    -- chapter -> index of the page last read in it
 local newPage = false  -- a page was filled in while the window was closed
@@ -155,18 +160,19 @@ local function UpdateModel(elapsed)
   if state.waited >= RETRY_SECONDS then Ask() end
 end
 
-local function ShowModel(page, entry)
+-- The creature a page shows: one of the kinds met, or the silhouette.
+local function ShowModel(page, npcID)
   local state = frame.model
   -- A creature that glows would show through the silhouette, so its locked
   -- page has no model, only the icon.
   local model
-  if entry then model = frame.lit elseif not page.glows then model = frame.dark end
+  if npcID then model = frame.lit elseif not page.glows then model = frame.dark end
 
   frame.icon:SetTexture(ns.Model.FamilyIcon(page.family))
-  local shade = entry and 1 or 0.2
+  local shade = npcID and 1 or 0.2
   frame.icon:SetVertexColor(shade, shade, shade)
   frame.icon:Show()
-  if entry then frame.mark:Hide() else frame.mark:Show() end
+  if npcID then frame.mark:Hide() else frame.mark:Show() end
 
   for _, key in ipairs({ "lit", "dark" }) do
     local other = frame[key]
@@ -175,7 +181,7 @@ local function ShowModel(page, entry)
       other:Hide()
     end
   end
-  state.shown, state.npcID = model, entry and entry.npcID or page.model
+  state.shown, state.npcID = model, npcID or page.model
   state.ready, state.called, state.tries = false, false, 0
   state.facing, state.zoom = 0, 0
   if not model then
@@ -239,9 +245,50 @@ local function ChapterItems(chapter)
   return items
 end
 
--- What the left page lists: headings, and pages or on the contents page chapters.
+local function IsFound(name) return ns.Lower(name):find(query, 1, true) ~= nil end
+
+-- Whether a filled-in page is the one searched for: by its title, or by the
+-- name of a kind met on it, which is in the client's own language. Then the
+-- kind's NPC ID is the second value, so the page can show it.
+local function Matches(page)
+  if IsFound(page.title) then return true end
+  for _, met in ipairs(ns.Log.Kinds(scope, page)) do
+    if met.name and IsFound(met.name) then return true, met.npcID end
+  end
+  return false
+end
+
+-- What a search finds: the chapters and the filled-in pages with the text in
+-- their name. A locked page is never found, as that would give its name away.
+local function SearchItems()
+  if results then return results end
+  results = { found = 0, kinds = {} } -- kinds[page]: the kind it was found by
+  if query == "" then return results end
+  local function Add(heading, list, Found)
+    local first = true
+    for _, item in ipairs(list) do
+      if Found(item) then
+        if first then results[#results + 1] = heading end
+        first = false
+        results[#results + 1] = item
+        results.found = results.found + 1
+      end
+    end
+  end
+  Add("Chapters", ns.Pages.chapters, function(chapter) return IsFound(chapter.title) end)
+  Add("Creatures", ns.Pages.list, function(page)
+    if not ns.Log.Entry(scope, page) then return false end
+    local found, npcID = Matches(page)
+    results.kinds[page] = npcID
+    return found
+  end)
+  return results
+end
+
+-- What the left page lists: headings, and pages or chapters, or both.
 local function Items()
-  if contents then return ContentsItems() end
+  if mode == "search" then return SearchItems() end
+  if mode == "contents" then return ContentsItems() end
   return ChapterItems(ns.Pages.list[selected].chapter)
 end
 
@@ -251,6 +298,7 @@ local function OfTotal(chapter) return ("%d of %d"):format(ns.Log.Count(scope, c
 
 local function FillRow(row, item)
   local heading = type(item) == "string"
+  local isChapter = not heading and item.pages ~= nil
   local page = ns.Pages.list[selected]
   row.item = item
   row.number:SetText("")
@@ -258,19 +306,25 @@ local function FillRow(row, item)
   SetColor(row.label, INK)
   if heading then
     row.label:SetText(item)
-  elseif contents then
+  elseif isChapter then
     row.label:SetText(item.title)
     row.count:SetText(OfTotal(item))
+  elseif mode == "search" then
+    row.label:SetText(item.title)
+    row.count:SetText(item.chapter.title)
   else
     local found = ns.Log.Entry(scope, item) ~= nil
     row.number:SetText(tostring(item.index - item.chapter.first + 1))
     row.label:SetText(found and item.title or "???")
     if not found then SetColor(row.label, FADED) end
   end
-  -- Names stand after the number; headings and chapters have none.
-  row.label:SetPoint("LEFT", INDENT + (heading and 0 or contents and 12 or 30), 0)
+  -- Names stand after the number; only a chapter's list has them. A long name
+  -- ends before the words on the right.
+  local indent = INDENT + (heading and 0 or mode == "chapter" and 30 or 12)
+  row.label:SetPoint("LEFT", indent, 0)
+  row.label:SetWidth(LEFT_W - indent - INDENT - 6 - math.ceil(row.count:GetStringWidth() or 0))
   row:EnableMouse(not heading)
-  if item == page or item == page.chapter then row.mark:Show() else row.mark:Hide() end
+  if item == page or item == page.chapter and mode ~= "search" then row.mark:Show() else row.mark:Hide() end
   row:Show()
 end
 
@@ -281,9 +335,20 @@ local function RefreshList()
     local item = items[offset + i]
     if item then FillRow(row, item) else row:Hide() end
   end
-  frame.heading:SetLabel(contents and "Contents" or chapter.title)
-  frame.contents:SetLabel(contents and "Back" or "Contents")
-  frame.count:SetText(OfTotal(not contents and chapter or nil))
+  local searching = mode == "search"
+  frame.heading:SetLabel(mode == "contents" and "Contents" or chapter.title)
+  frame.heading:SetShown(not searching)
+  frame.searchBox:SetShown(searching)
+  frame.contents:SetLabel(mode == "contents" and "Back" or "Contents")
+  frame.search:SetLabel(searching and "Back" or "Search")
+  if searching then
+    frame.count:SetText(query ~= "" and ("%d found"):format(items.found) or "")
+    frame.nothing:SetText(query == "" and "Write the name of a zone or dungeon, or of a creature in this journal."
+      or items.found == 0 and "Nothing found. A creature that is not in this journal yet cannot be found." or "")
+  else
+    frame.count:SetText(OfTotal(mode == "chapter" and chapter or nil))
+    frame.nothing:SetText("")
+  end
   -- A list too long for the page says so, and the word turns it.
   if #items > ROWS then
     frame.more:SetLabel(offset < #items - ROWS and "More" or "To the top")
@@ -293,15 +358,27 @@ local function RefreshList()
   end
 end
 
+-- The kinds met on the page on show, and the place of the one on show.
+local function KindsOnShow()
+  local kinds = ns.Log.Kinds(scope, ns.Pages.list[selected])
+  for i, met in ipairs(kinds) do
+    if met.npcID == kind then return kinds, i end
+  end
+  return kinds, 1
+end
+
 local function RefreshPage()
   local page = ns.Pages.list[selected]
   local entry = ns.Log.Entry(scope, page)
+  -- A boss fight has no kinds: the name saved for it is the fight's, not a
+  -- creature's. Nor has a page whose creature has moved to another one.
+  local kinds, place = KindsOnShow()
+  local met = kinds[place]
   frame.pageTitle:SetText(entry and page.title or "???")
   if entry then
-    -- The name saved for a boss fight is the fight's, not a creature's.
-    local other = not page.encounter and entry.name ~= page.title and entry.name
-    frame.kind:SetText(other and "First met: " .. other or "")
-    frame.logged:SetText(LoggedLine(entry))
+    local other = met and (#kinds > 1 or met.name ~= page.title) and met.name
+    frame.kind:SetText(other and (place == 1 and "First met: " or "Also met: ") .. other or "")
+    frame.logged:SetText(LoggedLine(met or entry))
   else
     frame.kind:SetText(page.tale and "A great foe. Beat it, and there is more to read here." or "")
     local account = scope == "account"
@@ -313,11 +390,15 @@ local function RefreshPage()
         or "Not yet met by this character. Target one alive.")
     end
   end
-  frame.zone:SetText(page.chapter.title .. (page.rare and ", rare" or ""))
+  frame.zone:SetText(page.chapter.title .. (page.rare and ", rare" or "")
+    .. (met and page.kinds > 1 and (", %d of %d kinds met"):format(#kinds, page.kinds) or ""))
+  frame.kind:SetWidth(#kinds > 1 and RIGHT_W - 56 or RIGHT_W) -- clear of the arrows
+  frame.kindBefore:SetShown(#kinds > 1)
+  frame.kindAfter:SetShown(#kinds > 1)
   frame.hint:SetText(page.hint)
   frame.note:SetText(page.note)
   frame.tale:SetText(entry and page.tale or "")
-  ShowModel(page, entry)
+  ShowModel(page, met and met.npcID or entry and entry.npcID)
 end
 
 local function RefreshTabs()
@@ -330,6 +411,7 @@ local function RefreshTabs()
 end
 
 local function Refresh()
+  results = nil
   RefreshTabs()
   RefreshList()
   RefreshPage()
@@ -347,11 +429,24 @@ local function ScrollToSelected()
   end
 end
 
--- Goes to a page without showing it yet.
-local function GoTo(index)
+-- Changes what the left page lists. The search box must not keep the keyboard
+-- once it is gone.
+local function SetMode(newMode)
+  mode = newMode
+  if frame and mode ~= "search" then frame.searchBox:ClearFocus() end
+end
+
+-- Picks a page: the first kind met on it shows.
+local function Pick(index)
   selected = math.max(1, math.min(index, #ns.Pages.list))
-  contents = false
+  kind = nil
   lastRead[ns.Pages.list[selected].chapter] = selected
+end
+
+-- Goes to a page and its chapter without showing them yet.
+local function GoTo(index)
+  Pick(index)
+  SetMode("chapter")
   ScrollToSelected()
 end
 
@@ -366,14 +461,33 @@ local function GoToChapter(chapter) GoTo(lastRead[chapter] or chapter.first) end
 
 -- Turns the left page to the contents, or back to the chapter.
 function Journal.ShowContents(show)
-  contents = show
+  SetMode(show and "contents" or "chapter")
   ScrollToSelected()
   if frame and frame:IsShown() then RefreshList() end
 end
 
+-- Turns the left page to the search, ready to type in, or back to the chapter.
+-- The last search is still there, and typing replaces it.
+local function ShowSearch(show)
+  if not show then return Journal.ShowContents(false) end
+  SetMode("search")
+  offset, results = 0, nil
+  RefreshList()
+  frame.searchBox:SetFocus()
+  frame.searchBox:HighlightText()
+end
+
+-- Turns to the kind so many places on, of those met on the page.
+local function TurnKind(step)
+  local kinds, place = KindsOnShow()
+  if #kinds == 0 then return end
+  kind = kinds[(place - 1 + step) % #kinds + 1].npcID
+  RefreshPage()
+end
+
 -- Shows the account's journal or the character's, at the same page.
 function Journal.ShowTab(newScope)
-  scope = newScope
+  scope, kind = newScope, nil
   if frame and frame:IsShown() then Refresh() end
 end
 
@@ -399,7 +513,8 @@ local function OnShow()
   if not opening then return Refresh() end
   opening = false
   local chapter = not newPage and Journal.PlayerChapter()
-  newPage, contents = false, false
+  newPage = false
+  SetMode("chapter")
   if chapter and chapter ~= ns.Pages.list[selected].chapter then GoToChapter(chapter) end
   ScrollToSelected()
   Refresh()
@@ -452,14 +567,19 @@ local function WordButton(parent, font, text, onClick)
   return button
 end
 
+-- A page found by a search shows beside the list of what was found.
 local function OnRowClick(self)
   PageTurn()
-  if contents then
+  if self.item.pages then
     GoToChapter(self.item)
-    Refresh()
+  elseif mode == "search" then
+    frame.searchBox:ClearFocus()
+    Pick(self.item.index)
+    kind = SearchItems().kinds[self.item]
   else
-    Journal.Select(self.item.index)
+    GoTo(self.item.index)
   end
+  Refresh()
 end
 
 local function CreateRow(parent, i)
@@ -474,6 +594,8 @@ local function CreateRow(parent, i)
   row.count = Ink(row, "GameFontNormalSmall", FADED)
   row.count:SetPoint("RIGHT", -INDENT, 0)
   row.label = Ink(row, "GameFontNormal", INK)
+  row.label:SetJustifyH("LEFT")
+  row.label:SetWordWrap(false)
   row:SetScript("OnClick", OnRowClick)
   return row
 end
@@ -483,7 +605,10 @@ local TABS = { { scope = "character", text = "This character" }, { scope = "acco
 local function CreateTabs(f)
   f.tabs = {}
   for i, info in ipairs(TABS) do
-    local tab = WordButton(f, "GameFontNormal", info.text, function(self) Journal.ShowTab(self.scope) end)
+    local tab = WordButton(f, "GameFontNormal", info.text, function(self)
+      ns.db.tab = self.scope -- the one to open next time
+      Journal.ShowTab(self.scope)
+    end)
     if i == 1 then
       tab:SetPoint("TOPLEFT", LEFT_X + INDENT - 4, -54)
     else
@@ -499,11 +624,43 @@ local function CreateTabs(f)
   end
 end
 
+-- Where the chapter's name stands otherwise. The text typed is only compared
+-- with names, never run or sent anywhere.
+local function CreateSearch(f)
+  f.search = WordButton(f, "GameFontNormalSmall", "Search", function() ShowSearch(mode ~= "search") end)
+  f.search:SetPoint("RIGHT", f.contents, "LEFT", -2, 0)
+  local box = CreateFrame("EditBox", nil, f)
+  box:SetAutoFocus(false)
+  box:SetFontObject("GameFontNormalLarge")
+  SetColor(box, INK)
+  box:SetShadowColor(0, 0, 0, 0)
+  box:SetMaxLetters(40)
+  box:SetSize(LEFT_W - 2 * INDENT - 70, 24)
+  box:SetPoint("LEFT", f, "TOPLEFT", LEFT_X + INDENT, -107)
+  box:SetScript("OnTextChanged", function(self)
+    local text = ns.Lower(self:GetText() or ""):match("^%s*(.-)%s*$")
+    if text == query then return end
+    query, results, offset = text, nil, 0
+    if mode == "search" then RefreshList() end
+  end)
+  box:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
+  box:SetScript("OnEscapePressed", box.ClearFocus)
+  box:SetScript("OnEnterPressed", box.ClearFocus)
+  Art(box, "BACKGROUND", "Fade", INK, 0.12):SetAllPoints(box) -- where to click to type again
+  box:Hide()
+  f.searchBox = box
+  f.nothing = Ink(f, "GameFontNormal", FADED)
+  f.nothing:SetPoint("TOPLEFT", LEFT_X + INDENT, -LIST_TOP - 10)
+  f.nothing:SetWidth(LEFT_W - 2 * INDENT)
+  f.nothing:SetJustifyH("LEFT")
+end
+
 local function CreateLeftPage(f)
   CreateTabs(f)
-  local function Turn() Journal.ShowContents(not contents) end
+  local function Turn() Journal.ShowContents(mode ~= "contents") end
   f.contents = WordButton(f, "GameFontNormalSmall", "Contents", Turn)
   f.contents:SetPoint("TOPRIGHT", f, "TOPLEFT", LEFT_X + LEFT_W - INDENT + 4, -54)
+  CreateSearch(f)
   f.heading = WordButton(f, "GameFontNormalHuge", "", Turn)
   f.heading.open = true -- always in full ink
   SetColor(f.heading.label, INK)
@@ -587,6 +744,11 @@ local function CreateRightPage(f)
   CreateModelBox(f)
   f.kind = Line("GameFontNormalSmall", FADED, 332)
   f.kind:SetWordWrap(false)
+  -- At the ends of that line, when more than one kind was met.
+  f.kindBefore = WordButton(f, "GameFontNormalLarge", "<", function() TurnKind(-1) end)
+  f.kindBefore:SetPoint("LEFT", f, "TOPLEFT", RIGHT_X - 14, -338)
+  f.kindAfter = WordButton(f, "GameFontNormalLarge", ">", function() TurnKind(1) end)
+  f.kindAfter:SetPoint("RIGHT", f, "TOPLEFT", RIGHT_X + RIGHT_W + 14, -338)
   f.logged = Line("GameFontNormal", FADED, 346)
   f.logged:SetWordWrap(false)
   Rule(f, RIGHT_X, 367, RIGHT_W)
@@ -599,10 +761,64 @@ local function CreateRightPage(f)
   f.tale:SetWidth(RIGHT_W)
 end
 
+-- The size in percent, from the smallest to the largest allowed.
+Journal.MIN_SIZE, Journal.MAX_SIZE = 60, 130
+
+-- The size in percent, a whole number. A damaged one is reset; "not (a and b)"
+-- also catches NaN.
+function Journal.Size()
+  local db = ns.db
+  if not (db.windowSize >= Journal.MIN_SIZE and db.windowSize <= Journal.MAX_SIZE) then
+    db.windowSize = ns.DEFAULTS.windowSize
+  end
+  return math.floor(db.windowSize)
+end
+
+-- Puts the window where the player left it, in the size chosen. A damaged
+-- place is reset.
+local function Place(f)
+  local db, defaults = ns.db, ns.DEFAULTS
+  if not (math.abs(db.windowX) < 10000 and math.abs(db.windowY) < 10000) then
+    db.windowX, db.windowY = defaults.windowX, defaults.windowY
+  end
+  local scale = Journal.Size() / 100
+  f:SetScale(scale)
+  f:ClearAllPoints()
+  -- The place is saved in the screen's units, and SetPoint takes the window's.
+  f:SetPoint("CENTER", UIParent, "CENTER", db.windowX / scale, db.windowY / scale)
+end
+
+-- Keeps the place where the window was dropped. The game's own memory of it is
+-- turned off, so the two cannot disagree.
+local function OnDropped(f)
+  f:StopMovingOrSizing()
+  if f.SetUserPlaced then f:SetUserPlaced(false) end
+  local x, y = f:GetCenter()
+  local middleX, middleY = UIParent:GetCenter()
+  if not x or not y or not middleX or not middleY then return end
+  local scale = f:GetScale()
+  ns.db.windowX = math.floor(x * scale - middleX + 0.5)
+  ns.db.windowY = math.floor(y * scale - middleY + 0.5)
+  Place(f)
+end
+
+-- Sets the size in percent, kept within what is allowed, and returns it.
+function Journal.SetSize(percent)
+  ns.db.windowSize = math.max(Journal.MIN_SIZE, math.min(Journal.MAX_SIZE, math.floor(percent + 0.5)))
+  if frame then Place(frame) end
+  return ns.db.windowSize
+end
+
+-- Back to the normal size, in the middle of the screen.
+function Journal.ResetWindow()
+  local db, defaults = ns.db, ns.DEFAULTS
+  db.windowX, db.windowY, db.windowSize = defaults.windowX, defaults.windowY, defaults.windowSize
+  if frame then Place(frame) end
+end
+
 local function CreateWindow()
   local f = CreateFrame("Frame", FRAME_NAME, UIParent)
   f:SetSize(WIDTH, HEIGHT)
-  f:SetPoint("CENTER")
   f:SetFrameStrata("HIGH")
   f:SetToplevel(true)
   for i, name in ipairs({ "BookLeft", "BookRight" }) do
@@ -615,7 +831,9 @@ local function CreateWindow()
   f:SetClampedToScreen(true)
   f:RegisterForDrag("LeftButton")
   f:SetScript("OnDragStart", f.StartMoving)
-  f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  f:SetScript("OnDragStop", OnDropped)
+  if f.SetDontSavePosition then f:SetDontSavePosition(true) end
+  Place(f)
   f:Hide()
 
   f.close = CreateFrame("Button", nil, f)
@@ -646,7 +864,10 @@ local function CreateWindow()
   f:SetScript("OnUpdate", function(_, elapsed)
     UpdateModel(elapsed)
   end)
-  f:SetScript("OnHide", function() f.help:Hide() end)
+  f:SetScript("OnHide", function()
+    f.help:Hide()
+    f.searchBox:ClearFocus()
+  end)
   -- A hidden model may drop its creature, so the page is filled on each show.
   f:SetScript("OnShow", function() ns.Try(OnShow) end)
   -- Last, so a window that failed halfway is not listed twice when the next
@@ -680,3 +901,38 @@ function Journal.OnNewPage(page, new)
   newPage = not Journal.IsOpen()
   Journal.Select(page.index)
 end
+
+-- Another kind was met just now on a page that was filled in before. The open
+-- journal shows it only if it is open at that page: the player may be reading.
+function Journal.OnNewKind(page, npcID)
+  results = nil
+  if not Journal.IsOpen() then return end
+  if ns.Pages.list[selected] == page then
+    if ns.Log.Kind(scope, page, npcID) then kind = npcID end
+    RefreshPage()
+  end
+  if mode == "search" then RefreshList() end
+end
+
+-- The journal that was open last time opens first.
+ns.OnEvent("PLAYER_LOGIN", function()
+  if not ns.db then return end
+  for _, info in ipairs(TABS) do
+    if info.scope == ns.db.tab then scope = info.scope end
+  end
+end)
+
+ns.AddCommand("size", "/fj size [60 to 130] - the journal's size in percent; without a number, back to normal and to the middle of the screen",
+  function(rest)
+    if rest == "" then
+      Journal.ResetWindow()
+      ns.Print("the journal has its normal size and place again.")
+      return
+    end
+    local percent = rest:match("^(%d%d?%d?)%%?$")
+    if not percent then
+      ns.Print(("the size is a number from %d to %d, not %s."):format(Journal.MIN_SIZE, Journal.MAX_SIZE, ns.Quote(rest)))
+      return
+    end
+    ns.Print(("the journal's size is %d percent."):format(Journal.SetSize(tonumber(percent))))
+  end)

@@ -9,6 +9,10 @@ local DEFAULTS = {
   noticeHidden = false, -- /fj notice
   tooltipHidden = false, -- /fj tooltip
   minimapAngle = 200, -- where the minimap button sits, in degrees
+  tab = "character", -- the journal that opens first, one of Log.SCOPES
+  windowX = 0, -- how far the journal's center lies from the screen's
+  windowY = 0,
+  windowSize = 100, -- /fj size: the journal's size in percent
 }
 
 ns.DEFAULTS = DEFAULTS
@@ -51,6 +55,17 @@ end
 function ns.IsPlainText(text)
   if type(text) ~= "string" or not ns.Readable(text) then return false end
   return text ~= "" and not text:find("[%z\1-\31\127|]")
+end
+
+-- Text in lowercase, to compare names. The game's own lower() knows only the
+-- letters of English, so the capitals of Western European languages and of
+-- Russian are turned here, byte by byte in UTF-8.
+function ns.Lower(text)
+  text = text:lower()
+  text = text:gsub("\195([\128-\150\152-\158])", function(c) return "\195" .. string.char(c:byte() + 32) end)
+  text = text:gsub("\208([\144-\159])", function(c) return "\208" .. string.char(c:byte() + 32) end)
+  text = text:gsub("\208([\160-\175])", function(c) return "\209" .. string.char(c:byte() - 32) end)
+  return (text:gsub("\208\129", "\209\145"))
 end
 
 function ns.Color(hex, text)

@@ -32,6 +32,9 @@
 --           made a silhouette. Its locked page shows the "?" icon instead
 --   npcs    the NPC IDs that fill in this page
 --   model   the one of them whose model is the silhouette
+--   same    when the game has several IDs for one creature, the others and the
+--           one they count as: { [252087] = 385 }. A filled-in page says how many
+--           of its kinds were met, so the same creature must not count twice
 --   hint    where it lives, without naming it
 --   note    the author's diary, without naming it either: both show while
 --           the page is still locked
@@ -53,6 +56,10 @@ ns.Pages = Pages
 Pages.chapters, Pages.list = {}, {}
 Pages.byNpc, Pages.byID, Pages.byMap = {}, {}, {}
 Pages.byInstance, Pages.byEncounter, Pages.byFightName = {}, {}, {}
+
+-- The NPC ID a creature of a page counts as: its own, unless the game has
+-- several for it. page.kinds is how many there are.
+function Pages.KindOf(page, npcID) return page.same and page.same[npcID] or npcID end
 
 -- Adds a chapter after the others. A mistake in the data is an error here, so
 -- the tests find it.
@@ -82,6 +89,14 @@ function Pages.Add(chapter)
     for _, npcID in ipairs(page.npcs) do
       assert(not Pages.byNpc[npcID], "creature on two pages: " .. npcID)
       Pages.byNpc[npcID] = page
+    end
+    page.kinds = 0
+    for _, npcID in ipairs(page.npcs) do
+      if Pages.KindOf(page, npcID) == npcID then page.kinds = page.kinds + 1 end
+    end
+    for npcID, kind in pairs(page.same or {}) do
+      assert(Pages.byNpc[npcID] == page and Pages.byNpc[kind] == page and not page.same[kind],
+        "not the same creature: " .. npcID)
     end
   end
 end

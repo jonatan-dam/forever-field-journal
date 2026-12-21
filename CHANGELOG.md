@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Kinds met: when several kinds of creature share a page, such as the five crag boars of Dun Morogh, the page says how many of them you have met, and the arrows beside the name turn to each one: its look, and when and where you met it first. The tooltip says when a creature's kind is still missing. Until now the journal kept only the first one, so target the others again to add them.
+- Search: the word *Search* on the left page finds zones and dungeons, and creatures that are in your journal. A creature you have not met yet is never found.
+- The journal remembers where you put it, and whether you last looked at this character's pages or the account's.
+- The size of the journal can be changed, with `/fj size` or on the options page.
+- An options page in the game's options, under AddOns. `/fj options` opens it.
+- `/fj fights` shows the boss fights to report in a box that you can copy from, with the journal's version and the game's language.
+
 ## 1.0.0
 
 The first full release: 1343 pages, for 44 open-world zones, 28 dungeons and 3 raids. Since 0.2.0-beta3:

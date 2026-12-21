@@ -213,6 +213,7 @@ Pages.Add({
     {
       id = "elwynnforest-horse", title = "Horse",
       npcs = { 385, 252087, 269691, 270310 }, model = 385,
+      same = { [252087] = 385, [269691] = 385 },
       hint = "By the lumber camp in the east, somebody has a long face and will not say why.",
       note = "It listened to the whole of this book, and only then ate the last chapter.",
     },
@@ -327,6 +328,7 @@ Pages.Add({
     {
       id = "tirisfalglades-rattlecage-skeleton", title = "Rattlecage Skeleton",
       npcs = { 1520, 1522, 1523, 1890, 260430, 260432, 1657 }, model = 1890,
+      same = { [260432] = 260430 },
       hint = "The battlefield was never cleared. On quiet evenings you can hear it getting dressed.",
       note = "I returned his arm. He used it to point at the gate.",
     },
@@ -363,6 +365,7 @@ Pages.Add({
     {
       id = "tirisfalglades-shadowvale-lurcher", title = "Shadowvale Lurcher",
       npcs = { 260428, 260431 }, model = 260428,
+      same = { [260431] = 260428 },
       hint = "Past the last watchtower in the far west, somebody has moved into the valley and put out the lamps.",
       note = "We startled each other badly. I recovered first, and used the time to leave.",
     },
@@ -663,6 +666,7 @@ Pages.Add({
     {
       id = "westfall-chicken", title = "Chicken",
       npcs = { 620, 244949 }, model = 620,
+      same = { [244949] = 620 },
       hint = "On any farm by the coast, something walks as if it had just been insulted.",
       note = "I clucked, to make friends. We have both agreed not to speak of it.",
     },
@@ -813,6 +817,7 @@ Pages.Add({
     {
       id = "silverpineforest-son-of-arugal", title = "Son of Arugal",
       npcs = { 2529, 203139 }, model = 2529,
+      same = { [203139] = 2529 },
       hint = "It has no home. It walks the road by night, and the road ahead of you is always longer than the one behind.",
       note = "I climbed a tree. He waited under it until morning, humming.",
     },
@@ -879,12 +884,14 @@ Pages.Add({
     {
       id = "redridgemountains-redridge-gnoll", title = "Redridge Gnoll",
       npcs = { 423, 424, 426, 430, 445, 446, 580, 711, 712, 255769, 255770, 255772, 255774 }, model = 255769,
+      same = { [255769] = 426, [255770] = 430 },
       hint = "In the canyons north and west of the lake town, the smoke of other people's dinners rises.",
       note = "They had stolen a church bell and were taking turns to be surprised by it.",
     },
     {
       id = "redridgemountains-tarantula", title = "Tarantula", family = "Spider",
       npcs = { 442, 505, 271898 }, model = 442,
+      same = { [271898] = 505 },
       hint = "The dry hills about the lake are full of holes with very neat doors. Do not knock.",
       note = "It carried its children on its back, all of them, and every one of them looked at me.",
     },
@@ -1053,6 +1060,7 @@ Pages.Add({
     {
       id = "duskwood-flesh-eater", title = "Flesh Eater",
       npcs = { 3, 210, 511, 570, 604, 948, 1270, 264551, 277868 }, model = 3,
+      same = { [277868] = 604 },
       hint = "On the raven's hill, the graves are shallow and the tenants are peckish.",
       note = "He offered me a seat and a bib. I had the sense to look for the menu.",
     },
@@ -2231,6 +2239,7 @@ Pages.Add({
     {
       id = "riverglades-twilight-brute", title = "Twilight Brute",
       npcs = { 261208, 261710, 261711 }, model = 261208,
+      same = { [261710] = 261208 },
       hint = "At the stone circle in the middle of the glades, the robes come in two sizes. Beware the larger.",
       note = "He stood behind the preacher and nodded. I do not think that he had been told about what.",
     },
@@ -2485,6 +2494,7 @@ Pages.Add({
     {
       id = "searinggorge-lava-spider", title = "Lava Spider", family = "Spider",
       npcs = { 5856, 5857, 5858 }, model = 5857,
+      same = { [5858] = 5857 },
       hint = "Webs in the burnt valley by the eastern wall are brittle, and ring when you touch them.",
       note = "She mended the hole that I had made, and then, looking at me, made the whole thing larger.",
     },
