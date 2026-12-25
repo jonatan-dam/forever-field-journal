@@ -398,7 +398,7 @@ Pages.Add({
         1884, 4493, 4494, 10605, 10608, 11611, 11613, 9447, 9448, 9449, 9450, 9451, 9452, 11898,
         12337, 13118,
       }, model = 1535,
-      hint = "In the west, men in red keep a camp where everyone is asked if he is dead, and nobody is believed.",
+      hint = "In the west, men in red keep a camp, and they light fires for people who have not asked to be warmed.",
       note = "I was held up to the light, pinched, and prayed at. They let me go, with some regret.",
     },
     {
@@ -1293,7 +1293,7 @@ Pages.Add({
       id = "hillsbradfoothills-syndicate-watchman", title = "Syndicate Watchman",
       npcs = {
         2261, 2244, 2260, 2427, 2428, 2240, 2241, 2242, 2243, 2245, 2246, 2247, 2306, 2318, 2319,
-        2423, 2431, 2440, 266357, 2586, 2587, 2588, 2589, 2590, 2591, 2597, 2599, 2783, 267065,
+        2423, 2431, 2440, 2586, 2587, 2588, 2589, 2590, 2591, 2597, 2599, 2783, 267065,
       }, model = 2261,
       hint = "In the ruined keep in the east, the old lords' men have taken back the kitchen, and will not stop there.",
       note = "They stole my alarm clock. At six in the morning, I knew exactly where their camp was.",
@@ -1934,7 +1934,7 @@ Pages.Add({
       id = "stranglethornvale-kurzen-commando", title = "Kurzen Commando",
       npcs = { 938, 937, 939, 940, 941, 942, 943, 978, 979, 813, 814, 815 }, model = 938,
       hint = "In the north of the jungle, an army has been lost for so long that it has stopped wanting to be found.",
-      note = "They asked me for the password. I said please, and it had not been that for some years.",
+      note = "The cook showed me his calendar. He had run out of months, and had started on the walls.",
     },
     {
       id = "stranglethornvale-bloodsail-raider", title = "Bloodsail Raider",
@@ -3436,7 +3436,7 @@ Pages.Add({
       id = "blastedlands-shadowsworn-cultist", title = "Shadowsworn Cultist",
       npcs = { 6004, 6005, 6006, 6007, 6008, 6009 }, model = 6004,
       hint = "In the north-east, people in robes have made the dark a promise, and wait for it to make them one.",
-      note = "One of them was reading his oath for the first time. He asked me what a soul was worth, roughly.",
+      note = "There was an oath to learn. They had lost the second page, and were guessing at it.",
     },
     {
       id = "blastedlands-felhound", title = "Felhound",

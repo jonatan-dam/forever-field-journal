@@ -3434,7 +3434,7 @@ Pages.Add({
       id = "mounthyjal-blackthorne-cultist", title = "Blackthorne Cultist",
       npcs = { 249551, 264508, 264570, 275173, 275174 }, model = 249551,
       hint = "On the north-eastern heights, a king is expected, and a great many people are sweeping the path for him.",
-      note = "They asked whose side I was on. I said the mountain's, and was told that it had already signed.",
+      note = "I asked when he was due. They said any day now, and that it had been any day now since spring.",
     },
     {
       id = "mounthyjal-ashen-acolyte", title = "Ashen Acolyte",

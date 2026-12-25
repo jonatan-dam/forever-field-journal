@@ -112,7 +112,7 @@ Pages.Add({
       id = "zephrasisle-bandit-highwayman", title = "Bandit Highwayman",
       npcs = { 252820, 251918, 252802, 252875, 252863, 255534 }, model = 252820,
       hint = "On the southern roads of the island, strangers take a great interest in what you have in your cart.",
-      note = "They had covered their faces. I knew one of them by his boots, which were mine.",
+      note = "They wanted my money. I turned out my purse, and they were kind enough to lend me some.",
     },
     {
       id = "zephrasisle-living-storm", title = "Living Storm", glows = true,
