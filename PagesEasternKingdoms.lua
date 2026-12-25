@@ -1008,7 +1008,7 @@ Pages.Add({
       id = "redridgemountains-singe", title = "Singe",
       npcs = { 335 }, model = 335,
       hint = "In the orc stronghold east of the lake, something is kept for lighting fires, and for putting out visitors.",
-      note = "It sneezed, and I no longer have to trim my beard.",
+      note = "It was very proud of the fire. I gave it full marks for the flame, and none for the aim.",
     },
     {
       id = "redridgemountains-ribchaser", title = "Ribchaser", rare = true,
@@ -1465,7 +1465,7 @@ Pages.Add({
       id = "wetlands-neru", title = "Neru", glows = true,
       npcs = { 271458 }, model = 271458,
       hint = "In the northern hills, there is one spot that even the raptors walk around.",
-      note = "I said good morning. By the time that it answered, it was evening, and we were both embarrassed.",
+      note = "It answered my greeting on the third day. I had moved on by then, and had to be sent for.",
     },
     {
       id = "wetlands-ados", title = "Ados", glows = true,
@@ -1731,7 +1731,7 @@ Pages.Add({
       id = "arathihighlands-bitter-spirit", title = "Bitter Spirit", glows = true,
       npcs = { 251096 }, model = 251096,
       hint = "In the south-west, somebody is still cross about how the old war came out.",
-      note = "He told me whose fault it was. It was a long list, and by dawn I was on it.",
+      note = "He told me how it should have been won. He moved my cups about to show me, and they went cold.",
     },
     {
       id = "arathihighlands-fozruk", title = "Fozruk",
@@ -2198,7 +2198,7 @@ Pages.Add({
     {
       id = "swampofsorrows-methuselah-crab", title = "Methuselah Crab", family = "Crab",
       npcs = { 272377 }, model = 272377,
-      hint = "On the far south-eastern shore, one of the rocks has been there for ever, and goes for a walk at noon.",
+      hint = "On the far south-eastern shore, there is a boulder that the oldest fishermen remember as a pebble.",
       note = "It had a ship's anchor grown into its shell. I could not read the name, for the age of it.",
     },
     {
@@ -2432,7 +2432,7 @@ Pages.Add({
       id = "riverglades-krek-the-noxious", title = "Krek the Noxious", family = "Turtle",
       npcs = { 263615 }, model = 263615,
       hint = "In the northern shallows, the fish float, the reeds are yellow, and a green hill lies in the middle.",
-      note = "It yawned at me from thirty paces, and my eyebrows are only now coming back.",
+      note = "I left my walking stick in the mud beside it. The stick has gone green, and has begun to hiss.",
     },
     {
       id = "riverglades-sootfur", title = "Sootfur", family = "Wolf",
@@ -3026,7 +3026,7 @@ Pages.Add({
     {
       id = "westernplaguelands-scarlet-hound", title = "Scarlet Hound",
       npcs = { 10979, 11614 }, model = 10979,
-      hint = "In the middle of the land, the men in red keep something that barks at the dead, and at the living.",
+      hint = "In the middle of the land, the men in red have a colleague who finds the dead with his eyes shut.",
       note = "It sniffed at me and thought it over. I stood up straighter than I have for any priest.",
     },
     {
@@ -3206,8 +3206,8 @@ Pages.Add({
     {
       id = "easternplaguelands-fallen-hero", title = "Fallen Hero", glows = true,
       npcs = { 10996 }, model = 10996,
-      hint = "Along the roads in the middle of the land, a patrol is still walking, and has forgotten for whom.",
-      note = "He saluted me, and then he drew his sword. I believe that he had meant to do only the first.",
+      hint = "On the roads in the middle of the land, somebody still marches in step with a column that is not there.",
+      note = "He asked me for news of the front. I told him that he was standing on it.",
     },
     {
       id = "easternplaguelands-blighted-horror", title = "Blighted Horror",
@@ -3448,7 +3448,7 @@ Pages.Add({
       id = "blastedlands-vekzol", title = "Vek'zol",
       npcs = { 247015 }, model = 247015,
       hint = "In the north of the red land, one of the demons has stopped taking orders, and started to give them.",
-      note = "He read my notes over my shoulder, and corrected the spelling of his name.",
+      note = "He told me his plans for the world. I was in them, near the bottom, under rugs.",
     },
     {
       id = "blastedlands-mojo-the-twisted", title = "Mojo the Twisted", rare = true,

@@ -64,7 +64,7 @@ Pages.Add({
       id = "durotar-ridgeshade-lurker", title = "Ridgeshade Lurker", family = "Spider",
       npcs = { 266849, 266850, 266851 }, model = 266849,
       hint = "In the middle of the red hills, the shadows between the rocks have been hung with nets.",
-      note = "It waved at me with two legs, and kept hold of the wall with the rest. I waved back, from the road.",
+      note = "It had decorated my mule with thread by morning. The mule has never held its head so high.",
     },
     {
       id = "durotar-razormane-quilboar", title = "Razormane Quilboar",
@@ -277,7 +277,7 @@ Pages.Add({
     {
       id = "mulgore-herak-the-pillager", title = "Herak the Pillager",
       npcs = { 275767 }, model = 275767,
-      hint = "East of the middle of the plain, somebody goes from camp to camp, and leaves each with less in it.",
+      hint = "South-east of the middle of the plain, somebody goes from camp to camp, and leaves each with less in it.",
       note = "He went through my bag, and gave it back. I have seldom been so insulted.",
     },
     {
@@ -446,7 +446,7 @@ Pages.Add({
       id = "teldrassil-xethorr-the-wicked", title = "Xethorr the Wicked",
       npcs = { 272116 }, model = 272116,
       hint = "In the middle of the woods on the great tree, a place has gone quiet, and even the sprites whisper there.",
-      note = "He was charming. I had signed two papers before I read either.",
+      note = "He offered me the world, in three parts, with the first to be delivered after the last.",
     },
     {
       id = "teldrassil-threggil", title = "Threggil", rare = true,
@@ -998,7 +998,7 @@ Pages.Add({
       id = "darkshore-baron-marinous", title = "Baron Marinous", glows = true,
       npcs = { 270294 }, model = 270294,
       hint = "In the northern ruins, the tide has been given a title, and now it will not go out.",
-      note = "I bowed, and he bowed, and I was wet to the knees.",
+      note = "He offered me his hand. I shook it, and it ran down my arm and out at the elbow.",
     },
     {
       id = "darkshore-shadowclaw", title = "Shadowclaw", family = "Cat", rare = true,
@@ -1619,8 +1619,8 @@ Pages.Add({
     {
       id = "thousandneedles-stormheart", title = "Stormheart",
       npcs = { 270094 }, model = 270094,
-      hint = "Among the tall stones in the middle of the canyon, the thunder comes from below.",
-      note = "My hair stood up, and then my hat did, and then I decided that I had seen enough.",
+      hint = "Among the tall stones in the middle of the canyon, one of the clouds has come down to hunt.",
+      note = "Every nail in my left shoe is now a magnet. I walk in a slight curve, towards north.",
     },
     {
       id = "thousandneedles-harb-foulmountain", title = "Harb Foulmountain", rare = true,
@@ -2025,13 +2025,13 @@ Pages.Add({
     {
       id = "shendralas-blind-screecher", title = "Blind Screecher", family = "Bat",
       npcs = { 255174 }, model = 255174,
-      hint = "In the south of the valley, the dusk is full of small voices, all asking where the wall is.",
+      hint = "In the middle of the valley, the dusk is full of small voices, all asking where the wall is.",
       note = "It flew into my hat, and thanked me, and then it flew into my hat again.",
     },
     {
       id = "shendralas-bear", title = "Bear", family = "Bear",
       npcs = { 263681 }, model = 263681,
-      hint = "In the south of the valley, somebody plain and brown has no clan, no title and no interest in yours.",
+      hint = "Between the middle of the valley and its south, somebody plain and brown has no clan and wants none.",
       note = "After all the others in this book, I was moved to meet one that was only what it was.",
     },
     {
@@ -2607,7 +2607,7 @@ Pages.Add({
       id = "azshara-lord-sarthiss", title = "Lord Sarthiss",
       npcs = { 239939 }, model = 239939,
       hint = "In the ruined streets by the bay, somebody stands behind the lady's chair, and frowns for her.",
-      note = "He asked who had let me in. I said that it was the tide, and he made a note to speak to it.",
+      note = "He asked who had let me in. I named the porter, and by evening there was a vacancy.",
     },
     {
       id = "azshara-razorgill", title = "Razorgill",
@@ -2624,7 +2624,7 @@ Pages.Add({
     {
       id = "azshara-celegosa", title = "Celegosa",
       npcs = { 247972 }, model = 247972,
-      hint = "In the south, where the blue ones keep their books, one great shadow turns all the pages at once.",
+      hint = "In the south, where the blue ones keep their books, a pair of wings puts the whole shelf in the dark.",
       note = "She asked what I was writing. I showed her, and she kept it. This is the second copy.",
     },
     {
@@ -3347,7 +3347,7 @@ Pages.Add({
       id = "moonglade-restless-spirit", title = "Restless Spirit", glows = true,
       npcs = { 271698 }, model = 271698,
       hint = "East of the lake, somebody who ought to be asleep goes round the barrows and straightens the lamps.",
-      note = "He asked me to be quiet, for the others were sleeping. I took off my boots.",
+      note = "He thanked me for whispering. I had not been. I think that he hears only what he hopes to.",
     },
   },
 })
@@ -3485,7 +3485,7 @@ Pages.Add({
       id = "mounthyjal-scourge-reanimator", title = "Scourge Reanimator",
       npcs = { 260148 }, model = 260148,
       hint = "On the old battlefield in the west, somebody goes from grave to grave with a list, and ticks them off.",
-      note = "He measured me with a piece of string. He said that it was for later.",
+      note = "He asked how tall I was, and wrote it down. Then he asked whether I would mind being shorter.",
     },
     {
       id = "mounthyjal-spectral-frostwyrm", title = "Spectral Frostwyrm", glows = true,
@@ -3526,13 +3526,13 @@ Pages.Add({
     {
       id = "mounthyjal-ghostfang-alpha", title = "Ghostfang Alpha", family = "Wolf",
       npcs = { 249225 }, model = 249225,
-      hint = "West of the high lake, there are pale shapes at dusk, and one of them always walks in front.",
+      hint = "West of the high lake, a pale pack crosses the slope at dusk, and sets out only when one has nodded.",
       note = "It lifted its head, and the others stopped. I stopped too, though nobody had asked me.",
     },
     {
       id = "mounthyjal-head-scratcher", title = "Head Scratcher", family = "Bear",
       npcs = { 251199 }, model = 251199,
-      hint = "In the south-west, the trees by the furbolg camps have no bark left at one certain height.",
+      hint = "In the south-west, the trees by the furbolg camps are all rubbed bare at exactly the same height.",
       note = "It had an itch between the ears. I was asked, by way of a look, to do something about it.",
     },
     {
@@ -3588,7 +3588,7 @@ Pages.Add({
     {
       id = "mounthyjal-mazzogore", title = "Mazzogore",
       npcs = { 252457 }, model = 252457,
-      hint = "In the middle of the mountain, there is a demon whom all the other demons walk around.",
+      hint = "In the middle of the mountain, one demon has a clearing to himself. It was a wood when he came.",
       note = "He asked me for a number between one and ten, and then he broke that many trees.",
     },
     {
