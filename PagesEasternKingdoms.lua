@@ -187,6 +187,15 @@ Pages.Add({
       note = "They laughed at everything I said. For a moment I thought the lecture was going well.",
     },
     {
+      id = "elwynnforest-defias-bandit", title = "Defias Bandit",
+      npcs = {
+        116, 38, 94, 474, 6846, 6866, 6927, 103, 473, 880, 881, 95, 121, 122, 449, 450, 481, 502,
+        504, 550, 589, 590, 594, 619, 824, 1725, 1726, 1727, 7052, 7056, 215, 909, 910,
+      }, model = 116,
+      hint = "In the west and south of the forest, men with red cloth over their noses are waiting behind the barns.",
+      note = "They robbed me by the well. I asked for my pencil back, and they were really quite decent about it.",
+    },
+    {
       id = "elwynnforest-pygmy-cockatrice", title = "Pygmy Cockatrice",
       npcs = { 14869 }, model = 14869,
       hint = "A very small monster lives near the southern road, and it would like you to know that it is a monster.",
@@ -380,6 +389,23 @@ Pages.Add({
       npcs = { 1541, 1543, 1544, 1545, 1767, 1768, 1908, 1909, 1957, 1958, 250282, 250283 }, model = 1543,
       hint = "All along the northern shore something waddles at low tide, and the gulls have gone elsewhere.",
       note = "They keep a drum, a flag and a list of grievances. I was added to the list.",
+    },
+    {
+      id = "tirisfalglades-scarlet-warrior", title = "Scarlet Warrior",
+      npcs = {
+        1535, 1506, 1507, 1536, 1537, 1538, 1539, 1540, 1660, 1662, 1664, 1665, 1667, 4280, 4281,
+        4282, 4283, 4284, 4285, 1826, 1827, 1831, 1832, 1833, 1834, 1835, 1836, 1845, 1846, 1883,
+        1884, 4493, 4494, 10605, 10608, 11611, 11613, 9447, 9448, 9449, 9450, 9451, 9452, 11898,
+        12337, 13118,
+      }, model = 1535,
+      hint = "In the west, men in red keep a camp where everyone is asked if he is dead, and nobody is believed.",
+      note = "I was held up to the light, pinched, and prayed at. They let me go, with some regret.",
+    },
+    {
+      id = "tirisfalglades-dark-neophyte", title = "Dark Neophyte",
+      npcs = { 267006, 275437, 8546, 8547, 8548, 8550, 8551, 8553 }, model = 267006,
+      hint = "In the east, some of the living have begun to dress for the grave, to be on the safe side.",
+      note = "They meet on Thursdays. New members bring a candle, and old ones bring a new member.",
     },
     {
       id = "tirisfalglades-shadowvale-lurcher", title = "Shadowvale Lurcher",
@@ -1264,6 +1290,15 @@ Pages.Add({
       note = "They had hung up my trousers as a flag. I let them keep it, for it flew rather well.",
     },
     {
+      id = "hillsbradfoothills-syndicate-watchman", title = "Syndicate Watchman",
+      npcs = {
+        2261, 2244, 2260, 2427, 2428, 2240, 2241, 2242, 2243, 2245, 2246, 2247, 2306, 2318, 2319,
+        2423, 2431, 2440, 266357, 2586, 2587, 2588, 2589, 2590, 2591, 2597, 2599, 2783, 267065,
+      }, model = 2261,
+      hint = "In the ruined keep in the east, the old lords' men have taken back the kitchen, and will not stop there.",
+      note = "They stole my alarm clock. At six in the morning, I knew exactly where their camp was.",
+    },
+    {
       id = "hillsbradfoothills-bloodwing-bat", title = "Bloodwing Bat", family = "Bat",
       npcs = { 277881, 277882 }, model = 277881,
       hint = "The evening in the far west of the foothills comes up from the ground instead of down.",
@@ -1896,6 +1931,20 @@ Pages.Add({
       note = "They tied me to a post and forgot about it. I had a pleasant afternoon with the view.",
     },
     {
+      id = "stranglethornvale-kurzen-commando", title = "Kurzen Commando",
+      npcs = { 938, 937, 939, 940, 941, 942, 943, 978, 979, 813, 814, 815 }, model = 938,
+      hint = "In the north of the jungle, an army has been lost for so long that it has stopped wanting to be found.",
+      note = "They asked me for the password. I said please, and it had not been that for some years.",
+    },
+    {
+      id = "stranglethornvale-bloodsail-raider", title = "Bloodsail Raider",
+      npcs = {
+        1561, 1562, 1563, 1564, 1565, 1653, 4505, 4506, 2545, 2546, 2547, 2548, 2549, 2550,
+      }, model = 1561,
+      hint = "On the south-western coast, the ships fly red, and the harbour town sleeps with its boots on.",
+      note = "The captain showed me his treasure map. He had drawn it himself, and had forgotten where he stood.",
+    },
+    {
       id = "stranglethornvale-brinescale-skirmisher", title = "Brinescale Skirmisher",
       npcs = { 262397 }, model = 262397,
       hint = "On the north-western coast, somebody new has come up the beach, and the murlocs have moved over.",
@@ -2368,6 +2417,12 @@ Pages.Add({
       npcs = { 255849, 255850, 257059, 258491, 258626 }, model = 255850,
       hint = "Near the hills, someone has been told he is clever, and is looking for somebody to show.",
       note = "He could count to four. He had five prisoners, and it was upsetting him.",
+    },
+    {
+      id = "riverglades-eastsea-buccaneer", title = "Eastsea Buccaneer",
+      npcs = { 257901, 257910, 257915, 257916 }, model = 257901,
+      hint = "On the north-eastern shore, the beach is full of boats, and none of the crews can say who sold them.",
+      note = "They taught me a song of forty verses. Thirty-nine of them cannot be printed here.",
     },
     {
       id = "riverglades-twilight-brute", title = "Twilight Brute",
@@ -3376,6 +3431,12 @@ Pages.Add({
       npcs = { 5974, 5975, 5976, 5977, 5978 }, model = 5974,
       hint = "The hold by the northern pass is built from whatever came through the pass.",
       note = "They used my umbrella as a toothpick. I asked for it back, and was told when.",
+    },
+    {
+      id = "blastedlands-shadowsworn-cultist", title = "Shadowsworn Cultist",
+      npcs = { 6004, 6005, 6006, 6007, 6008, 6009 }, model = 6004,
+      hint = "In the north-east, people in robes have made the dark a promise, and wait for it to make them one.",
+      note = "One of them was reading his oath for the first time. He asked me what a soul was worth, roughly.",
     },
     {
       id = "blastedlands-felhound", title = "Felhound",

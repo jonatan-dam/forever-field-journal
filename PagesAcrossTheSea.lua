@@ -109,6 +109,12 @@ Pages.Add({
       note = "They asked if I had heard the good news about the sky. I said that I had come by umbrella.",
     },
     {
+      id = "zephrasisle-bandit-highwayman", title = "Bandit Highwayman",
+      npcs = { 252820, 251918, 252802, 252875, 252863, 255534 }, model = 252820,
+      hint = "On the southern roads of the island, strangers take a great interest in what you have in your cart.",
+      note = "They had covered their faces. I knew one of them by his boots, which were mine.",
+    },
+    {
       id = "zephrasisle-living-storm", title = "Living Storm", glows = true,
       npcs = { 255830, 256250 }, model = 256250,
       hint = "Toward the eastern side of the island, a cloud has come down to the grass and will not be walked around.",

@@ -244,6 +244,17 @@ Pages.Add({
       note = "The tanner felt my sleeve, then my arm, and told me the sleeve was poor work.",
     },
     {
+      id = "mulgore-venture-co-worker", title = "Venture Co. Worker",
+      npcs = {
+        2978, 2975, 2976, 2977, 2979, 3051, 3282, 3283, 3284, 3285, 3286, 3445, 3471, 6606, 7233,
+        7287, 7288, 7307, 7308, 9336, 3988, 3989, 3991, 3992, 3993, 4070, 4202, 674, 675, 676, 677,
+        921, 1094, 1095, 1096, 1097, 4723, 260425, 260429,
+      }, model = 2978,
+      same = { [260425] = 3282 },
+      hint = "In the middle of the plain, somebody has put up a fence, a sign and a smell, and has started to dig.",
+      note = "They sold me a hole in the ground. When I came to collect it, it had been moved.",
+    },
+    {
       id = "mulgore-windfury-harpy", title = "Windfury Harpy",
       npcs = { 2962, 2963, 2964, 2965 }, model = 2962,
       hint = "In the south-eastern and northern heights, the feathers on the ground are as long as a spear.",
@@ -945,6 +956,12 @@ Pages.Add({
       npcs = { 2167, 2168, 2169, 2170, 2171, 2324 }, model = 2168,
       hint = "There are camps in the hills above the road where the fires burn green and the greeting is a roar.",
       note = "They had a pot of something foul and believed in it completely. I have met that sort of thing in cities.",
+    },
+    {
+      id = "darkshore-dark-strand-fanatic", title = "Dark Strand Fanatic",
+      npcs = { 2336, 2337, 3660, 3664, 3725, 3727, 3728, 3730 }, model = 2336,
+      hint = "In the north, by a ruined tower, people kneel to a thing that is careful never to kneel back.",
+      note = "They were at prayers. I coughed, and eleven hoods turned round, but only ten of them had a face.",
     },
     {
       id = "darkshore-stormscale-naga", title = "Stormscale Naga",
@@ -2343,6 +2360,12 @@ Pages.Add({
       note = "They asked me to walk the plank. I explained it was a pier, and they grew thoughtful.",
     },
     {
+      id = "tanaris-wastewander-rogue", title = "Wastewander Rogue",
+      npcs = { 5615, 5616, 5617, 5618, 5623, 7805, 7847 }, model = 5615,
+      hint = "At the wells in the north of the desert, the water is free, and what you pay is for leaving with it.",
+      note = "They let me drink first. By the time that I looked up, my mule had joined them.",
+    },
+    {
       id = "tanaris-sandfury-troll", title = "Sandfury Troll",
       npcs = { 5645, 5646, 5647 }, model = 5647,
       hint = "At the walls of the old city in the north-west, the guards have faces the colour of the dunes.",
@@ -2504,6 +2527,12 @@ Pages.Add({
       same = { [280422] = 255394, [280424] = 250027, [280425] = 247237 },
       hint = "On the hills in the north-west, there is a tribe that the tunnel folk do not invite to anything.",
       note = "They showed me what they had done to the last one who took notes.",
+    },
+    {
+      id = "azshara-blood-elf-arcanist", title = "Blood Elf Arcanist",
+      npcs = { 246920, 6198, 6199, 8578, 247006, 247013 }, model = 246920,
+      hint = "In the north-east, among the old stones, slender people are measuring something that they do not own.",
+      note = "One of them looked at my coat for a long time, and then, out of pity, mended the sleeve.",
     },
     {
       id = "azshara-highborne-apparition", title = "Highborne Apparition", glows = true,
@@ -3400,6 +3429,18 @@ Pages.Add({
       npcs = { 249220, 249221, 249222, 249223, 260826 }, model = 249220,
       hint = "On the ledges below the summit, there is screaming at sunrise, and it is not about the view.",
       note = "She circled me twice, landed, and told me that my coat was last year's.",
+    },
+    {
+      id = "mounthyjal-blackthorne-cultist", title = "Blackthorne Cultist",
+      npcs = { 249551, 264508, 264570, 275173, 275174 }, model = 249551,
+      hint = "On the north-eastern heights, a king is expected, and a great many people are sweeping the path for him.",
+      note = "They asked whose side I was on. I said the mountain's, and was told that it had already signed.",
+    },
+    {
+      id = "mounthyjal-ashen-acolyte", title = "Ashen Acolyte",
+      npcs = { 260422, 260440, 260443, 260444, 260818 }, model = 260422,
+      hint = "In the south, people in robes stir their pots all night, and nobody is ever called to supper.",
+      note = "One of them asked me to hold a bottle. It is still in my bag, and it has grown.",
     },
     {
       id = "mounthyjal-child-of-tortolla", title = "Child of Tortolla", family = "Turtle",
