@@ -79,7 +79,7 @@ Pages.Add({
       id = "durotar-kolkar-centaur", title = "Kolkar Centaur",
       npcs = {
         3119, 3120, 3272, 3273, 3274, 3275, 3397, 4632, 4633, 4634, 4635, 4636, 4637, 9523, 9524,
-        12976, 12977, 9456,
+        12976, 12977,
       }, model = 4632,
       hint = "At the crag in the south, the drums are hooves, and there is a war on the calendar.",
       note = "I asked which half made the decisions. They discussed it, and it became rather personal.",
@@ -2090,8 +2090,7 @@ Pages.Add({
   pages = {
     {
       id = "feralas-woodpaw-gnoll", title = "Woodpaw Gnoll",
-      npcs = { 5249, 5251, 5253, 5254, 5255, 5258, 278799 }, model = 5255,
-      same = { [278799] = 5249 },
+      npcs = { 5249, 5251, 5253, 5254, 5255, 5258 }, model = 5255,
       hint = "By the eastern road there are huts made of sticks and bad intentions, quite near the trading post.",
       note = "They had a totem with three faces. All three of them looked cheated.",
     },
@@ -2592,8 +2591,7 @@ Pages.Add({
     },
     {
       id = "azshara-azuregos", title = "Azuregos",
-      npcs = { 6109, 278779 }, model = 6109,
-      same = { [278779] = 6109 },
+      npcs = { 6109 }, model = 6109,
       hint = "On the southern peninsula, a blue shape strolls about and is fond of conversation. Choose your words.",
       note = "We talked about magic until dawn. He had the better of it, and I still have the hiccups.",
     },
@@ -3357,7 +3355,7 @@ Pages.Add({
   pages = {
     {
       id = "mounthyjal-barkskin-furbolg", title = "Barkskin Furbolg",
-      npcs = { 244425, 249216, 249217, 249218, 249219, 249779, 250384 }, model = 249218,
+      npcs = { 244425, 249216, 249217, 249218, 249219, 249779 }, model = 249218,
       hint = "On the south-western slopes, there are drums under the roots, and they stop when a twig does.",
       note = "A cub offered me half an acorn. I was then, I think, a member of the family, until I sneezed.",
     },

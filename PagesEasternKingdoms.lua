@@ -3439,8 +3439,7 @@ Pages.Add({
     },
     {
       id = "blastedlands-lord-kazzak", title = "Lord Kazzak",
-      npcs = { 12397, 278677 }, model = 12397,
-      same = { [278677] = 12397 },
+      npcs = { 12397 }, model = 12397,
       hint = "In the scar in the south-west is somebody whom forty people once went to see. Ask the one who ran.",
       note = "He laughed at my sword. It was a pen, and I laughed as well.",
     },

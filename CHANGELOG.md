@@ -2,7 +2,7 @@
 
 ## 1.2.0
 
-- 82 new pages, 1425 in all, for creatures you could target without getting a page:
+- 82 new pages, 1425 in all, most of them for creatures you could target without getting a page:
   - Mount Hyjal has 19 of them. The tainted animals no longer share a page with the healthy ones, and the Hyjal Bear, the Mountain Squallclimber, the Noxious Slime, the Elfin Rabbit and others have pages at last.
   - The other 63 are spread over 24 zones, such as the Ridgeshade spiders of Durotar, the Maddened Rotclaw and the old elementals of the Wetlands, the Lost Knights of Duskwood, the Honey Wasp of Azshara, the bears and bats of Shen'dralas, and Ghostmaw of Riverglades.
   - Orcs of the Burning Blade and the Twilight cultists of Riverglades have a page for each gang.
