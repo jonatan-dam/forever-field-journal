@@ -26,7 +26,7 @@ When a page fills in while the journal is closed, a slip of paper at the top of 
 - **Rare creatures** have pages of their own, under a *Rare* heading at the end of their zone.
 - **Creatures found in several zones** have one page, in the chapter where you usually meet them first. Meeting one anywhere fills it in.
 - **Two journals:** *This character*, which opens first until you choose the other, has only the pages this character has filled in, with its own times and places. *Account* has every page any of your characters has filled in.
-- **Not every target has a page.** Townspeople, guards and most human camps have none. Nor have some elites, among them those whose kind is not known yet, and the creatures of dungeons and raids, apart from the bosses.
+- **Not every target has a page.** Townspeople and guards have none, nor have people who belong to no gang or cult. A gang has one page for all its members. Also without a page are some elites, among them those whose kind is not known yet, and the creatures of dungeons and raids, apart from the bosses.
 - **Corpses do not count.** You have to meet a creature alive.
 - **Creatures you met before installing the addon** are not filled in. Target one again. The same goes for the other kinds on a page that was filled in before version 1.1.0.
 - **Creatures that glow,** such as ghosts, fire and other elementals, would shine through a silhouette. Until you meet one, its page has a dark icon with a "?" instead.
