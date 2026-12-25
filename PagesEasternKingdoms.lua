@@ -2426,7 +2426,7 @@ Pages.Add({
     },
     {
       id = "riverglades-twilight-brute", title = "Twilight Brute",
-      npcs = { 261208, 261710, 261711 }, model = 261208,
+      npcs = { 261208, 261710, 261711, 256800, 260968, 261497 }, model = 261208,
       same = { [261710] = 261208 },
       hint = "At the stone circle in the middle of the glades, the robes come in two sizes. Beware the larger.",
       note = "He stood behind the preacher and nodded. I do not think that he had been told about what.",
@@ -2434,7 +2434,7 @@ Pages.Add({
     {
       id = "riverglades-twilight-raider", title = "Twilight Raider",
       npcs = {
-        256952, 256798, 256799, 254560, 256797, 256795, 256800, 260968, 262169, 260969, 261497,
+        256952, 256798, 256799, 254560, 256797, 256795, 262169, 260969,
         260996, 270846, 270847,
       }, model = 256952,
       same = { [270846] = 254560, [270847] = 256798 },
@@ -2996,7 +2996,7 @@ Pages.Add({
     },
     {
       id = "westernplaguelands-diseased-wolf", title = "Diseased Wolf", family = "Wolf",
-      npcs = { 1817 }, model = 1817,
+      npcs = { 1817, 11614 }, model = 1817,
       hint = "At the edge of the dead fields something limps after the healthy, hoping to catch up.",
       note = "It coughed. I coughed. We let one another go home.",
     },
@@ -3080,7 +3080,7 @@ Pages.Add({
     },
     {
       id = "westernplaguelands-scarlet-hound", title = "Scarlet Hound",
-      npcs = { 10979, 11614 }, model = 10979,
+      npcs = { 10979 }, model = 10979,
       hint = "In the middle of the land, the men in red have a colleague who finds the dead with his eyes shut.",
       note = "It sniffed at me and thought it over. I stood up straighter than I have for any priest.",
     },
@@ -3262,7 +3262,7 @@ Pages.Add({
       id = "easternplaguelands-fallen-hero", title = "Fallen Hero", glows = true,
       npcs = { 10996 }, model = 10996,
       hint = "On the roads in the middle of the land, somebody still marches in step with a column that is not there.",
-      note = "He asked me for news of the front. I told him that he was standing on it.",
+      note = "I was asked for news of the front. I had to say that we were standing on it.",
     },
     {
       id = "easternplaguelands-blighted-horror", title = "Blighted Horror",

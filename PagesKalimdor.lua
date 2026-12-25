@@ -3415,8 +3415,8 @@ Pages.Add({
     {
       id = "mounthyjal-mountain-squallclimber", title = "Mountain Squallclimber",
       npcs = { 249491 }, model = 249491,
-      hint = "On the eastern heights, where the wind takes your hat, something keeps its footing without even trying.",
-      note = "It looked at my ropes and my iron hooks, and I put them away.",
+      hint = "On the eastern heights, where the wind takes your hat, something catches it, and does not give it back.",
+      note = "I went up with ropes and iron hooks. It went up with two flaps, and watched me do the rest.",
     },
     {
       id = "mounthyjal-alpine-chipmunk", title = "Alpine Chipmunk",
@@ -3512,7 +3512,7 @@ Pages.Add({
       id = "mounthyjal-eternal-sentry", title = "Eternal Sentry",
       npcs = { 249237 }, model = 249237,
       hint = "In the western valley, a watch was set before the last battle, and nobody has come to relieve it.",
-      note = "I told him that he could go home. He asked who would stand there then, and I had no answer.",
+      note = "I ate my lunch in its shadow. When I looked up, the shadow had moved, and the sun had not.",
     },
     {
       id = "mounthyjal-forlorn-sentinel", title = "Forlorn Sentinel", glows = true,
