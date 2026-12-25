@@ -2580,7 +2580,9 @@ Pages.Add({
     },
     {
       id = "felwood-deadwood-furbolg", title = "Deadwood Furbolg",
-      npcs = { 7153, 7154, 7155, 7156, 7157, 7158, 252063, 252096, 252116, 259874, 259876 }, model = 7153,
+      npcs = {
+        7153, 7154, 7155, 7156, 7157, 7158, 252063, 252096, 252116, 259874, 259876, 259875,
+      }, model = 7153,
       hint = "At the southern road and again at the northern tunnel, the drums have gone wrong in the middle.",
       note = "They threw a feather at me. It would not have been so bad without the arrow.",
     },
@@ -3187,7 +3189,7 @@ Pages.Add({
   pages = {
     {
       id = "mounthyjal-barkskin-furbolg", title = "Barkskin Furbolg",
-      npcs = { 244425, 249216, 249217, 249218, 249219, 249779 }, model = 249218,
+      npcs = { 244425, 249216, 249217, 249218, 249219, 249779, 250384 }, model = 249218,
       hint = "On the south-western slopes, there are drums under the roots, and they stop when a twig does.",
       note = "A cub offered me half an acorn. I was then, I think, a member of the family, until I sneezed.",
     },
@@ -3204,10 +3206,22 @@ Pages.Add({
       note = "I told it who. It closed one eye, and I felt that the matter would be looked into.",
     },
     {
+      id = "mounthyjal-hyjal-bear", title = "Hyjal Bear", family = "Bear",
+      npcs = { 244525 }, model = 244525,
+      hint = "In the south-eastern woods, the berry bushes have been picked clean, up to the height of a tall man.",
+      note = "It found my sandwiches before I found it. We agreed that they had been its sandwiches all along.",
+    },
+    {
       id = "mounthyjal-rustleaf-fox", title = "Rustleaf Fox", family = "Wolf",
       npcs = { 249474 }, model = 249474,
       hint = "Among the fallen leaves, one of the heaps has a nose.",
       note = "It led me in a circle, round a hill and back to my own camp, and by then it had eaten.",
+    },
+    {
+      id = "mounthyjal-mountain-squallclimber", title = "Mountain Squallclimber",
+      npcs = { 249491 }, model = 249491,
+      hint = "On the eastern heights, where the wind takes your hat, something keeps its footing without even trying.",
+      note = "It looked at my ropes and my iron hooks, and I put them away.",
     },
     {
       id = "mounthyjal-alpine-chipmunk", title = "Alpine Chipmunk",
@@ -3217,7 +3231,7 @@ Pages.Add({
     },
     {
       id = "mounthyjal-wormwing-harpy", title = "Wormwing Harpy",
-      npcs = { 249220, 249221, 249222, 249223 }, model = 249220,
+      npcs = { 249220, 249221, 249222, 249223, 260826 }, model = 249220,
       hint = "On the ledges below the summit, there is screaming at sunrise, and it is not about the view.",
       note = "She circled me twice, landed, and told me that my coat was last year's.",
     },
@@ -3264,6 +3278,12 @@ Pages.Add({
       note = "It let me walk beside it for a while. Neither of us said anything about the smell.",
     },
     {
+      id = "mounthyjal-noxious-slime", title = "Noxious Slime",
+      npcs = { 243509, 260445 }, model = 243509,
+      hint = "In the south, downhill from where the robed folk empty their bottles, the puddles follow one another.",
+      note = "I stepped over it politely. It stepped under me, and now I have only the one boot.",
+    },
+    {
       id = "mounthyjal-fleshflayer-ravener", title = "Fleshflayer Ravener",
       npcs = { 249228, 267125 }, model = 267125,
       hint = "In the burnt western valley, the dead are not left to lie, and it is not from respect.",
@@ -3280,6 +3300,24 @@ Pages.Add({
       npcs = { 249247 }, model = 249247,
       hint = "On the old battlefield, the roll is still called, and they still answer.",
       note = "He asked me who had won. I said that he had, and he put down his sword for a while.",
+    },
+    {
+      id = "mounthyjal-eternal-sentry", title = "Eternal Sentry",
+      npcs = { 249237 }, model = 249237,
+      hint = "In the western valley, a watch was set before the last battle, and nobody has come to relieve it.",
+      note = "I told him that he could go home. He asked who would stand there then, and I had no answer.",
+    },
+    {
+      id = "mounthyjal-forlorn-sentinel", title = "Forlorn Sentinel", glows = true,
+      npcs = { 280918, 280917 }, model = 280918,
+      hint = "In the east, south of the druids' camp, some of the mourners leave no footprints.",
+      note = "She asked me if the great tree still stood. I pointed, and she looked at it for a long time.",
+    },
+    {
+      id = "mounthyjal-scourge-reanimator", title = "Scourge Reanimator",
+      npcs = { 260148 }, model = 260148,
+      hint = "On the old battlefield in the west, somebody goes from grave to grave with a list, and ticks them off.",
+      note = "He measured me with a piece of string. He said that it was for later.",
     },
     {
       id = "mounthyjal-spectral-frostwyrm", title = "Spectral Frostwyrm", glows = true,
@@ -3312,6 +3350,24 @@ Pages.Add({
       note = "It did not chase me. It only walked behind me until I had decided to leave.",
     },
     {
+      id = "mounthyjal-battlescarred-steelbeak", title = "Battlescarred Steelbeak",
+      npcs = { 249974 }, model = 249974,
+      hint = "In the south-west, an old fighter rests between the trees, and has kept every one of its wounds.",
+      note = "It showed me a long one on its left side. I showed it where I once fell off a chair.",
+    },
+    {
+      id = "mounthyjal-ghostfang-alpha", title = "Ghostfang Alpha", family = "Wolf",
+      npcs = { 249225 }, model = 249225,
+      hint = "West of the high lake, there are pale shapes at dusk, and one of them always walks in front.",
+      note = "It lifted its head, and the others stopped. I stopped too, though nobody had asked me.",
+    },
+    {
+      id = "mounthyjal-head-scratcher", title = "Head Scratcher", family = "Bear",
+      npcs = { 251199 }, model = 251199,
+      hint = "In the south-west, the trees by the furbolg camps have no bark left at one certain height.",
+      note = "It had an itch between the ears. I was asked, by way of a look, to do something about it.",
+    },
+    {
       id = "mounthyjal-burrow-beetle", title = "Burrow Beetle",
       npcs = { 256714 }, model = 256714,
       hint = "In the tunnels under the south-western slopes, the pebbles roll uphill if you hum to them.",
@@ -3341,6 +3397,37 @@ Pages.Add({
       same = { [249746] = 249476 },
       hint = "On the green slopes in the west, follow your nose. Then, very quickly, stop.",
       note = "My coat has been buried with full honours.",
+    },
+    {
+      id = "mounthyjal-celastrus-the-bitter", title = "Celastrus the Bitter",
+      npcs = { 249051 }, model = 249051,
+      hint = "In the sick woods of the south-east, somebody very old has put down roots, and regrets it aloud.",
+      note = "He complained of the weather, the soil and the young. I agreed with him, and he complained of that.",
+    },
+    {
+      id = "mounthyjal-sunderbark", title = "Sunderbark",
+      npcs = { 248709 }, model = 248709,
+      hint = "Among the leaning bushes in the south, one of the shadows is as tall as a mill, and it has changed sides.",
+      note = "I asked for a little shade, and was given rather too much of it.",
+    },
+    {
+      id = "mounthyjal-ghansurok", title = "Ghansurok",
+      npcs = { 251488, 264867 }, model = 251488,
+      same = { [264867] = 251488 },
+      hint = "In two places on the heights, the grass has been pressed flat by the same enormous belly.",
+      note = "I have drawn only the left half. The paper ran out, and so did I.",
+    },
+    {
+      id = "mounthyjal-mazzogore", title = "Mazzogore",
+      npcs = { 252457 }, model = 252457,
+      hint = "In the middle of the mountain, there is a demon whom all the other demons walk around.",
+      note = "He asked me for a number between one and ten, and then he broke that many trees.",
+    },
+    {
+      id = "mounthyjal-bethrazel-the-feeble", title = "Bethra'zel the Feeble",
+      npcs = { 263394 }, model = 263394,
+      hint = "At the demons' camp in the north, one of the great lords gets no salutes, and has noticed.",
+      note = "He told me that he was the terror of nine worlds, and then he asked me to open a jar.",
     },
     {
       id = "mounthyjal-old-rusthowl", title = "Old Rusthowl", rare = true,

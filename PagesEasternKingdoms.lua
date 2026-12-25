@@ -665,7 +665,7 @@ Pages.Add({
     },
     {
       id = "westfall-chicken", title = "Chicken",
-      npcs = { 620, 244949 }, model = 620,
+      npcs = { 620, 244949, 265796 }, model = 620,
       same = { [244949] = 620 },
       hint = "On any farm by the coast, something walks as if it had just been insulted.",
       note = "I clucked, to make friends. We have both agreed not to speak of it.",
@@ -3184,7 +3184,7 @@ Pages.Add({
     },
     {
       id = "blastedlands-felguard-sentry", title = "Felguard Sentry",
-      npcs = { 6011, 8717 }, model = 6011,
+      npcs = { 6011, 8717, 249229 }, model = 6011,
       hint = "At the foot of the great portal, the watch has changed only once, and the new watch is taller.",
       note = "He asked for the purpose of my visit. I said, leaving.",
     },
