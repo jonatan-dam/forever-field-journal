@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- 97 new pages, 1440 in all, most of them for creatures you could target without getting a page:
+  - Mount Hyjal has 21 of them. The tainted animals no longer share a page with the healthy ones, and the Hyjal Bear, the Mountain Squallclimber, the Noxious Slime, the Elfin Rabbit and others have pages at last.
+  - The other 76 are spread over 26 zones, such as the Ridgeshade spiders of Durotar, the Maddened Rotclaw and the old elementals of the Wetlands, the Lost Knights of Duskwood, the Honey Wasp of Azshara, the bears and bats of Shen'dralas, and Ghostmaw of Riverglades.
+  - Fifteen gangs and cults, and the Burning Blade, have a page each, in the zone where you usually meet them first: the Defias, the Venture Co., the Scarlet Crusade, the Syndicate, the Bloodsail and others. Most members fill in the page of their gang.
+- More creatures fill in the page of their kind, such as the Felguard Sentinel, the Blackmaw furbolgs of Azshara and the Twilight's Hammer of Silithus.
+- Pages you have filled in stay filled in; target one of these creatures again to fill in its new page.
+
 ## 1.1.0
 
 - Kinds met: when several kinds of creature share a page, such as the five crag boars of Dun Morogh, the page says how many of them you have met, and the arrows beside the name turn to each one: its look, and when and where you met it first. The tooltip says when a creature's kind is still missing. Until now the journal kept only the first one, so target the others again to add them.

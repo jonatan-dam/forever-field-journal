@@ -8,13 +8,15 @@ Pages.Add({
   pages = {
     {
       id = "zephrasisle-galestrider", title = "Galestrider",
-      npcs = { 251661, 251707, 259175, 259818, 266860 }, model = 251661,
+      npcs = { 251661, 251707, 259175, 259818, 266860, 262523, 275186 }, model = 251661,
+      same = { [262523] = 251661, [275186] = 251661 },
       hint = "The fences of the south-eastern meadows lean outwards, and the stable boys have all learnt to run.",
       note = "It was faster than the wind, I was told. I was on its back, and the wind and I both fell off.",
     },
     {
       id = "zephrasisle-gustjumper", title = "Gustjumper",
-      npcs = { 259005, 259006 }, model = 259005,
+      npcs = { 259005, 259006, 259842, 259843 }, model = 259005,
+      same = { [259842] = 259006, [259843] = 259006 },
       hint = "Near the southern fields, the grass goes up, and comes down somewhere else.",
       note = "I tried to catch one. I have caught a cold, a bramble and a farmer's remarks.",
     },
@@ -26,7 +28,7 @@ Pages.Add({
     },
     {
       id = "zephrasisle-ursera", title = "Ursera",
-      npcs = { 250926, 250927, 250928, 250937 }, model = 250926,
+      npcs = { 250926, 250927, 250928, 250937, 251115 }, model = 250926,
       hint = "In the north-western woods, something has been through the camp, the cupboards and the camper's hat.",
       note = "It found the honey that I had hidden from myself.",
     },
@@ -86,6 +88,12 @@ Pages.Add({
       note = "It read my notes from the first page to the last, all at once.",
     },
     {
+      id = "zephrasisle-wind-hollow", title = "Wind Hollow", glows = true,
+      npcs = { 251676 }, model = 251676,
+      hint = "In the north of the island, a piece of the weather has come loose, and there is nothing inside it.",
+      note = "I put my arm in. It was Tuesday in there.",
+    },
+    {
       id = "zephrasisle-flutterfly", title = "Flutterfly",
       npcs = { 251622 }, model = 251622,
       hint = "Where the berries grow in the lowlands, something has settled on the flowers, and it is out of scale.",
@@ -101,6 +109,12 @@ Pages.Add({
       note = "They asked if I had heard the good news about the sky. I said that I had come by umbrella.",
     },
     {
+      id = "zephrasisle-bandit-highwayman", title = "Bandit Highwayman",
+      npcs = { 252820, 251918, 252802, 252875, 252863, 255534 }, model = 252820,
+      hint = "On the southern roads of the island, strangers take a great interest in what you have in your cart.",
+      note = "They wanted my money. I turned out my purse, and they were kind enough to lend me some.",
+    },
+    {
       id = "zephrasisle-living-storm", title = "Living Storm", glows = true,
       npcs = { 255830, 256250 }, model = 256250,
       hint = "Toward the eastern side of the island, a cloud has come down to the grass and will not be walked around.",
@@ -111,6 +125,31 @@ Pages.Add({
       npcs = { 271368 }, model = 271368,
       hint = "In the east of the island, something small leaps between branches, and lands a little too late.",
       note = "It stole a nut from my left pocket, and I heard it from the right one.",
+    },
+    {
+      id = "zephrasisle-hoarder", title = "Hoarder",
+      npcs = { 251559, 251428 }, model = 251559,
+      same = { [251428] = 251559 },
+      hint = "All over the island, small things go missing from the camps: a button, a thimble, the other sock.",
+      note = "I followed the trail to a hole with forty buttons in it. Nine of them were mine.",
+    },
+    {
+      id = "zephrasisle-fireflies", title = "Fireflies", glows = true,
+      npcs = { 251437 }, model = 251437,
+      hint = "In the north, after dark, somebody has let the stars off their nails.",
+      note = "One of them sat down on this page, so I can tell you that I wrote it at midnight.",
+    },
+    {
+      id = "zephrasisle-urendra", title = "Ur'endra",
+      npcs = { 258443 }, model = 258443,
+      hint = "South of the middle of the island, somebody stands over five small bundles, and will not be comforted.",
+      note = "I took off my hat. She let me stand there, which was more than I deserved.",
+    },
+    {
+      id = "zephrasisle-altairus", title = "Altairus",
+      npcs = { 251461 }, model = 251461,
+      hint = "Over the northern peaks, the cold has a voice, and it is calling for the rest of the cold.",
+      note = "It took one breath, and I had to look for my camp in the next valley.",
     },
     {
       id = "zephrasisle-the-lost-one", title = "The Lost One", rare = true,

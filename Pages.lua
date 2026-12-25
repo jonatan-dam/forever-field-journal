@@ -6,7 +6,8 @@
 -- https://github.com/Questie/Questie, GPL-3.0), and the IDs of creatures new
 -- in Forever were taken from it. The titles, hints and notes are written for
 -- this addon; the directions in the hints were checked against its spawn points.
--- Which rare creatures there are was also checked against SilverDragon's lists.
+-- Which rare creatures there are was also checked against SilverDragon's lists,
+-- and the types of some creatures new in Forever against Wowhead's.
 --
 -- The chapters themselves are in the files after this one, one for each group
 -- on the contents page. They call Pages.Add for each zone, in the order the

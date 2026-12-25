@@ -18,7 +18,7 @@ Drag the minimap button to move it. `/fj minimap` hides it. `/fj options` opens 
 
 When a page fills in while the journal is closed, a slip of paper at the top of the screen says so for a few seconds. The tooltip of a creature that has a page says whether it, and its kind, is in your journal yet, except in dungeons. Another kind on a page you have filled in gives only a line in chat.
 
-- **Chapters:** 75, with 1343 pages in all: 44 zones (the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever), 28 dungeons and 3 raids.
+- **Chapters:** 75, with 1440 pages in all: 44 zones (the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever), 28 dungeons and 3 raids.
 - **Dungeons and raids** have a page for each boss fight. Win the fight to fill in its page. The other creatures there have no pages, because in a dungeon the game hides from addons who a creature is. For the same reason the *Ring of Law* page in Blackrock Depths shows the arena's judge, not the champion you fought. Fights you won before this version are not filled in. Some bosses, and most rare ones, have no page, because it is not known how the game reports their fights. Some can only be fought by one faction, such as the Lost Dwarves of Uldaman.
 - **Great bosses:** every raid boss, and the final boss of each dungeon, has a few more words on its page. They show once you have beaten it. The notice for such a page is grander, stays longer and makes a sound.
 - **Long chapters:** scroll the list, or click *More* below it.
@@ -26,7 +26,7 @@ When a page fills in while the journal is closed, a slip of paper at the top of 
 - **Rare creatures** have pages of their own, under a *Rare* heading at the end of their zone.
 - **Creatures found in several zones** have one page, in the chapter where you usually meet them first. Meeting one anywhere fills it in.
 - **Two journals:** *This character*, which opens first until you choose the other, has only the pages this character has filled in, with its own times and places. *Account* has every page any of your characters has filled in.
-- **Not every target has a page.** Townspeople, guards and most human camps have none. Nor have some elites, among them those whose kind is not known yet, and the creatures of dungeons and raids, apart from the bosses.
+- **Not every target has a page.** Townspeople and guards have none, nor have people who belong to no gang or cult. A gang has one page for all its members. Also without a page are some elites, among them those whose kind is not known yet, and the creatures of dungeons and raids, apart from the bosses.
 - **Corpses do not count.** You have to meet a creature alive.
 - **Creatures you met before installing the addon** are not filled in. Target one again. The same goes for the other kinds on a page that was filled in before version 1.1.0.
 - **Creatures that glow,** such as ghosts, fire and other elementals, would shine through a silhouette. Until you meet one, its page has a dark icon with a "?" instead.
