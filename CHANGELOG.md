@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- Five new pages in Mount Hyjal, 1348 in all:
+  - The tainted animals no longer share a page with the healthy ones: the Tainted Hyjal Stag and the Tainted Hyjal Owl have pages of their own.
+  - The Tainted Hyjal Bear, the Tainted Grovewalker and the Elfin Rabbit, a critter, had no page until now.
+- Pages you have filled in stay filled in; target one of these creatures again to fill in its new page.
+
 ## 1.1.0
 
 - Kinds met: when several kinds of creature share a page, such as the five crag boars of Dun Morogh, the page says how many of them you have met, and the arrows beside the name turn to each one: its look, and when and where you met it first. The tooltip says when a creature's kind is still missing. Until now the journal kept only the first one, so target the others again to add them.

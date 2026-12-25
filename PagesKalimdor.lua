@@ -3193,13 +3193,13 @@ Pages.Add({
     },
     {
       id = "mounthyjal-hyjal-stag", title = "Hyjal Stag",
-      npcs = { 248041, 248042, 256809 }, model = 248041,
+      npcs = { 248041, 256809 }, model = 248041,
       hint = "On the green shoulders of the mountain, some of the branches lift their heads and look at you.",
       note = "It let me come within nine paces. I have never counted to nine so carefully.",
     },
     {
       id = "mounthyjal-hyjal-owl", title = "Hyjal Owl", family = "Owl",
-      npcs = { 249053, 261914 }, model = 249053,
+      npcs = { 249053 }, model = 249053,
       hint = "In the crown of the great wood, somebody wants to know who, and has been asking for ten thousand years.",
       note = "I told it who. It closed one eye, and I felt that the matter would be looked into.",
     },
@@ -3238,6 +3238,30 @@ Pages.Add({
       npcs = { 259358 }, model = 259358,
       hint = "Near the southern gate of the mountain, the orchard has been going for walks.",
       note = "I leaned against it to rest. It leaned against me. I still lean a little.",
+    },
+    {
+      id = "mounthyjal-tainted-hyjal-stag", title = "Tainted Hyjal Stag",
+      npcs = { 248042 }, model = 248042,
+      hint = "In the south-eastern foothills, where the grass has turned, something with a crown still grazes on it.",
+      note = "It looked at me as if I had the cure in my bag. I turned out all my pockets, to be sure.",
+    },
+    {
+      id = "mounthyjal-tainted-hyjal-owl", title = "Tainted Hyjal Owl", family = "Owl",
+      npcs = { 261914 }, model = 261914,
+      hint = "Over the sick woods in the south-east, the night watch is kept by somebody who no longer blinks.",
+      note = "It did not ask who I was. It said it, and it had the spelling right.",
+    },
+    {
+      id = "mounthyjal-tainted-hyjal-bear", title = "Tainted Hyjal Bear", family = "Bear",
+      npcs = { 244530 }, model = 244530,
+      hint = "Along the mountain's southern edge, the honey has gone off, and somebody large has eaten it all the same.",
+      note = "It was ill, and it was cross about it. I am just the same with a cold, but I have smaller paws.",
+    },
+    {
+      id = "mounthyjal-tainted-grovewalker", title = "Tainted Grovewalker",
+      npcs = { 260822 }, model = 260822,
+      hint = "In the south, near the ash and the slime, slow steps go round and round a wood that is no longer well.",
+      note = "It let me walk beside it for a while. Neither of us said anything about the smell.",
     },
     {
       id = "mounthyjal-fleshflayer-ravener", title = "Fleshflayer Ravener",
@@ -3298,6 +3322,12 @@ Pages.Add({
       npcs = { 265962 }, model = 265962,
       hint = "In the western foothills, somebody has left a gate open, and the hillside is very pleased with itself.",
       note = "They have no master, no plan and no regrets. I followed them for an hour, out of envy.",
+    },
+    {
+      id = "mounthyjal-elfin-rabbit", title = "Elfin Rabbit",
+      npcs = { 243090 }, model = 243090,
+      hint = "Nearly anywhere on the mountain, the clover moves aside for somebody with very long ears.",
+      note = "With those ears, I took it for one of the druids, and wished it a good evening. It bowed, or it sneezed.",
     },
     {
       id = "mounthyjal-tainted-shrubbery", title = "Tainted Shrubbery",

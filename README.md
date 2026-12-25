@@ -18,7 +18,7 @@ Drag the minimap button to move it. `/fj minimap` hides it. `/fj options` opens 
 
 When a page fills in while the journal is closed, a slip of paper at the top of the screen says so for a few seconds. The tooltip of a creature that has a page says whether it, and its kind, is in your journal yet, except in dungeons. Another kind on a page you have filled in gives only a line in chat.
 
-- **Chapters:** 75, with 1343 pages in all: 44 zones (the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever), 28 dungeons and 3 raids.
+- **Chapters:** 75, with 1348 pages in all: 44 zones (the open world of the Eastern Kingdoms and Kalimdor, and the zones that are new in Forever), 28 dungeons and 3 raids.
 - **Dungeons and raids** have a page for each boss fight. Win the fight to fill in its page. The other creatures there have no pages, because in a dungeon the game hides from addons who a creature is. For the same reason the *Ring of Law* page in Blackrock Depths shows the arena's judge, not the champion you fought. Fights you won before this version are not filled in. Some bosses, and most rare ones, have no page, because it is not known how the game reports their fights. Some can only be fought by one faction, such as the Lost Dwarves of Uldaman.
 - **Great bosses:** every raid boss, and the final boss of each dungeon, has a few more words on its page. They show once you have beaten it. The notice for such a page is grander, stays longer and makes a sound.
 - **Long chapters:** scroll the list, or click *More* below it.

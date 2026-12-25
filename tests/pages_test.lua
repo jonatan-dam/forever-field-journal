@@ -1170,6 +1170,10 @@ local IDS = {
   ["mounthyjal-child-of-tortolla"] = false,
   ["mounthyjal-fungal-bloom"] = false,
   ["mounthyjal-treant"] = false,
+  ["mounthyjal-tainted-hyjal-stag"] = false,
+  ["mounthyjal-tainted-hyjal-owl"] = false,
+  ["mounthyjal-tainted-hyjal-bear"] = false,
+  ["mounthyjal-tainted-grovewalker"] = false,
   ["mounthyjal-fleshflayer-ravener"] = false,
   ["mounthyjal-defiling-hound"] = false,
   ["mounthyjal-forgotten-soldier"] = false,
@@ -1180,6 +1184,7 @@ local IDS = {
   ["mounthyjal-nightsaber-guardian"] = false,
   ["mounthyjal-burrow-beetle"] = false,
   ["mounthyjal-escaped-sheep"] = false,
+  ["mounthyjal-elfin-rabbit"] = false,
   ["mounthyjal-tainted-shrubbery"] = false,
   ["mounthyjal-skunk"] = false,
   ["mounthyjal-old-rusthowl"] = true,
@@ -1472,6 +1477,8 @@ for id, rare in pairs(IDS) do
 end
 for _, page in ipairs(Pages.list) do check(IDS[page.id] ~= nil, page.id .. ": is in this test's list") end
 check(Pages.byNpc[2476] == Pages.byID["lochmodan-large-loch-crocolisk"], "the large crocolisk has its own page")
+check(Pages.byNpc[248042] == Pages.byID["mounthyjal-tainted-hyjal-stag"]
+  and Pages.byNpc[261914] == Pages.byID["mounthyjal-tainted-hyjal-owl"], "the tainted animals of Hyjal have their own pages")
 
 print(failures == 0 and ("pages test passed (%d checks)"):format(checks) or (failures .. " pages failures"))
 os.exit(failures == 0 and 0 or 1)
